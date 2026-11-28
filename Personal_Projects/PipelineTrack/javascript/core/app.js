@@ -583,6 +583,7 @@ function setTheme(theme, options = {}) {
   if (options.persist !== false) localStorage.setItem('pt-theme', theme);
   document.querySelectorAll('.theme-swatch').forEach(s => {
     s.classList.toggle('theme-swatch--active', s.dataset.theme === theme);
+    s.setAttribute('aria-pressed', String(s.dataset.theme === theme));
   });
   if (shouldAnimate) playThemeTransition(options.sourceEl);
 }

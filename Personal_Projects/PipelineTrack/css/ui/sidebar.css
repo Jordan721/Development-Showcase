@@ -166,34 +166,6 @@
     font-weight: 600;
   }
 
-  .tip-dot {
-    flex-shrink: 0;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
-  }
-
-  .sidebar-route {
-    display: flex;
-    align-items: center;
-    margin: 15px 0 10px;
-  }
-
-  .sidebar-route span {
-    width: 7px;
-    height: 7px;
-    border: 1px solid var(--accent);
-    border-radius: 50%;
-  }
-
-  .sidebar-route span:first-child {
-    background: var(--accent);
-  }
-
-  .sidebar-route i {
-    flex: 1;
-    height: 1px;
-    background: color-mix(in srgb, var(--accent) 30%, var(--border));
-  }
-
   .sidebar-pipeline-card p {
     font-size: 9px;
     color: var(--text-muted);
@@ -275,7 +247,6 @@
     padding-top: 12px;
   }
 
-  .sidebar-route,
   .sidebar-pipeline-card p {
     display: none;
   }

@@ -24,48 +24,27 @@ function getJobsForPeriod(period) {
 
 /* ── Animation helpers ─────────────────────────────────── */
 
-// Animate bar widths from 0 → data-aw and heights from 2px → data-ah
+// Apply the target widths used by the analytics comparison bars.
 function _animateBars(container) {
   const applySizes = () => {
     container.querySelectorAll('[data-aw]').forEach(el => {
       el.style.width = el.dataset.aw + '%';
-    });
-    container.querySelectorAll('[data-ah]').forEach(el => {
-      el.style.height = el.dataset.ah + 'px';
-    });
-    container.querySelectorAll('[data-chart-ratio]').forEach(el => {
-      el.style.height = `max(3px, calc((100% - 42px) * ${el.dataset.chartRatio}))`;
     });
   };
   if (compactWorkspace.matches) applySizes();
   else requestAnimationFrame(() => requestAnimationFrame(applySizes));
 }
 
-// Count a numeric value up from 0 inside an element
-function _countUp(el, target, suffix) {
-  if (!el || isNaN(target)) return;
-  if (compactWorkspace.matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    el.textContent = Math.round(target) + (suffix || '');
-    return;
-  }
-  const duration = 650;
-  const start = performance.now();
-  const step = now => {
-    if (!el.isConnected) return;
-    const p = Math.min((now - start) / duration, 1);
-    const eased = 1 - Math.pow(1 - p, 3);
-    el.textContent = Math.round(eased * target) + (suffix || '');
-    if (p < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
-
 /* ── Renderers ─────────────────────────────────────────── */
+
+function analyticsMotionEnabled() {
+  const root = document.documentElement;
+  return root.getAttribute('data-motion') !== 'reduce' && !root.classList.contains('theme-motion-off') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 function animateAnalyticsCharts(container) {
   if (!container) return;
-  const root = document.documentElement;
-  if (root.getAttribute('data-motion') === 'reduce' || root.classList.contains('theme-motion-off') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!analyticsMotionEnabled()) return;
   const duration = 1800;
   container.querySelectorAll('.an-trend polyline').forEach(line => {
     line.animate([
@@ -93,18 +72,21 @@ function animateAnalyticsCharts(container) {
 }
 
 function animateAnalyticsEntrance(view) {
-  const root = document.documentElement;
-  if (root.getAttribute('data-motion') === 'reduce' || root.classList.contains('theme-motion-off') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!analyticsMotionEnabled()) return;
   view.querySelectorAll('[data-an-count]').forEach(el => {
-    _countUp(el, Number(el.dataset.anCount), el.dataset.anSuffix || '');
+    const suffix = el.dataset.anSuffix || '';
+    const value = Number(el.dataset.anCount);
+    if (compactWorkspace.matches) el.textContent = Math.round(value) + suffix;
+    else animateCountUp(el, value, suffix, 650);
   });
-  view.querySelectorAll('.an-spotlight, .an-metric, .dash-card').forEach((card, i) => {
+  const cards = view.querySelectorAll('.an-spotlight, .an-metric, .dash-card');
+  cards.forEach((card, i) => {
     card.style.setProperty('--an-delay', `${Math.min(i * 45, 270)}ms`);
     card.classList.remove('an-reveal');
   });
   // Restart the group together when the selected date range changes.
   void view.offsetWidth;
-  view.querySelectorAll('.an-spotlight, .an-metric, .dash-card').forEach(card => card.classList.add('an-reveal'));
+  cards.forEach(card => card.classList.add('an-reveal'));
   animateAnalyticsCharts(view);
 }
 
@@ -113,15 +95,18 @@ function renderAnalyticsKPIs(jobs) {
   if (!el) return;
   const submitted = jobs.filter(j => j.stage !== 'saved');
   const progressed = jobs.filter(j => ['screening', 'interview', 'offer'].includes(j.stage));
+  const interviews = jobs.filter(j => ['interview', 'offer'].includes(j.stage));
+  const offers = jobs.filter(j => j.stage === 'offer');
+  const declined = jobs.filter(j => j.stage === 'declined');
   const scored = jobs.filter(j => j.fitScore != null && Number.isFinite(Number(j.fitScore)));
   const average = scored.length ? Math.round(scored.reduce((sum, j) => sum + Number(j.fitScore), 0) / scored.length) : null;
   const metrics = [
     { label: 'Submitted', value: submitted.length, detail: 'Beyond the saved stage', color: 'var(--accent)', jobs: submitted },
-    { label: 'Interviews', value: jobs.filter(j => ['interview', 'offer'].includes(j.stage)).length, detail: 'Interview or offer stage', color: 'var(--an-lilac)', jobs: jobs.filter(j => ['interview', 'offer'].includes(j.stage)) },
-    { label: 'Offers', value: jobs.filter(j => j.stage === 'offer').length, detail: 'Opportunities to celebrate', color: 'var(--an-lime)', jobs: jobs.filter(j => j.stage === 'offer') },
+    { label: 'Interviews', value: interviews.length, detail: 'Interview or offer stage', color: 'var(--an-lilac)', jobs: interviews },
+    { label: 'Offers', value: offers.length, detail: 'Opportunities to celebrate', color: 'var(--an-lime)', jobs: offers },
     { label: 'Progress rate', value: submitted.length ? Math.round(progressed.length / submitted.length * 100) : null, suffix: '%', detail: 'Screening, interview, or offer', color: 'var(--an-blue)', jobs: progressed },
     { label: 'Average fit', value: average, suffix: '%', detail: scored.length + ' scored opportunities', color: 'var(--an-lilac)', jobs: scored },
-    { label: 'Not selected', value: jobs.filter(j => j.stage === 'declined').length, detail: 'Part of the process', color: 'var(--red)', jobs: jobs.filter(j => j.stage === 'declined') }
+    { label: 'Not selected', value: declined.length, detail: 'Part of the process', color: 'var(--red)', jobs: declined }
   ];
   el.innerHTML = metrics.map((metric, i) => `<button type="button" class="an-metric" data-metric="${i}" style="--metric-color:${metric.color}" aria-label="${metric.label}: ${metric.value == null ? 'No data' : metric.value + (metric.suffix || '')}. Explore matching jobs."><span class="an-metric-label"><i aria-hidden="true"></i>${metric.label}</span><strong${metric.value == null ? '' : ` data-an-count="${metric.value}" data-an-suffix="${metric.suffix || ''}"`}>${metric.value == null ? '—' : metric.value + (metric.suffix || '')}</strong><small>${metric.detail}</small></button>`).join('');
   el.querySelectorAll('[data-metric]').forEach(button => {

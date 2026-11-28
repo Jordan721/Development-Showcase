@@ -557,6 +557,7 @@ function initColorBlindMode() {
   const btn = document.getElementById('btn-colorblind');
   if (btn) {
     btn.classList.toggle('active', document.documentElement.classList.contains('colorblind'));
+    btn.setAttribute('aria-pressed', String(document.documentElement.classList.contains('colorblind')));
     btn.addEventListener('click', () => toggleColorBlindMode());
   }
 }
@@ -565,7 +566,10 @@ function toggleColorBlindMode() {
   const on = document.documentElement.classList.toggle('colorblind');
   localStorage.setItem('pt-colorblind', on ? '1' : '0');
   const btn = document.getElementById('btn-colorblind');
-  if (btn) btn.classList.toggle('active', on);
+  if (btn) {
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  }
   if (typeof toast === 'function') toast(on ? 'Color-blind mode on.' : 'Color-blind mode off.', 'success');
 }
 

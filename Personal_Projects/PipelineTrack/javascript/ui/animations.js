@@ -15,7 +15,7 @@
 function animateCountUp(el, target, suffix, duration) {
   suffix = suffix || '';
   duration = duration || 700;
-  if (target === null || isNaN(target)) return;
+  if (!el || target === null || isNaN(target)) return;
   if (document.documentElement.getAttribute('data-motion') === 'reduce' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     el.textContent = Math.round(target) + suffix;
     return;
@@ -24,6 +24,7 @@ function animateCountUp(el, target, suffix, duration) {
   const start = performance.now();
 
   function tick(now) {
+    if (!el.isConnected) return;
     if (document.documentElement.getAttribute('data-motion') === 'reduce' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       el.textContent = Math.round(target) + suffix;
       return;

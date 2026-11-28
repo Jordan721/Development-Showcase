@@ -339,7 +339,9 @@ function renderDashboard() {
     '';
   if (vibeRow) {
     const streak = computeStreak(jobs);
-    const streakHtml = streak >= 2 ? `<span class="dash-streak" id="streak-pill" title="Click to see your streak timeline">🔥 ${streak}-day streak</span>` : '';
+    const streakHtml = streak >= 2 ? `<button type="button" class="dash-streak" id="streak-pill" aria-label="${streak}-day streak. Explore your activity." aria-expanded="false" aria-controls="streak-timeline-panel"><span class="streak-emblem" aria-hidden="true"><i class="streak-spark streak-spark--one"></i><i class="streak-spark streak-spark--two"></i><i class="streak-spark streak-spark--three"></i><svg viewBox="0 0 32 40"><path d="M17 2c2 10 11 12 11 23a12 12 0 0 1-24 0c0-7 4-11 7-14 0 5 2 7 4 8 3-5 3-10 2-17Z"/><path class="streak-flame-core" d="M17 20c0 5 5 6 5 11a6 6 0 0 1-12 0c0-4 3-7 7-11Z"/></svg></span><span class="streak-copy"><span class="streak-eyebrow">YOU’RE BUILDING MOMENTUM</span><span class="streak-headline"><strong>${streak}</strong> day streak</span><span class="streak-caption">You're showing up for your next chapter.</span></span><span class="streak-card-aside"><span class="streak-aside-note">Keep the spark.</span><span class="streak-open-label">Your activity<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></span></span></button>` : '';
+    const streakPanel = document.getElementById('streak-timeline-panel');
+    if (streakPanel) { streakPanel.hidden = true; streakPanel.classList.remove('streak-timeline-panel--open'); }
     vibeRow.innerHTML = streakHtml + healthHtml + `<span class="dash-nudge">${getDashboardNudge(jobs)}</span>`;
     if (stale.length > 0) {
       vibeRow.querySelector('.dash-health-warn--clickable').addEventListener('click', () => {
@@ -365,71 +367,49 @@ function renderDashboard() {
 function toggleStreakTimeline(jobs) {
   const panel = document.getElementById('streak-timeline-panel');
   const pill = document.getElementById('streak-pill');
-  if (!panel) return;
-
+  if (!panel || !pill) return;
   if (!panel.hidden) {
+    panel.hidden = true;
     panel.classList.remove('streak-timeline-panel--open');
-    panel.addEventListener('transitionend', () => {
-      panel.hidden = true;
-    }, {
-      once: true
-    });
     pill.classList.remove('dash-streak--active');
+    pill.setAttribute('aria-expanded', 'false');
     return;
   }
-
-  // Build items sorted oldest → newest
-  const STAGE_COLORS = {
-    saved: '#6b7280',
-    applied: '#3b82f6',
-    screening: '#a78bfa',
-    interview: '#f59e0b',
-    offer: '#10b981',
-    declined: '#ef4444'
-  };
-  const sorted = [...jobs]
-    .filter(j => j.dateAdded)
-    .sort((a, b) => new Date(a.dateAdded) - new Date(b.dateAdded));
-
-  if (!sorted.length) return;
-
-  // Group by date
-  const byDate = {};
-  sorted.forEach(j => {
-    const d = new Date(j.dateAdded);
-    d.setHours(0, 0, 0, 0);
-    const key = d.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric'
-    });
-    (byDate[key] = byDate[key] || []).push(j);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const dated = jobs.map(job => ({ job, date: dashboardDate(job.dateAdded) }))
+    .filter(item => Number.isFinite(item.date.getTime()) && item.date <= new Date())
+    .sort((a, b) => b.date - a.date);
+  const keyFor = date => [date.getFullYear(), date.getMonth(), date.getDate()].join('-');
+  const groups = new Map();
+  dated.forEach(({ job, date }) => {
+    const key = keyFor(date);
+    if (!groups.has(key)) groups.set(key, { date, jobs: [] });
+    groups.get(key).jobs.push(job);
   });
-
-  const rows = Object.entries(byDate).map(([date, dayJobs]) => {
-    const chips = dayJobs.map(j => {
-      const color = STAGE_COLORS[j.stage] || '#6b7280';
-      return `<span class="stl-chip" style="border-color:${color};color:${color}">${j.company || 'Unknown'} — ${j.title || 'Role'}</span>`;
-    }).join('');
-    return `<div class="stl-row"><span class="stl-date">${date}</span><div class="stl-chips">${chips}</div></div>`;
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const day = new Date(today);
+    day.setDate(day.getDate() - 6 + i);
+    const count = groups.get(keyFor(day))?.jobs.length || 0;
+    const label = day.toLocaleDateString('en-US', { weekday: 'short' });
+    const fullDate = day.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return `<div class="streak-day${count ? ' streak-day--done' : ''}${i === 6 ? ' streak-day--today' : ''}" style="--streak-day-index:${i}" aria-label="${fullDate}: ${count} opportunities added"><span>${label}</span><span class="streak-day-mark" aria-hidden="true">${count ? '<svg viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg>' : '·'}</span><small>${i === 6 ? 'Today' : day.getDate()}</small></div>`;
   }).join('');
-
-  panel.innerHTML = `<div class="stl-inner" id="stl-scroll">${rows}</div>`;
+  const rows = [...groups.values()].map(({ date, jobs: dayJobs }) => {
+    const label = keyFor(date) === keyFor(today) ? 'Today' : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return `<div class="streak-history-day"><div class="streak-history-date"><strong>${label}</strong><span>${dayJobs.length} added</span></div><div class="streak-history-jobs">${dayJobs.map(job => `<button type="button" class="streak-job" data-job-id="${escHtml(job.id)}"><span class="streak-job-initial" aria-hidden="true">${escHtml((job.company || '?').slice(0, 2).toUpperCase())}</span><span class="streak-job-copy"><strong>${escHtml(job.company || 'Unknown company')}</strong><span>${escHtml(job.role || job.title || 'Untitled role')}</span></span><span class="stage-badge stage-${escHtml(job.stage)}">${escHtml(STAGE_LABELS[job.stage] || job.stage || 'Saved')}</span></button>`).join('')}</div></div>`;
+  }).join('');
+  panel.innerHTML = `<div class="streak-panel-heading"><div><span class="streak-eyebrow">CONSISTENCY, IN PERSPECTIVE</span><h2>Small steps add up.</h2><p>Days you added an opportunity. Every step counts, and breaks are part of the process.</p></div><button type="button" class="streak-close" aria-label="Close streak activity">×</button></div><div class="streak-week" aria-label="Last seven days of activity">${week}</div><div class="streak-history-heading"><h3>Your activity trail</h3><span>Most recent first</span></div><div class="streak-history">${rows || '<p>No activity yet.</p>'}</div>`;
   panel.hidden = false;
-  // Force reflow then animate open
-  void panel.offsetWidth;
   panel.classList.add('streak-timeline-panel--open');
   pill.classList.add('dash-streak--active');
-
-  // Pan to the bottom (most recent) after transition
-  panel.addEventListener('transitionend', () => {
-    const inner = document.getElementById('stl-scroll');
-    if (inner) inner.scrollTo({
-      top: inner.scrollHeight,
-      behavior: 'smooth'
-    });
-  }, {
-    once: true
+  pill.setAttribute('aria-expanded', 'true');
+  panel.querySelector('.streak-close').onclick = () => { toggleStreakTimeline(jobs); pill.focus(); };
+  panel.onkeydown = event => {
+    if (event.key === 'Escape') { event.stopPropagation(); toggleStreakTimeline(jobs); pill.focus(); }
+  };
+  panel.querySelectorAll('[data-job-id]').forEach(button => {
+    button.onclick = () => openJobDetail(button.dataset.jobId);
   });
 }
 
