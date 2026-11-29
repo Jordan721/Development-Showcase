@@ -33,13 +33,6 @@
   gap: 10px;
 }
 
-.workspace-settings-options {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px;
-}
-
 .stat-context,
 .dash-card-note,
 .dash-card-description,
@@ -580,34 +573,6 @@
 }
 
 /* ===== Appearance controls and preference overrides ===== */
-.workspace-reading-settings {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: center;
-  gap: 10px 16px;
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
-}
-
-.workspace-reading-settings label {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.workspace-preferences-heading {
-  margin-top: 18px;
-}
-
-#workspace-reset-appearance {
-  margin-top: 16px;
-}
-
-.workspace-preferences-heading+.workspace-reading-settings {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: 0;
-}
 
 #workspace-settings-status:empty {
   display: none;
@@ -663,11 +628,6 @@ html[data-motion="reduce"] *::after {
     transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-.workspace-reading-settings select {
-  width: 100%;
-  min-height: 38px;
 }
 
 :root {
@@ -764,17 +724,4 @@ html[data-spacing] :is(td, th) {
 
 #modal-detail .detail-notes-section {
   gap: var(--appearance-gap);
-}
-
-@media (max-width: 700px) {
-  .workspace-reading-settings {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 400px) {
-  .workspace-reading-settings {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
 }

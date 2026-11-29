@@ -6,7 +6,7 @@ const COVER_LETTER_STARTERS = {
 };
 
 function resolveCoverLetterFields(body, fields) {
-  return String(body || '').replace(/\{\{\s*(company|role|name)\s*\}\}/gi, (token, key) => {
+  return String(body || '').replace(/\{\{\s*(company|role|name|linkedin|github|portfolio)\s*\}\}/gi, (token, key) => {
     const value = String(fields[key.toLowerCase()] || '').trim();
     return value || token;
   });
@@ -33,7 +33,8 @@ function wireCoverLetterComposer() {
     const [kind, key] = select.value.split(':');
     const template = kind === 'starter' ? COVER_LETTER_STARTERS[key] : kind === 'saved' ? (state.templates || [])[Number(key)] : null;
     return template ? resolveCoverLetterFields(template.body, {
-      company: get('job-company').value, role: get('job-role').value, name: state.profile?.name
+      company: get('job-company').value, role: get('job-role').value, name: state.profile?.name,
+      linkedin: state.profile?.links?.linkedin, github: state.profile?.links?.github, portfolio: state.profile?.links?.portfolio
     }) : '';
   };
   const refreshTemplate = () => {

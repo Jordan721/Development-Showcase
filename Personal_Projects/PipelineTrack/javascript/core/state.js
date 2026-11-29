@@ -714,6 +714,10 @@ function _normalizeProfile(profile) {
     ...source,
     name: _stringValue(source.name),
     summary: _stringValue(source.summary),
+    customLinks: (Array.isArray(source.customLinks) ? source.customLinks : [])
+      .filter(_isPlainObject)
+      .map(link => ({ id: _stringValue(link.id).trim() || uid(), label: _stringValue(link.label).trim(), url: _stringValue(link.url).trim() }))
+      .filter(link => link.label || link.url),
     links: {
       linkedin: _stringValue(source.links && source.links.linkedin),
       github: _stringValue(source.links && source.links.github),
@@ -994,6 +998,7 @@ function importData(file) {
             });
           }
         }
+        state.profile.customLinks = mergeById(state.profile.customLinks || [], data.profile?.customLinks || []);
         state.contacts = mergeById(state.contacts, data.contacts);
         state.goals = mergeById(state.goals, data.goals);
         state.events = mergeById(state.events, data.events);

@@ -779,29 +779,6 @@
 }
 
 /* Load-template inline picker */
-.tpl-load-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.tpl-load-select {
-  flex: 1;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 6px 8px;
-  font-size: 12px;
-  color: var(--text);
-  font-family: inherit;
-  outline: none;
-  cursor: pointer;
-}
-
-.tpl-load-select:focus {
-  border-color: var(--accent);
-}
 
 /* Recorded stage changes in the job detail panel. */
 #modal-detail.showing-history .detail-body,

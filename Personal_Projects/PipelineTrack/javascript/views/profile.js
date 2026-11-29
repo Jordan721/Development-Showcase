@@ -4,6 +4,7 @@
    PROFILE
    ══════════════════════════════════════════════════════════ */
 function renderProfile() {
+  renderCareerStudioSummary('profile');
   renderProfileHero();
   renderSkillTags();
   renderCertTags();
@@ -39,7 +40,7 @@ function renderProfileHero() {
         label: 'Certs'
       },
       {
-        value: Object.values(state.profile.links || {}).filter(Boolean).length,
+        value: Object.values(state.profile.links || {}).filter(Boolean).length + (state.profile.customLinks || []).length,
         label: 'Links'
       },
       {
@@ -66,45 +67,6 @@ function renderProfileHero() {
   nameInput.onkeydown = e => {
     if (e.key === 'Enter') nameInput.blur();
   };
-}
-
-function renderLinks() {
-  const links = state.profile.links || {};
-  ['linkedin', 'github', 'portfolio'].forEach(key => {
-    const input = document.getElementById('link-' + key);
-    const openBtn = document.getElementById('link-' + key + '-open');
-    const copyBtn = document.getElementById('link-' + key + '-copy');
-    if (!input) return;
-    input.value = links[key] || '';
-    if (links[key]) {
-      openBtn.href = links[key];
-      openBtn.style.display = '';
-      copyBtn.style.display = '';
-      copyBtn.onclick = () => {
-        navigator.clipboard.writeText(links[key]).then(() => {
-          const orig = copyBtn.textContent;
-          copyBtn.textContent = '✓';
-          setTimeout(() => {
-            copyBtn.textContent = orig;
-          }, 1500);
-        });
-      };
-    } else {
-      openBtn.style.display = 'none';
-      copyBtn.style.display = 'none';
-    }
-  });
-}
-
-function saveLinks() {
-  state.profile.links = {
-    linkedin: document.getElementById('link-linkedin').value.trim(),
-    github: document.getElementById('link-github').value.trim(),
-    portfolio: document.getElementById('link-portfolio').value.trim(),
-  };
-  save();
-  renderLinks();
-  toast('Links saved!', 'success');
 }
 
 const CERT_TYPES = ["Certificate", "Associate's", "Bachelor's", "Master's", "PhD", "Bootcamp", "License"];

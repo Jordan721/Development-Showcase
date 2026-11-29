@@ -4,8 +4,8 @@ A personal job search companion built to take the chaos out of hunting for work.
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-View%20Site-%2300bfa5?style=for-the-badge)](https://jordan721.github.io/Development-Showcase/Personal_Projects/PipelineTrack/index.html)
 ![No Sign-up](https://img.shields.io/badge/No%20Sign--up-Required-4ade80?style=for-the-badge)
-![Works Offline](https://img.shields.io/badge/Works-Offline-60a5fa?style=for-the-badge)
-![100% Private](https://img.shields.io/badge/100%25-Private-a78bfa?style=for-the-badge)
+![Browser Based](https://img.shields.io/badge/Browser-Based-60a5fa?style=for-the-badge)
+![Local Storage](https://img.shields.io/badge/Records-Stored%20Locally-a78bfa?style=for-the-badge)
 ![Themes](https://img.shields.io/badge/5%20Themes-Dark%20%7C%20Light%20%7C%20Midnight%20%7C%20Sunset%20%7C%20Ocean-f59e0b?style=for-the-badge)
 
 > **Field coverage:** Track applications in any field. Built-in skills cover Tech, Business, Customer Experience, Healthcare, Education, Legal, Construction, Skilled Trades, Design, Product, and Supply Chain. Custom profile skills also participate in matching. Learning resources include curated courses where available and course searches for other skill gaps.
@@ -27,10 +27,11 @@ Open a job's **Requirements** tab beside Details and History to inspect source w
 | 📅 Calendar & Activity | Month/week/year and Agenda views, draggable dates, detailed day views, upcoming agenda, and five recent jobs |
 | 🤝 Network | Contact cards, due follow-ups, and quick actions to record conversations |
 | 🎯 Goals | Weekly/monthly targets with live progress, calendar-based pace, action buttons, recorded history, and a 28-day activity heatmap |
-| 📊 Analytics | KPIs, pipeline and ranking bars, an activity area chart, and category bars and fit score columns with clickable drill-downs |
-| 👤 My Profile | Skills, credential progress, email templates, skill coverage chart, and data backup |
-| 📄 Resume Hub | Parse your resume, scan GitHub, polish your writing, and store resume versions in the vault |
-| 🧠 Learning Hub | Course recommendations matched to your skill gaps |
+| 📊 Analytics | Search snapshot, six metrics, animated pipeline ring and activity chart, and clickable company/skill/category comparisons |
+| 👤 My Profile | Profile foundations, skills, credentials, labeled professional links, reusable templates, skill coverage, and backups |
+| 📄 Resume Hub | Library overview, section shortcuts, resume scanning and review, writing polish, and resume/cover-letter vaults |
+| 🧠 Learning Hub | Job-focused learning plans, skill search, saved resources, and progress filters |
+| ✉ Reviewed email updates | Paste correspondence, review the suggested outcome, and record it against an existing job |
 
 ---
 
@@ -41,6 +42,23 @@ Job searching is overwhelming — dozens of tabs, spreadsheets, and sticky notes
 I built PipelineTrack to solve that. One tool to track every job, score your skill fit honestly, surface what you're missing and where to learn it, and put your best resume forward — entirely in the browser, no sign-up, no backend.
 
 ---
+
+## Reviewed application emails
+
+Choose **Job Board → Review an email**, or open job details and choose **Review email**. Select the existing opportunity, paste the subject and relevant message, then choose **Review message**. Review the matched wording and confirm the message type before applying.
+
+Receipts, screening calls, interviews, offers received, offers accepted, employer rejections (**Not Selected**), and applicant declines/withdrawals (**Declined**) are separate message types. Suggestions use wording rules; mixed, conditional, or unrecognized wording needs manual selection. The app does not connect to an inbox or verify the sender.
+
+- Duplicate normalized messages for the same job are blocked, including after reload.
+- An old receipt preserves a later stage or outcome. A same-stage email is recorded without a duplicate stage change.
+- Changing a closed, accepted, or conflicting outcome needs explicit acknowledgement. Offer acceptance is a decision attached to Offer, rather than another pipeline stage.
+- Email text is stored locally with that job, included in JSON backups, and visible under **Reviewed email history** in its details. Recorded timestamps describe when you saved the update, not an inferred email or application date. CSV is a summary, not a correspondence backup.
+
+## Cover-letter workbench
+
+In the job form’s **Application & dates → Cover letter**, choose a technical/evidence-led starter, a concise starter, or a saved profile template. Selecting a template changes its preview only. The technical starter prompts for project evidence, tools, design trade-offs, testing, and verifiable outcomes; replace square-bracket prompts with your own experience.
+
+Use **Insert at cursor** to preserve the draft, or deliberately choose **Replace entire draft**. **Undo template** restores the prior draft until you manually edit or open another job. Switch between **Edit** and **Preview**, check the word count, and choose **Save Job** to persist the letter. Template fields use the company/role entered in this form and your saved profile name and links; values unavailable in the profile remain visible placeholders.
 
 ## Cash Compass pay planning
 
@@ -63,29 +81,31 @@ Open the same PipelineTrack page on your phone. At screen widths of 700 px or le
 
 Choose **Explore sample workspace** to try eight fictional applications and a sample skills profile. You can also open `index.html?demo=1`. Demo changes stay in memory and never replace your saved workspace. Reload to reset the sample data; choose **Exit demo** to return to your records. Use the regular workspace for anything you want to keep.
 
-Appearance controls open in a separate **Settings** dialog (button or **S** shortcut; close with Escape, the close button, or an outside click), and **Your next moves** appears before dashboard statistics.
+Appearance controls and five named theme previews open in a separate **Settings** dialog (button or **S** shortcut; close with Escape, the close button, or an outside click), and **Your next moves** appears before dashboard statistics.
 
 Settings are saved in this browser and include:
 
-- **Text size:** Small, Default, or Large; **Spacing:** Compact, Comfortable, or Spacious.
-- **Follow system theme:** Switch between light and dark as your device changes. Selecting a theme manually turns this off.
+- **Text size:** Small, Default, or Large; **Breathing room:** Compact, Comfortable, or Spacious.
+- **Match your device:** Switch between light and dark as your device changes. Selecting a theme manually turns this off.
 - **Higher contrast:** Stronger text, borders, and keyboard focus indicators, available with every theme.
-- **Animations:** Follow device preferences or Reduce motion throughout the app, including animated counters. The separate theme animation toggle remains available.
-- **Starting page:** Open Dashboard, Job Board, or Calendar on the next load.
-- **Date format:** Keep short month labels or use MM/DD/YYYY or DD/MM/YYYY for formatted job dates. Calendar headings, activity timestamps, and native date inputs retain their own formats.
+- **Animation preference:** Follow device preferences or Reduce motion throughout the app, including animated counters. The separate theme animation toggle remains available.
+- **Your starting page:** Open Dashboard, Job Board, or Calendar on the next load.
+- **Date format:** Keep short month labels or use MM/DD/YYYY or DD/MM/YYYY for formatted job dates. This preference also determines ambiguous typed dates such as `03/04/2026` (Default uses month/day/year). Calendar headings, activity timestamps, and native date inputs retain their own formats.
 - **Reset appearance:** Restore the dark theme, default text size, comfortable spacing, standard contrast, device motion preference, and default theme animation and color-blind settings. Records, starting page, and date format are preserved.
 
 Job detail descriptions show section headings and spaced paragraphs and lists while retaining skill highlights. Company notes and the activity log use full-width reading panels.
 
 1. Clone or download this folder and open `index.html` in any modern browser
-2. Follow the **getting started guide** that opens automatically — navigate steps with `←` / `→` arrow keys or the `‹ ›` buttons beside the dots, or reopen it anytime with the **?** button
+2. Follow the **six-step getting started guide** that opens automatically — navigate steps with `←` / `→` arrow keys or the `‹ ›` buttons beside the dots, or reopen it anytime with the **?** button
 3. Go to **My Profile** and add your skills, plus any certifications, degrees, licenses, diplomas, or bootcamps you have finished or are working toward
 4. Go to **Job Board → + Add Job** — click **⚡ Paste full listing** to auto-fill fields from the raw posting, or fill in manually; paste the description in Job Info for an instant fit score
 5. Click any job card to see your fit score and skill breakdown
-6. Check **Learning Hub** to see what to learn next and **Analytics** to explore trends; click time periods or category bars or fit score columns to see matching jobs
+6. Check **Learning Hub** to search recommendations and filter progress, and **Analytics** to explore activity, the pipeline ring, and matching jobs. Use **Review an email** on the Job Board to record correspondence after reviewing its suggested outcome
 7. In **Goals**, set a weekly or monthly target, check days remaining and the suggested daily pace, and use the action button to add a job/contact or review your pipeline. History starts recording when you use the updated app; the activity heatmap shows jobs and contacts added over the last 28 days
 
-All data is saved to your browser's localStorage — nothing is sent anywhere. Use the ☀️ / 🌙 toggle to switch light/dark themes, **M / S / O** for Midnight, Sunset, or Ocean color themes, **✦** to turn the theme-change animation on/off, and **◑** for color-blind mode. Press `Ctrl+Shift+K` to open the command palette at any time.
+Workspace records are saved in this browser’s localStorage, including reviewed email text and custom links. In **Settings**, choose Forest (dark), Daylight, Midnight, Sunset, or Ocean; labeled controls handle light/dark switching, theme transitions, and color-blind mode. The sidebar’s **Quick search** button or `Ctrl+Shift+K` / `Cmd+Shift+K` opens the command palette.
+
+Core tracking runs in the browser without an account or application backend. CDN-hosted libraries/fonts, GitHub scanning, website lookups, and external courses or links require network access; a fresh offline load may not have those assets cached. Backups and exported files contain the data you choose to export. Demo changes remain temporary.
 
 ---
 
@@ -102,10 +122,13 @@ All data is saved to your browser's localStorage — nothing is sent anywhere. U
 
 No frameworks, no build tools, no server. Open `index.html` in any modern browser and it works.
 
-With Node.js, run these checks from this folder:
+With Node.js 22 or later, run the full test suite from this folder:
 
-- `node tests/settings.test.cjs` checks saved preferences, system theme changes and manual overrides, date formats, and appearance reset without changing stored records.
-- `node tests/assets.test.cjs` checks local asset references, JavaScript syntax, duplicate script declarations, and the combined skills catalog.
+```sh
+node --test "tests/*.test.cjs"
+```
+
+Focused checks include `script-syntax.test.cjs` (page scripts and shared declarations), `application-email.test.cjs` (classification, duplicates, conflicting outcomes, and failed saves), `cover-letter.test.cjs` (preview, insertion, replacement, and undo), `profile-links.test.cjs` (URL validation, custom-link backups, and template fields), and `vault-helpers.test.cjs` (shared cards and uploads without duplicate drop listeners). Run an individual file with `node --test tests/<filename>`.
 
 <details>
 <summary>File structure</summary>
@@ -143,7 +166,7 @@ Scripts remain classic browser scripts with shared globals. `index.html` defines
 <summary><strong>◈ Dashboard</strong></summary>
 
 - **Stat cards** — Total Tracked (with `avg. X/wk · X/mo · X/yr` pace), Applied, In Progress, Offers, Not Selected, Avg Fit Score
-- **Streak & nudge bar** — daily application streak pill; click it to open an animated timeline of every job you've applied to, grouped by date and color-coded by stage, that pans to your most recent application; a clickable **⚠ Pipeline Health** warning appears if any Applied/Screening/Interview jobs have a recorded current stage lasting 14+ days. Unknown stage start dates are excluded.
+- **Streak & nudge bar** — a warm animated streak card, seven-day activity strip, and newest-first job trail. Streaks count consecutive days with an opportunity added, not submissions alone. Open the card to explore jobs; animations respect reduced-motion settings. Pipeline Health separately flags Applied/Screening/Interview jobs with a recorded current stage lasting 14+ days.
 - **Conversion Funnel** — Applied → Screening → Interview → Offer with counts and % conversion from each previous stage
 - **Weekly Velocity** — animated 6-week bar chart showing jobs added per week
 - **Upcoming Deadlines** — jobs with deadlines in the next 7 days, color-coded by urgency (yellow ≤2 days, red = today); overdue banner if any have passed; click to open the job
@@ -185,7 +208,7 @@ Nine stages: **Saved → Applied → Screening → Interview → Offer → Not S
 
 The New Job and Edit Job forms group fields into Position & pay, Description & benefits, and Application & dates. Back/Next buttons guide entry; you can save from any tab. Only role and company are required. Posting links sit with position details, and company benefits lookup expands when needed.
 
-Date fields accept `YYYY-MM-DD`, `today`, `yesterday`, and ages such as `28 days ago` or `2 weeks ago`. Deadlines also accept `in 7 days` or `in 2 weeks`. Calendar pickers and common-date buttons remain available. A preview shows the date before saving. Posting ages such as `30+ days` retain an approximate “on or before” date in editing, details, backups, and CSV export/import. Relative entries are resolved against the user's local calendar date when saved. Applied dates require a specific day; future posting/applied dates and invalid dates are rejected. Blank dates stay unknown.
+Job date fields accept `YYYY-MM-DD`, `MM/DD/YYYY`, `DD/MM/YYYY`, month names such as `Nov 29, 2026` or `29 November 2026`, `today`, `yesterday`, and ages such as `28 days ago` or `2 weeks ago`. Deadlines also accept `in 7 days` or `in 2 weeks`. Calendar pickers and common-date buttons remain available. A preview shows the date before saving. Numeric dates with both numbers at most 12 follow **Settings → Date format** (Default uses month/day/year); the preview states the chosen order. Unambiguous numeric dates work in either order, and slash, dash, or dot separators are accepted. Four-digit years are required. Posting ages such as `30+ days` retain an approximate “on or before” date in editing, details, backups, and CSV export/import. Relative entries are resolved against the user's local calendar date when saved. Applied dates require a specific day; future posting/applied dates and invalid dates are rejected. Blank dates stay unknown.
 
 - **Stage history** — open a job and choose **History**, or use **View history** beside the stage selector. The full-width timeline shows newest changes first, colored stage markers, time spent in each stage, and a current-stage summary. Hover a date for its exact timestamp. **Details** keeps a compact time-in-stage indicator; matched skills and skill gaps appear only on Details. Tab changes use a short fade and height transition that respects reduced-motion preferences. Stages are recorded automatically when adding jobs or changing stages through the board, table, bulk actions, action queue, or edit form. Unchanged saves and queue reordering do not add entries; undoing a queue move restores its previous history. Existing jobs and CSV imports receive a baseline labeled “start unknown,” with unknown durations rather than invented past dates. History is retained in JSON backups; CSV does not include it.
 - **Benefits parsing** — recognizes common retirement spellings such as `401(k)`, bundled medical/dental/vision coverage, and paid holidays. Specific PTO and bonus matches suppress overlapping generic badges. Explicit exclusions are filtered out, and equity compensation is distinguished from common DEI/accounting wording. Parsing is rule-based; the original benefits text remains available through View all.
@@ -264,13 +287,13 @@ Date fields accept `YYYY-MM-DD`, `today`, `yesterday`, and ages such as `28 days
 <details>
 <summary><strong>📊 Analytics</strong></summary>
 
-- **7 KPI cards** — Tracked, Applied, Interviews, Offers, Not Selected, Avg Fit, Response Rate (color-coded green/yellow/red)
-- **Current Pipeline** — stage counts from Applied through Offer; click a row to see its jobs
-- **Response Rate by Stage** — separate comparison bars with percentages and job counts, based on all tracked jobs outside Saved; click a row to explore
-- **Applications Over Time** — an area chart of opportunities added, weekly (8 weeks) or monthly (12 months); click a period button beneath the chart to see matching jobs
-- **Top Companies** and **Skill Gaps** — ranking bars with clear labels and counts; skill gaps open matching jobs
-- **Fit Score Distribution** and **Work Type / Job Type / Seniority** — donut charts with counts, percentages, and keyboard-accessible legends; click a legend item to explore its jobs
-- Filter Analytics by All Time, This Year, This Month, or This Week; cards and chart content adapt to the available space
+- **Search snapshot** — active applications and strong skill matches for the selected date-added period.
+- **Six metrics** — Submitted, Interviews, Offers, Progress rate, Average fit, and Not selected. Progress rate is the share currently in Screening, Interview, or Offer among jobs beyond Saved; it is not a historical response or conversion rate.
+- **The lay of the land** — current stages in a pipeline ring, with clickable stage counts.
+- **Building momentum** — opportunities added over 8 weeks or 12 months. Lines trace across and ring segments fill in sequence when motion is enabled; period buttons open matching jobs.
+- **On your radar / Room to grow** — company and missing-skill rankings with job drill-downs.
+- **A matter of fit / Opportunity mix** — ordered fit-score columns and work-type, job-type, and seniority bars with counts and percentages.
+- **All time / This year / This month / This week** filter by the date opportunities were added. Stages show their current state. Reduced-motion preferences are respected.
 
 </details>
 
@@ -281,15 +304,18 @@ Date fields accept `YYYY-MM-DD`, `today`, `yesterday`, and ages such as `28 days
 - **Credential Tracker** — track certifications, degrees, diplomas, bootcamps, and licenses by status (Planned / In Progress / Completed), school or issuer, start date, target or completed date, progress %, and notes; descriptions still feed into fit scoring
 - **Skill rows** — a two-column grid with room for long names and a three-segment indicator of your selected proficiency. Click the level button to cycle Beginner / Intermediate / Expert; remove controls support keyboard navigation. Rows stack into one column on smaller screens.
 - **Bulk skill review** — paste comma-, semicolon-, or newline-separated skills, then choose Review skills. The modal cleans spacing/capitalization, offers optional spelling suggestions from the skill library, and skips duplicates. Edit or exclude entries before confirming; custom skills remain allowed and nothing is added until confirmation.
-- **Email Templates** — Thank-You, Follow-Up, Withdrawal, Custom; load any template into a job's cover letter
+- **Email Templates** — Thank-You, Follow-Up, Withdrawal, and Custom messages. Preview them in the job cover-letter workbench before applying. Fields include `{{company}}`, `{{role}}`, `{{name}}`, `{{linkedin}}`, `{{github}}`, and `{{portfolio}}`; missing fields remain visible for completion.
 - **Data Backup** — JSON export/import (merges by ID); CSV export/import (merges by role + company)
-- **Your Links** — LinkedIn, GitHub, Portfolio with one-click open and copy
+- **Your Links** — LinkedIn, GitHub, Portfolio, and labeled custom cards. Website validation accepts bare domains and normalizes them to HTTPS; Open/Copy are enabled for valid URLs, with a manual-copy fallback. Add, edit, or remove cards, then choose **Save links**. Custom links survive JSON backup/import.
+- **Profile foundations** — shortcuts to skills, introduction, and links, with an indicator of which foundations have been added.
 
 </details>
 
 <details>
 <summary><strong>📄 Resume Hub</strong></summary>
 
+- **Library overview** — saved resume/cover-letter counts and shortcuts to scanning, writing polish, and each vault.
+- **Cover Letter Vault** — store uploaded cover-letter files separately from the editable letter saved inside a job.
 - **Resume Vault** — upload PDF, .docx, or .txt resumes; view in-browser, download, rename, or delete anytime; drag the ⠿ handle to reorder; persists across sessions and included in JSON backups
 - **Resume Review** — click Review on any vaulted resume to get a scored analysis (0–100) across sections, writing quality, action verbs, quantifiable achievements, resume length, and skills gap vs. your tracked jobs; each finding has an "I'll fix it" button to track what you've addressed
 - **Resume Parser** — PDF, .docx, plain text, or paste; detected skills importable in one click
@@ -302,7 +328,9 @@ Date fields accept `YYYY-MM-DD`, `today`, `yesterday`, and ages such as `28 days
 <details>
 <summary><strong>🧠 Learning Hub</strong></summary>
 
-- Course and certification recommendations pulled from your skill gaps; save the ones you choose, then track progress toward the credential in My Profile
+- Recommendations prioritize gaps in selected active jobs. Accepted offers and closed outcomes do not drive new learning recommendations.
+- Search by skill, filter Not started / In progress / Completed, and show bookmarked resources only.
+- Track learning progress in the plan. Completing a course does not automatically add a profile skill or credential; review your profile when ready.
 - Sources: Coursera, Google, AWS, LinkedIn Learning, Udemy, and more
 - Each resource shows estimated time commitment; bookmark picks and filter to saved only
 
@@ -375,27 +403,24 @@ All three show an amber **✦ Auto-filled** badge so you always know the app set
 
 These job details are included in JSON backups; CSV remains a summary format and does not preserve the new worksheets or posting archive. Demo mode keeps changes temporary.
 
-Run the focused checks with `node --test Personal_Projects/PipelineTrack/tests/job-workspace.test.cjs`.
+Run the persistence checks from the repository root with `node --test Personal_Projects/PipelineTrack/tests/job-save.test.cjs`.
 
 ## 🗺️ Roadmap Ideas
 
 - Support for additional industries beyond current coverage
 
-## Stage History Checks
+## Focused workflow checks
 
-Run from the repository root with Node.js:
+Run from the repository root:
 
-```bash
-node --test Personal_Projects/PipelineTrack/tests/stage-history.test.cjs
+```sh
+node --test Personal_Projects/PipelineTrack/tests/application-email.test.cjs
+node --test Personal_Projects/PipelineTrack/tests/cover-letter.test.cjs
+node --test Personal_Projects/PipelineTrack/tests/profile-links.test.cjs
+node --test Personal_Projects/PipelineTrack/tests/vault-helpers.test.cjs
 ```
 
-These checks cover stage recording, persistence, legacy baselines, import handling, period-based goals, action queue undo, and rendered history/dashboard content.
-
-Benefits parsing checks:
-
-```bash
-node --test Personal_Projects/PipelineTrack/tests/benefits.test.cjs
-```
+Posting extraction and skill matching have focused checks in `smart-paste.test.cjs` and `job-parsing.test.cjs`. Automated checks do not replace visual QA of responsive layouts.
 
 ---
 

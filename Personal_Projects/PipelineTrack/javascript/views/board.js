@@ -1492,6 +1492,7 @@ function openJobDetail(id) {
   const job = state.jobs.find(j => j.id === id);
   if (!job) return;
   state.activeJobId = id;
+  renderApplicationEmailSummary(job);
   selectJobDetailTab('details');
   JOB_DETAIL_TABS.forEach((name, index) => {
     const tab = document.getElementById(`detail-tab-${name}`);
@@ -2477,9 +2478,9 @@ function previewJobDate(id) {
   const invalid = !result || (id !== 'job-deadline' && future) || (id !== 'job-date-posted' && result.approximate);
   input.setAttribute('aria-invalid', String(invalid));
   document.getElementById(`${id}-hint`).textContent = invalid ?
-    'Use YYYY-MM-DD, today, or 28 days ago.' + (id === 'job-deadline' ? ' You can also use in 7 days.' : ' Future dates are not allowed.') + (id !== 'job-date-posted' ? ' Use a specific day, without +.' : '') :
+    'Use YYYY-MM-DD, a month/day/year or day/month/year date, a month name, today, or 28 days ago.' + (id === 'job-deadline' ? ' You can also use in 7 days.' : ' Future dates are not allowed.') + (id !== 'job-date-posted' ? ' Use a specific day, without +.' : '') :
     !result.date ? 'Optional — leave blank if unknown.' :
-    `${result.approximate ? 'On or before ' : 'Date: '}${formatDate(result.date + 'T12:00:00')}${result.approximate ? ' (exact posting date unknown)' : ''}`;
+    `${result.approximate ? 'On or before ' : 'Date: '}${formatDate(result.date + 'T12:00:00')}${result.approximate ? ' (exact posting date unknown)' : ''}${result.inputOrder ? ` · Interpreted as ${result.inputOrder === 'dmy' ? 'DD/MM/YYYY' : 'MM/DD/YYYY'} (Settings → Date format).` : ''}`;
   const picker = document.querySelector(`.job-date-picker[data-date-target="${id}"]`);
   if (picker) picker.value = result && !invalid ? result.date : '';
   return invalid ? null : result;

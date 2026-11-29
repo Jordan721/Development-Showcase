@@ -6,23 +6,27 @@
 
 (function () {
   const STORAGE_KEY = 'pt-onboarded';
-  const TOTAL_STEPS = 4;
+  const steps = document.querySelectorAll('.onboarding-step');
+  const TOTAL_STEPS = steps.length;
   let currentStep = 1;
 
   function openOnboarding() {
     currentStep = 1;
     updateStep();
     document.getElementById('modal-onboarding').classList.add('open');
+    document.getElementById('modal-onboarding').setAttribute('aria-hidden', 'false');
   }
 
   function closeOnboarding() {
     document.getElementById('modal-onboarding').classList.remove('open');
+    document.getElementById('modal-onboarding').setAttribute('aria-hidden', 'true');
     localStorage.setItem(STORAGE_KEY, '1');
   }
 
   function updateStep() {
     document.querySelector('.onboarding-body').scrollTop = 0;
-    document.querySelectorAll('.onboarding-step').forEach(s => {
+    steps.forEach(s => {
+      s.querySelector('.ob-step-label').textContent = `Step ${s.dataset.step} of ${TOTAL_STEPS}`;
       s.classList.toggle('active', parseInt(s.dataset.step) === currentStep);
     });
     document.querySelectorAll('.onboarding-dot').forEach(d => {
@@ -37,9 +41,9 @@
     const fill = document.getElementById('onboarding-progress-fill');
     if (fill) fill.style.width = (currentStep / TOTAL_STEPS * 100) + '%';
 
-    // Animate kbd keys on step 4
+    // Animate shortcut keys on the final step.
     if (currentStep === TOTAL_STEPS) {
-      const keys = document.querySelectorAll('.onboarding-step[data-step="4"] kbd');
+      const keys = document.querySelectorAll(`.onboarding-step[data-step="${TOTAL_STEPS}"] kbd`);
       keys.forEach((k, i) => {
         k.classList.remove('kbd-press');
         void k.offsetWidth;

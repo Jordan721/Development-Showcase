@@ -36,6 +36,8 @@
     <link rel="stylesheet" href="css/ui/streak.css" />
     <link rel="stylesheet" href="css/ui/settings-studio.css" />
     <link rel="stylesheet" href="css/features/cover-letter.css" />
+    <link rel="stylesheet" href="css/views/career-studio.css" />
+    <link rel="stylesheet" href="css/views/profile-links.css" />
 </head>
 
 <body class="pipeline-studio">
@@ -331,6 +333,12 @@
                 </div>
             </div>
             <br>
+            <div class="board-email-entry">
+                <div><span class="hub-eyebrow">KEEP YOUR PIPELINE CURRENT</span><strong>Heard back about an
+                        application?</strong>
+                    <p>Paste a confirmation, interview invite, or outcome and review its update.</p>
+                </div><button type="button" id="board-review-email" class="btn-secondary">Review an email</button>
+            </div>
             <div class="board-controls">
                 <label class="toggle-label">
                     <input type="checkbox" id="show-archived" />
@@ -465,6 +473,10 @@
                 <h1>Your strengths.<br><em>In one place.</em></h1>
                 <p>Your skills, experience, and everything that makes you, you.</p>
             </header>
+            <div id="profile-next-steps" class="profile-next-steps"></div>
+            <nav class="hub-jump-links" aria-label="Profile sections"><a href="#profile-skills-panel">Skills</a><a
+                    href="#profile-summary-panel">Introduction</a><a href="#profile-links-panel">Links</a><a
+                    href="#profile-templates-panel">Templates</a></nav>
             <div class="profile-grid">
 
                 <!-- ── HERO ──────────────────────────────────────── -->
@@ -477,7 +489,7 @@
                     </div>
                 </div>
 
-                <div class="profile-card" data-card="skills">
+                <div class="profile-card" data-card="skills" id="profile-skills-panel">
                     <div class="profile-section-title">Your Skills</div>
                     <p class="profile-hint">These skills are used to calculate your fit score on every job.</p>
                     <div class="skill-input-row">
@@ -514,7 +526,7 @@
                     <div class="skill-footer" id="skill-footer"></div>
                 </div>
 
-                <div class="profile-card" data-card="summary">
+                <div class="profile-card" data-card="summary" id="profile-summary-panel">
                     <div class="profile-section-title">Resume Summary</div>
                     <p class="profile-hint">Your experience, strengths, and the work you want to do next.</p>
                     <label class="form-label" for="profile-summary">Professional introduction</label>
@@ -660,56 +672,29 @@
                     <div id="backup-status"></div>
                 </div>
 
-                <div class="profile-card full-width" data-card="links">
+                <div class="profile-card full-width" data-card="links" id="profile-links-panel">
                     <div class="profile-section-title">Your Links</div>
-                    <p class="profile-hint">Save your professional links for quick reference. Stored locally and never
-                        shared.</p>
-                    <div class="links-grid">
-                        <div class="links-field">
-                            <span class="profile-link-icon" aria-hidden="true">in</span>
-                            <label class="form-label" for="link-linkedin">LinkedIn</label>
-                            <p class="profile-link-description">Your professional network</p>
-                            <div class="links-input-row">
-                                <input type="url" class="text-input" id="link-linkedin"
-                                    placeholder="https://linkedin.com/in/yourname" />
-                                <button class="link-copy-btn" id="link-linkedin-copy" style="display:none"
-                                    title="Copy link" aria-label="Copy LinkedIn link">⎘</button>
-                                <a class="link-open-btn" id="link-linkedin-open" href="#" target="_blank" rel="noopener"
-                                    style="display:none">Open ↗</a>
-                            </div>
-                        </div>
-                        <div class="links-field">
-                            <span class="profile-link-icon" aria-hidden="true">&lt;/&gt;</span>
-                            <label class="form-label" for="link-github">GitHub</label>
-                            <p class="profile-link-description">Your code and contributions</p>
-                            <div class="links-input-row">
-                                <input type="url" class="text-input" id="link-github"
-                                    placeholder="https://github.com/yourusername" />
-                                <button class="link-copy-btn" id="link-github-copy" style="display:none"
-                                    title="Copy link" aria-label="Copy GitHub link">⎘</button>
-                                <a class="link-open-btn" id="link-github-open" href="#" target="_blank" rel="noopener"
-                                    style="display:none">Open ↗</a>
-                            </div>
-                        </div>
-                        <div class="links-field">
-                            <span class="profile-link-icon" aria-hidden="true">&nearr;</span>
-                            <label class="form-label" for="link-portfolio">Portfolio</label>
-                            <p class="profile-link-description">Your work, all in one place</p>
-                            <div class="links-input-row">
-                                <input type="url" class="text-input" id="link-portfolio"
-                                    placeholder="https://yourportfolio.com" />
-                                <button class="link-copy-btn" id="link-portfolio-copy" style="display:none"
-                                    title="Copy link" aria-label="Copy portfolio link">⎘</button>
-                                <a class="link-open-btn" id="link-portfolio-open" href="#" target="_blank"
-                                    rel="noopener" style="display:none">Open ↗</a>
-                            </div>
-                        </div>
+                    <p class="profile-hint">Put your work within reach. Add your professional profiles, portfolios, and
+                        links worth sharing.</p>
+                    <div class="professional-links-toolbar"><span>YOUR PROFESSIONAL FOOTPRINT</span><button
+                            type="button" class="btn-secondary" id="add-professional-link">Add custom link</button>
                     </div>
-                    <div class="profile-section-actions"><button class="btn-secondary" id="save-links-btn">Save
-                            Links</button></div>
+                    <div class="professional-links-grid" id="professional-links-grid"></div>
+                    <div class="professional-links-footer">
+                        <div>
+                            <p>Links stay in this browser until you export or share them yourself.</p>
+                            <p id="professional-links-status" role="status" aria-live="polite"></p>
+                        </div><button type="button" class="btn-primary" id="save-links-btn">Save links</button>
+                    </div>
+                    <details class="professional-links-help">
+                        <summary>Use your links in cover letters</summary>
+                        <p>Add <code>{{ linkedin }}</code>, <code>{{ github }}</code>, or <code>{{ portfolio }}</code> to a
+                            saved template. The cover-letter editor fills them from your saved profile links. Custom
+                            links can be copied into any draft.</p>
+                    </details>
                 </div>
 
-                <div class="profile-card full-width" data-card="templates">
+                <div class="profile-card full-width" data-card="templates" id="profile-templates-panel">
                     <div class="profile-section-title">Email Templates</div>
                     <p class="profile-hint">Save reusable email templates — thank-you notes, follow-ups, withdrawal
                         messages. Load any template into a job's cover letter from the Application tab.</p>
@@ -775,6 +760,16 @@
                     Bookmarked only
                 </label>
             </div>
+            <div class="learning-discovery"><label for="learning-search"><span>Find a skill</span><input
+                        id="learning-search" type="search" class="text-input"
+                        placeholder="Search your recommendations…"></label><label
+                    for="learning-progress-filter"><span>Progress</span><select id="learning-progress-filter"
+                        class="select-input">
+                        <option value="all">All progress</option>
+                        <option value="not-started">Not started</option>
+                        <option value="in-progress">In progress</option>
+                        <option value="completed">Completed</option>
+                    </select></label></div>
             <div class="learning-grid" id="learning-grid">
                 <!-- cards rendered by JS -->
             </div>
@@ -803,8 +798,12 @@
                 </div>
             </div>
 
+            <div id="resume-library-summary" class="hub-library-summary"></div>
+            <nav class="hub-jump-links" aria-label="Resume Hub sections"><a href="#resume-parser-panel">Scan &amp;
+                    compare</a><a href="#resume-polish-panel">Polish writing</a><a href="#resume-vault-panel">Resume
+                    library</a><a href="#resume-cover-panel">Cover letters</a></nav>
             <!-- Resume Parser -->
-            <div class="resume-section" data-card="parser">
+            <div class="resume-section" data-card="parser" id="resume-parser-panel">
                 <div class="resume-section-title">Resume Parser</div>
                 <p class="resume-section-desc">Upload or paste your resume, review the detected skills and sections,
                     then compare it with a tracked job and plan what to learn next.</p>
@@ -849,7 +848,7 @@
             </div>
 
             <!-- Writing Polish -->
-            <div class="resume-section" data-card="polish">
+            <div class="resume-section" data-card="polish" id="resume-polish-panel">
                 <div class="resume-section-title">Writing Polish</div>
                 <p class="resume-section-desc">Paste a resume bullet, bio, or cover letter paragraph. We'll flag weak
                     language, passive voice, and filler words and suggest stronger alternatives.</p>
@@ -867,7 +866,7 @@
             </div>
 
             <!-- Resume Vault -->
-            <div class="resume-section" data-card="vault">
+            <div class="resume-section" data-card="vault" id="resume-vault-panel">
                 <div class="vault-section-header">
                     <div>
                         <div class="resume-section-title">Resume Vault</div>
@@ -891,7 +890,7 @@
             </div>
 
             <!-- Cover Letter Vault -->
-            <div class="resume-section" data-card="cover-vault">
+            <div class="resume-section" data-card="cover-vault" id="resume-cover-panel">
                 <div class="vault-section-header">
                     <div>
                         <div class="resume-section-title">Cover Letter Vault</div>
@@ -1512,7 +1511,7 @@
                         <div class="form-group">
                             <label class="form-label" for="job-date-applied">Date Applied</label>
                             <input type="text" class="text-input job-flex-date" id="job-date-applied"
-                                placeholder="Today, 28 days ago, or YYYY-MM-DD" aria-describedby="job-date-applied-hint"
+                                placeholder="Nov 29, 2026; 29/11/2026; or today" aria-describedby="job-date-applied-hint"
                                 autocomplete="off" />
                             <span class="label-hint" id="job-date-applied-hint" aria-live="polite">When you submitted
                                 your application.</span>
@@ -1527,7 +1526,7 @@
                         <div class="form-group">
                             <label class="form-label" for="job-deadline">Application Deadline</label>
                             <input type="text" class="text-input job-flex-date" id="job-deadline"
-                                placeholder="In 7 days or YYYY-MM-DD" aria-describedby="job-deadline-hint"
+                                placeholder="In 7 days, Nov 29, 2026, or YYYY-MM-DD" aria-describedby="job-deadline-hint"
                                 autocomplete="off" />
                             <span class="label-hint" id="job-deadline-hint" aria-live="polite">An exact date or time
                                 remaining, like in 2 weeks.</span>
@@ -1830,10 +1829,12 @@
                         hidden>
                         <div id="detail-parsing-review"></div>
                     </section>
+                    <div id="detail-email-summary" class="detail-email-summary"></div>
                     <div class="detail-actions">
                         <select class="select-input" id="detail-stage-select"></select>
                         <span class="detail-stage-indicator"><span id="detail-stage-age"></span> · <button type="button"
                                 id="detail-view-history" class="detail-history-link">View history</button></span>
+                        <button type="button" class="btn-secondary" id="detail-review-email">Review email</button>
                         <button class="btn-secondary" id="detail-edit-btn">Edit</button>
                         <button class="btn-danger" id="detail-delete-btn">Delete</button>
                     </div>
@@ -2307,7 +2308,7 @@
         <div class="modal onboarding-modal">
 
             <div class="onboarding-progress-bar">
-                <div class="onboarding-progress-fill" id="onboarding-progress-fill" style="width:25%"></div>
+                <div class="onboarding-progress-fill" id="onboarding-progress-fill" style="width:16.6667%"></div>
             </div>
 
             <div class="onboarding-body">
@@ -2318,7 +2319,7 @@
                         <div class="onboarding-icon-wrap">
                             <div class="onboarding-icon">🎯</div>
                             <div class="onboarding-icon-text">
-                                <div class="ob-step-label">Step 1 of 4</div>
+                                <div class="ob-step-label">Step 1 of 6</div>
                                 <h2>Welcome to PipelineTrack</h2>
                             </div>
                         </div>
@@ -2326,8 +2327,7 @@
                             your gaps — all in your browser, no account needed.</p>
                         <p class="ob-mobile-only">Use <strong>Today</strong>, <strong>Jobs</strong>,
                             <strong>Agenda</strong>, and <strong>More</strong> in the bottom navigation.</p>
-                        <p>Supports <strong>Tech</strong>, <strong>Business</strong>, and <strong>Customer
-                                Experience</strong> roles.</p>
+                        <p>Track opportunities across career fields. Add custom skills to match the work you actually do. Your records stay in this browser; use a JSON backup to move them between devices.</p>
                     </div>
 
                     <!-- Step 2 — Profile -->
@@ -2335,7 +2335,7 @@
                         <div class="onboarding-icon-wrap">
                             <div class="onboarding-icon">👤</div>
                             <div class="onboarding-icon-text">
-                                <div class="ob-step-label">Step 2 of 4</div>
+                                <div class="ob-step-label">Step 2 of 6</div>
                                 <h2>Build your profile</h2>
                             </div>
                         </div>
@@ -2354,7 +2354,7 @@
                         <div class="onboarding-icon-wrap">
                             <div class="onboarding-icon">📋</div>
                             <div class="onboarding-icon-text">
-                                <div class="ob-step-label">Step 3 of 4</div>
+                                <div class="ob-step-label">Step 3 of 6</div>
                                 <h2>Add your first job</h2>
                             </div>
                         </div>
@@ -2365,16 +2365,28 @@
                             Review the auto-filled fields, then choose <strong>Save Job</strong>.</p>
                     </div>
 
-                    <!-- Step 4 — Explore -->
-                    <div class="onboarding-step" data-step="4">
+                    <!-- Step 4 — Documents and professional links -->
+                    <div class="onboarding-step" data-step="4"><div class="onboarding-icon-wrap"><div class="onboarding-icon">📄</div><div class="onboarding-icon-text"><div class="ob-step-label">Step 4 of 6</div><h2>Put your experience to work</h2></div></div>
+                        <p>In <strong>Resume Hub</strong>, scan a resume, review its skills, compare a tracked job, and store document versions in your library. In <strong>Learning Hub</strong>, search recommendations, focus on a job, and filter by learning progress.</p>
+                        <p>In a job’s <strong>Application &amp; dates → Cover letter</strong>, preview a technical starter or saved template. Use <strong>Insert at cursor</strong> or explicitly choose <strong>Replace entire draft</strong>; <strong>Undo template</strong> restores the previous draft until you edit it.</p>
+                        <p class="onboarding-tip"><strong>My Profile → Your Links:</strong> add labeled custom cards, validate website addresses, and choose <strong>Save links</strong>. Open or copy them, or use <code>{{portfolio}}</code>, <code>{{github}}</code>, and <code>{{linkedin}}</code> in cover-letter templates.</p>
+                    </div>
+                    <!-- Step 5 — Reviewed email updates -->
+                    <div class="onboarding-step" data-step="5"><div class="onboarding-icon-wrap"><div class="onboarding-icon">✉</div><div class="onboarding-icon-text"><div class="ob-step-label">Step 5 of 6</div><h2>Keep up with the replies</h2></div></div>
+                        <p>Choose <strong>Review an email</strong> on the Job Board, or <strong>Review email</strong> inside job details. Select the opportunity, paste its message, and choose <strong>Review message</strong>.</p>
+                        <p>Confirm the suggested message type before applying anything. Receipts, screening calls, interviews, offers, acceptance, employer rejection, and your own withdrawal are distinct outcomes. Unclear wording needs your review.</p>
+                        <p class="onboarding-tip">Duplicate messages are blocked. Late confirmations preserve later stages. Changing a closed or conflicting outcome needs explicit acknowledgement. Email text is saved locally with the job and appears in its reviewed email history; this does not connect to your inbox.</p>
+                    </div>
+                    <!-- Step 6 — Explore -->
+                    <div class="onboarding-step" data-step="6">
                         <div class="onboarding-icon-wrap">
                             <div class="onboarding-icon">🚀</div>
                             <div class="onboarding-icon-text">
-                                <div class="ob-step-label">Step 4 of 4</div>
+                                <div class="ob-step-label">Step 6 of 6</div>
                                 <h2>You're all set</h2>
                             </div>
                         </div>
-                        <p>Open a saved job to explore <strong>Details</strong> and <strong>History</strong>.
+                        <p>Open a saved job to explore <strong>Details</strong>, <strong>History</strong>, and <strong>Requirements</strong>.
                             History shows your latest stage changes and time spent in each stage.</p>
                         <ul class="ob-desktop-only">
                             <li><strong>Job Board:</strong> Move jobs through stages as you progress.</li>
@@ -2415,6 +2427,8 @@
                         <span class="onboarding-dot" data-dot="2"></span>
                         <span class="onboarding-dot" data-dot="3"></span>
                         <span class="onboarding-dot" data-dot="4"></span>
+                        <span class="onboarding-dot" data-dot="5"></span>
+                        <span class="onboarding-dot" data-dot="6"></span>
                     </div>
                     <button class="ob-arrow-btn" id="ob-arrow-next" aria-label="Next step">&#8250;</button>
                 </div>
@@ -2649,6 +2663,47 @@
     <!-- Entry point & extensions -->
     <script src="javascript/features/smart-paste.js"></script>
     <script src="javascript/features/cover-letter.js"></script>
+    <script src="javascript/features/profile-links.js"></script>
+    <script src="javascript/features/career-studio.js"></script>
+    <script src="javascript/features/application-email.js"></script>
+    <dialog id="email-review-dialog" class="email-review-dialog" aria-labelledby="email-review-title"
+        aria-describedby="email-review-description">
+        <header class="email-review-heading">
+            <div><span class="hub-eyebrow">APPLICATION CORRESPONDENCE</span>
+                <h2 id="email-review-title">Turn a message into a next step.</h2>
+                <p id="email-review-description">Review the suggestion before changing your job. Email text is saved
+                    locally with the selected job.</p>
+            </div><button type="button" id="email-review-close" class="settings-close"
+                aria-label="Close email review">×</button>
+        </header>
+        <div class="email-review-body"><label class="form-label" for="email-review-job">Which opportunity is this
+                about?</label><select id="email-review-job" class="select-input"></select><label class="form-label"
+                for="email-review-text">Paste the email</label><textarea id="email-review-text" class="text-area"
+                rows="8"
+                placeholder="Paste the subject and relevant message. Check the sender and role before applying an update."></textarea><button
+                type="button" id="email-review-analyze" class="btn-secondary">Review message</button>
+            <section id="email-review-result" class="email-review-result" aria-label="Suggested update" hidden>
+                <p id="email-review-evidence"></p><label class="form-label" for="email-review-kind">Confirm the message
+                    type</label><select class="select-input" id="email-review-kind">
+                    <option value="">Choose an outcome</option>
+                    <option value="confirmation">Application received</option>
+                    <option value="screening">Screening invitation</option>
+                    <option value="interview">Interview invitation</option>
+                    <option value="offer">Offer received</option>
+                    <option value="accepted">Offer accepted</option>
+                    <option value="rejected">Not selected by employer</option>
+                    <option value="withdrawn">Offer declined / application withdrawn by you</option>
+                </select>
+                <p id="email-review-plan" role="status" aria-live="polite"></p><label id="email-review-override-row"
+                    class="email-review-override" hidden><input type="checkbox" id="email-review-override">This message
+                    intentionally changes the job’s recorded stage or outcome.</label>
+            </section>
+            <p id="email-review-status" role="status" aria-live="polite"></p>
+        </div>
+        <footer class="email-review-footer"><span>Suggestions use message wording. You make the final
+                call.</span><button type="button" class="btn-primary" id="email-review-apply" disabled>Apply reviewed
+                update</button></footer>
+    </dialog>
     <script src="javascript/core/app.js"></script>
     <script src="javascript/features/features.js"></script>
     <script src="javascript/ui/onboarding.js"></script>

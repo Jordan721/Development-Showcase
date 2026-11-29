@@ -4,7 +4,7 @@ let careerTargetJobId = '';
 let careerResumeText = '';
 
 function careerJobs() {
-  return state.jobs.filter(job => !['declined', 'withdrew', 'ghosted', 'archived'].includes(job.stage));
+  return state.jobs.filter(job => job.offerDecision !== 'accepted' && !['declined', 'withdrew', 'ghosted', 'archived'].includes(job.stage));
 }
 
 function careerJobLabel(job) {
@@ -148,7 +148,7 @@ function renderLearning() {
   const completed = planned.filter(entry => entry.progress === 'completed').length;
   const next = entries.find(entry => entry.jobs.length && entry.progress !== 'completed');
   const panel = document.getElementById('learning-plan');
-  panel.innerHTML = `<div class="career-plan-heading"><div><div class="workspace-eyebrow">YOUR NEXT CHAPTER</div><h2>A learning plan with a purpose.</h2><p class="career-muted">Prioritized by demand in active jobs. Completing a course does not automatically add a profile skill.</p></div><button class="btn-secondary" id="learning-review-resume">Review my resume →</button></div>
+  panel.innerHTML = `<div class="career-plan-heading"><div><div class="workspace-eyebrow">YOUR NEXT CHAPTER</div><h2>A learning plan with a purpose.</h2><p class="career-muted">Prioritized by demand in active jobs. Completing a course does not automatically add a profile skill.</p></div><button class="btn-secondary" id="learning-review-resume">Review my resume</button></div>
     <div class="career-plan-stats"><div><strong>${entries.filter(entry => entry.jobs.length).length}</strong><span>Skill gaps</span></div><div><strong>${planned.length}</strong><span>In your plan</span></div><div><strong>${completed}</strong><span>Completed</span></div></div>
     <label class="form-label" for="learning-target-job">Focus your recommendations</label><select class="select-input" id="learning-target-job">${careerJobOptions(true)}</select>
     ${next ? `<p class="career-next"><strong>Learn next: ${escHtml(next.skill)}</strong> · Needed by ${next.jobs.length} active job${next.jobs.length !== 1 ? 's' : ''}. Start with the resource, practice on a small project, then update your profile when ready.</p>` : '<p class="career-next">Add jobs with descriptions or review your profile to find your next learning priority.</p>'}
@@ -159,10 +159,12 @@ function renderLearning() {
     renderLearning();
   });
   const bookmarkedOnly = document.getElementById('show-bookmarked').checked;
-  const visible = entries.filter(entry => bookmarkedOnly ? state.savedCourses.includes(entry.skill) : entry.jobs.length || state.savedCourses.includes(entry.skill) || entry.progress !== 'not-started');
+  const query = (document.getElementById('learning-search')?.value || '').trim().toLowerCase();
+  const progressFilter = document.getElementById('learning-progress-filter')?.value || 'all';
+  const visible = entries.filter(entry => (bookmarkedOnly ? state.savedCourses.includes(entry.skill) : entry.jobs.length || state.savedCourses.includes(entry.skill) || entry.progress !== 'not-started') && entry.skill.toLowerCase().includes(query) && (progressFilter === 'all' || entry.progress === progressFilter));
   const grid = document.getElementById('learning-grid');
   if (!visible.length) {
-    grid.innerHTML = `<p class="learning-empty">${bookmarkedOnly ? 'No saved courses yet. Save a recommendation to start your plan.' : !careerJobs().length ? 'Add active jobs with descriptions to find skills worth learning.' : 'No recognized skill gaps in this selection. Check that your jobs have descriptions and your profile is up to date.'}</p>`;
+    grid.innerHTML = `<p class="learning-empty">${query || progressFilter !== 'all' ? 'No skills match these filters. Try another search or progress selection.' : bookmarkedOnly ? 'No saved courses yet. Save a recommendation to start your plan.' : !careerJobs().length ? 'Add active jobs with descriptions to find skills worth learning.' : 'No recognized skill gaps in this selection. Check that your jobs have descriptions and your profile is up to date.'}</p>`;
     return;
   }
   grid.innerHTML = visible.map(entry => {

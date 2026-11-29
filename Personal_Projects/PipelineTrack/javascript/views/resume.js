@@ -4,6 +4,7 @@
    LEARNING HUB
    ══════════════════════════════════════════════════════════ */
 function renderResume() {
+  renderCareerStudioSummary('resume');
   renderResumeVault();
   renderCoverLetterVault();
   renderResources();
@@ -25,6 +26,56 @@ function vaultEmptyMarkup(kind, actionLabel) {
 /* ══════════════════════════════════════════════════════════
    RESUME VAULT
    ══════════════════════════════════════════════════════════ */
+function vaultFileMarkup(file, prefix, includeReview = false) {
+  const icon = file.fileType === 'pdf' ? '📄' : file.fileType === 'docx' ? '📝' : '📃';
+  const id = escHtml(file.id);
+  const actions = [...(includeReview ? [['review', 'Review']] : []), ['view', 'View'], ['dl', 'Download'], ['rename', 'Rename'], ['delete', 'Delete']];
+  return `<div class="vault-item" draggable="true" data-id="${id}" data-file-type="${escHtml(file.fileType)}"><div class="vault-drag-handle" title="Drag to reorder">::</div><div class="vault-item-icon">${icon}</div><div class="vault-item-info"><div class="vault-item-name">${escHtml(file.name)}</div><div class="vault-item-meta"><span>${escHtml(file.fileType.toUpperCase())}</span><span>${(file.size / 1024).toFixed(1)} KB</span><span>Uploaded ${new Date(file.uploadedAt).toLocaleDateString()}</span></div></div><div class="vault-item-actions">${actions.map(([action, label]) => `<button type="button" class="btn-secondary vault-action-btn ${prefix}-${action}-btn" data-id="${id}">${label}</button>`).join('')}</div></div>`;
+}
+
+function wireVaultFileActions(list, prefix, getFiles) {
+  list.querySelectorAll('.' + prefix + '-view-btn').forEach(button => {
+    button.onclick = () => {
+      const file = getFiles().find(item => item.id === button.dataset.id);
+      if (!file) return;
+      const [meta, data] = file.dataUrl.split(',');
+      const bytes = atob(data);
+      const buffer = Uint8Array.from(bytes, character => character.charCodeAt(0));
+      const blob = new Blob([buffer], { type: meta.match(/:(.*?);/)[1] });
+      window.open(URL.createObjectURL(blob), '_blank');
+    };
+  });
+  list.querySelectorAll('.' + prefix + '-dl-btn').forEach(button => {
+    button.onclick = () => {
+      const file = getFiles().find(item => item.id === button.dataset.id);
+      if (!file) return;
+      const link = document.createElement('a');
+      link.href = file.dataUrl; link.download = file.name; link.click();
+    };
+  });
+}
+
+function wireVaultUploads(fileInput, dropZone, getFiles, renderList, label) {
+  const addFile = file => {
+    const extension = file.name.split('.').pop().toLowerCase();
+    if (!['pdf', 'docx', 'txt'].includes(extension)) { toast('"' + file.name + '" — unsupported type. Use PDF, DOCX, or TXT.', 'error'); return; }
+    const reader = new FileReader();
+    reader.onload = event => {
+      getFiles().unshift({ id: uid(), name: file.name, fileType: extension, size: file.size, uploadedAt: new Date().toISOString(), dataUrl: event.target.result });
+      save(); renderList(); toast('"' + file.name + '" saved to ' + label + '.', 'success');
+    };
+    reader.onerror = () => toast('Could not read "' + file.name + '". Try the file again.', 'error');
+    reader.readAsDataURL(file);
+  };
+  fileInput.onchange = () => { if (fileInput.files[0]) addFile(fileInput.files[0]); fileInput.value = ''; };
+  if (dropZone) {
+    // Reassign handlers when the view renders, rather than accumulating listeners.
+    dropZone.ondragover = event => { event.preventDefault(); dropZone.classList.add('drag-active'); };
+    dropZone.ondragleave = () => dropZone.classList.remove('drag-active');
+    dropZone.ondrop = event => { event.preventDefault(); dropZone.classList.remove('drag-active'); [...event.dataTransfer.files].forEach(addFile); };
+  }
+}
+
 function renderResumeVault() {
   const list = document.getElementById('vault-list');
   const uploadBtn = document.getElementById('vault-upload-btn');
@@ -41,63 +92,13 @@ function renderResumeVault() {
       list.innerHTML = vaultEmptyMarkup('resume', 'Upload Resume');
       return;
     }
-    list.innerHTML = state.resumes.map(r => {
-      const icon = r.fileType === 'pdf' ? '📄' : r.fileType === 'docx' ? '📝' : '📃';
-      const kb = (r.size / 1024).toFixed(1);
-      const date = new Date(r.uploadedAt).toLocaleDateString();
-      return `
-        <div class="vault-item" draggable="true" data-id="${r.id}" data-file-type="${r.fileType}">
-          <div class="vault-drag-handle" title="Drag to reorder">::</div>
-          <div class="vault-item-icon">${icon}</div>
-          <div class="vault-item-info">
-            <div class="vault-item-name">${escHtml(r.name)}</div>
-            <div class="vault-item-meta">
-              <span>${r.fileType.toUpperCase()}</span>
-              <span>${kb} KB</span>
-              <span>Uploaded ${date}</span>
-            </div>
-          </div>
-          <div class="vault-item-actions">
-            <button class="btn-secondary vault-action-btn vault-review-btn" data-id="${r.id}">Review</button>
-            <button class="btn-secondary vault-action-btn vault-view-btn" data-id="${r.id}">View</button>
-            <button class="btn-secondary vault-action-btn vault-dl-btn" data-id="${r.id}">Download</button>
-            <button class="btn-secondary vault-action-btn vault-rename-btn" data-id="${r.id}">Rename</button>
-            <button class="btn-secondary vault-action-btn vault-delete-btn" data-id="${r.id}">Delete</button>
-          </div>
-        </div>`;
-    }).join('');
+    list.innerHTML = state.resumes.map(file => vaultFileMarkup(file, 'vault', true)).join('');
 
     list.querySelectorAll('.vault-review-btn').forEach(btn => {
       btn.addEventListener('click', () => openResumeReview(btn.dataset.id));
     });
 
-    list.querySelectorAll('.vault-view-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const r = state.resumes.find(x => x.id === btn.dataset.id);
-        if (!r) return;
-        const [meta, b64] = r.dataUrl.split(',');
-        const mime = meta.match(/:(.*?);/)[1];
-        const bytes = atob(b64);
-        const arr = new Uint8Array(bytes.length);
-        for (let i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i);
-        const blob = new Blob([arr], {
-          type: mime
-        });
-        const url = URL.createObjectURL(blob);
-        window.open(url, '_blank');
-      });
-    });
-
-    list.querySelectorAll('.vault-dl-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const r = state.resumes.find(x => x.id === btn.dataset.id);
-        if (!r) return;
-        const a = document.createElement('a');
-        a.href = r.dataUrl;
-        a.download = r.name;
-        a.click();
-      });
-    });
+    wireVaultFileActions(list, 'vault', () => state.resumes);
 
     list.querySelectorAll('.vault-rename-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -176,47 +177,7 @@ function renderResumeVault() {
     };
   }
 
-  function addResumeFile(file) {
-    const ext = file.name.split('.').pop().toLowerCase();
-    if (!['pdf', 'docx', 'txt'].includes(ext)) {
-      toast(`"${file.name}" — unsupported type. Use PDF, DOCX, or TXT.`, 'error');
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = e => {
-      state.resumes.unshift({
-        id: Date.now().toString(),
-        name: file.name,
-        fileType: ext,
-        size: file.size,
-        uploadedAt: new Date().toISOString(),
-        dataUrl: e.target.result
-      });
-      save();
-      renderList();
-      toast(`"${file.name}" saved to Resume Vault.`, 'success');
-    };
-    reader.readAsDataURL(file);
-  }
-
-  fileInput.onchange = () => {
-    if (fileInput.files[0]) addResumeFile(fileInput.files[0]);
-    fileInput.value = '';
-  };
-
-  const dropZone = document.getElementById('vault-drop-zone');
-  if (dropZone) {
-    dropZone.addEventListener('dragover', e => {
-      e.preventDefault();
-      dropZone.classList.add('drag-active');
-    });
-    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-active'));
-    dropZone.addEventListener('drop', e => {
-      e.preventDefault();
-      dropZone.classList.remove('drag-active');
-      [...e.dataTransfer.files].forEach(file => addResumeFile(file));
-    });
-  }
+  wireVaultUploads(fileInput, document.getElementById('vault-drop-zone'), () => state.resumes, renderList, 'Resume Vault');
 
   renderList();
 }
@@ -240,57 +201,9 @@ function renderCoverLetterVault() {
       list.innerHTML = vaultEmptyMarkup('cover letter', 'Upload Letter');
       return;
     }
-    list.innerHTML = state.coverLetters.map(r => {
-      const icon = r.fileType === 'pdf' ? '📄' : r.fileType === 'docx' ? '📝' : '📃';
-      const kb = (r.size / 1024).toFixed(1);
-      const date = new Date(r.uploadedAt).toLocaleDateString();
-      return `
-        <div class="vault-item" draggable="true" data-id="${r.id}" data-file-type="${r.fileType}">
-          <div class="vault-drag-handle" title="Drag to reorder">::</div>
-          <div class="vault-item-icon">${icon}</div>
-          <div class="vault-item-info">
-            <div class="vault-item-name">${escHtml(r.name)}</div>
-            <div class="vault-item-meta">
-              <span>${r.fileType.toUpperCase()}</span>
-              <span>${kb} KB</span>
-              <span>Uploaded ${date}</span>
-            </div>
-          </div>
-          <div class="vault-item-actions">
-            <button class="btn-secondary vault-action-btn cover-vault-view-btn" data-id="${r.id}">View</button>
-            <button class="btn-secondary vault-action-btn cover-vault-dl-btn" data-id="${r.id}">Download</button>
-            <button class="btn-secondary vault-action-btn cover-vault-rename-btn" data-id="${r.id}">Rename</button>
-            <button class="btn-secondary vault-action-btn cover-vault-delete-btn" data-id="${r.id}">Delete</button>
-          </div>
-        </div>`;
-    }).join('');
+    list.innerHTML = state.coverLetters.map(file => vaultFileMarkup(file, 'cover-vault', false)).join('');
 
-    list.querySelectorAll('.cover-vault-view-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const r = state.coverLetters.find(x => x.id === btn.dataset.id);
-        if (!r) return;
-        const [meta, b64] = r.dataUrl.split(',');
-        const mime = meta.match(/:(.*?);/)[1];
-        const bytes = atob(b64);
-        const arr = new Uint8Array(bytes.length);
-        for (let i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i);
-        const blob = new Blob([arr], {
-          type: mime
-        });
-        window.open(URL.createObjectURL(blob), '_blank');
-      });
-    });
-
-    list.querySelectorAll('.cover-vault-dl-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const r = state.coverLetters.find(x => x.id === btn.dataset.id);
-        if (!r) return;
-        const a = document.createElement('a');
-        a.href = r.dataUrl;
-        a.download = r.name;
-        a.click();
-      });
-    });
+    wireVaultFileActions(list, 'cover-vault', () => state.coverLetters);
 
     list.querySelectorAll('.cover-vault-rename-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -363,47 +276,7 @@ function renderCoverLetterVault() {
     };
   }
 
-  function addCoverLetterFile(file) {
-    const ext = file.name.split('.').pop().toLowerCase();
-    if (!['pdf', 'docx', 'txt'].includes(ext)) {
-      toast(`"${file.name}" — unsupported type. Use PDF, DOCX, or TXT.`, 'error');
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = e => {
-      state.coverLetters.unshift({
-        id: Date.now().toString(),
-        name: file.name,
-        fileType: ext,
-        size: file.size,
-        uploadedAt: new Date().toISOString(),
-        dataUrl: e.target.result
-      });
-      save();
-      renderList();
-      toast(`"${file.name}" saved to Cover Letter Vault.`, 'success');
-    };
-    reader.readAsDataURL(file);
-  }
-
-  fileInput.onchange = () => {
-    if (fileInput.files[0]) addCoverLetterFile(fileInput.files[0]);
-    fileInput.value = '';
-  };
-
-  const dropZone = document.getElementById('cover-vault-drop-zone');
-  if (dropZone) {
-    dropZone.addEventListener('dragover', e => {
-      e.preventDefault();
-      dropZone.classList.add('drag-active');
-    });
-    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-active'));
-    dropZone.addEventListener('drop', e => {
-      e.preventDefault();
-      dropZone.classList.remove('drag-active');
-      [...e.dataTransfer.files].forEach(file => addCoverLetterFile(file));
-    });
-  }
+  wireVaultUploads(fileInput, document.getElementById('cover-vault-drop-zone'), () => state.coverLetters, renderList, 'Cover Letter Vault');
 
   renderList();
 }

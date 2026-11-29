@@ -4,6 +4,9 @@
    EVENT WIRING
    ══════════════════════════════════════════════════════════ */
 function wireEvents() {
+  wireProfessionalLinks();
+  wireCareerStudio();
+  wireApplicationEmailReview();
   document.getElementById('sidebar-search').addEventListener('click', openCommandPalette);
   document.getElementById('sidebar-overview').addEventListener('click', () => navigate('analytics'));
   const mobileMore = document.getElementById('mobile-more');

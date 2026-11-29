@@ -768,21 +768,44 @@ function jobDateISO(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
-function parseJobDate(value, reference = new Date()) {
+function jobDateInputOrder() {
+  return typeof document !== 'undefined' && document.documentElement?.getAttribute?.('data-date-format') === 'dmy' ? 'dmy' : 'mdy';
+}
+
+function parseJobDate(value, reference = new Date(), order = jobDateInputOrder()) {
   const text = String(value || '').trim().toLowerCase();
   if (!text) return {
     date: '',
     approximate: false
   };
   const base = new Date(reference.getFullYear(), reference.getMonth(), reference.getDate(), 12);
-  const exact = text.match(/^(on or before\s+)?(\d{4})-(\d{2})-(\d{2})$/);
+  const approximate = /^on or before\s+/.test(text);
+  const calendar = text.replace(/^on or before\s+/, '');
+  const calendarResult = (year, month, day, ambiguous = false) => {
+    const date = new Date(year, month - 1, day, 12);
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+    const result = { date: jobDateISO(date), approximate };
+    if (ambiguous) result.inputOrder = order;
+    return result;
+  };
+  const exact = calendar.match(/^(\d{4})([-/])(\d{1,2})\2(\d{1,2})$/);
   if (exact) {
-    const date = new Date(Number(exact[2]), Number(exact[3]) - 1, Number(exact[4]), 12);
-    if (date.getFullYear() !== Number(exact[2]) || date.getMonth() !== Number(exact[3]) - 1 || date.getDate() !== Number(exact[4])) return null;
-    return {
-      date: jobDateISO(date),
-      approximate: !!exact[1]
-    };
+    return calendarResult(Number(exact[1]), Number(exact[3]), Number(exact[4]));
+  }
+  const numeric = calendar.match(/^(\d{1,2})([/.\-])(\d{1,2})\2(\d{4})$/);
+  if (numeric) {
+    const first = Number(numeric[1]);
+    const second = Number(numeric[3]);
+    const dayFirst = first > 12 || (second <= 12 && order === 'dmy');
+    return calendarResult(Number(numeric[4]), dayFirst ? second : first, dayFirst ? first : second, first <= 12 && second <= 12 && first !== second);
+  }
+  const months = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+  const monthFirst = calendar.match(/^([a-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,\s*|\s+)(\d{4})$/);
+  const dayFirst = calendar.match(/^(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]+)\.?(?:,\s*|\s+)(\d{4})$/);
+  if (monthFirst || dayFirst) {
+    const name = monthFirst ? monthFirst[1] : dayFirst[2];
+    const month = months.findIndex(candidate => candidate === name || candidate.slice(0, 3) === name || candidate === 'september' && name === 'sept') + 1;
+    return month ? calendarResult(Number((monthFirst || dayFirst)[3]), month, Number(monthFirst ? monthFirst[2] : dayFirst[1])) : null;
   }
   if (['today', 'yesterday', 'tomorrow'].includes(text)) {
     base.setDate(base.getDate() + (text === 'yesterday' ? -1 : text === 'tomorrow' ? 1 : 0));
