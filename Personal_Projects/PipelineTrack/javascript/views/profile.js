@@ -798,11 +798,3 @@ function buildVaultOptions() {
   return '<option value="">— None —</option>' +
     resumes.map(r => `<option value="${r.id}">${escHtml(r.name)}</option>`).join('');
 }
-
-// Called from the job modal to populate the template picker
-function buildTemplateOptions() {
-  const templates = state.templates || [];
-  if (templates.length === 0) return '<option value="">No templates saved</option>';
-  return '<option value="">— Pick a template —</option>' +
-    templates.map((t, i) => `<option value="${i}">[${TEMPLATE_TYPE_LABELS[t.type] || t.type}] ${escHtml(t.name)}</option>`).join('');
-}

@@ -485,30 +485,7 @@ function wireEvents() {
     }, 200);
   });
 
-  // Template loader in job modal (cover letter tab)
-  const tplLoadBtn = document.getElementById('tpl-load-btn');
-  if (tplLoadBtn) tplLoadBtn.addEventListener('click', () => {
-    const sel = document.getElementById('tpl-load-select');
-    if (!sel || sel.value === '') return;
-    const tpl = state.templates[parseInt(sel.value)];
-    if (!tpl) return;
-    const cl = document.getElementById('job-cover-letter');
-    if (cl) {
-      cl.value = tpl.body;
-      toast(`Template "${tpl.name}" loaded.`, 'success');
-    }
-  });
-  // Also re-populate the template select whenever the modal tab switches to Application
-  const jobTabsEl = document.getElementById('job-modal-tabs');
-  if (jobTabsEl) {
-    jobTabsEl.addEventListener('click', e => {
-      const btn = e.target.closest('.modal-tab-btn');
-      if (btn && btn.dataset.tab === 'application') {
-        const sel = document.getElementById('tpl-load-select');
-        if (sel) sel.innerHTML = buildTemplateOptions();
-      }
-    });
-  }
+  wireCoverLetterComposer();
 }
 
 /* ══════════════════════════════════════════════════════════

@@ -35,6 +35,7 @@
     <link rel="stylesheet" href="css/ui/navigation-studio.css" />
     <link rel="stylesheet" href="css/ui/streak.css" />
     <link rel="stylesheet" href="css/ui/settings-studio.css" />
+    <link rel="stylesheet" href="css/features/cover-letter.css" />
 </head>
 
 <body class="pipeline-studio">
@@ -82,7 +83,7 @@
                 <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24">
                         <circle cx="9" cy="8" r="3" />
                         <path d="M3 21v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 15a5 5 0 0 1 3 4v2" />
-                        </svg></span><span class="sidebar-nav-label">Network</span></a>
+                    </svg></span><span class="sidebar-nav-label">Network</span></a>
             <a href="#view-analytics" class="nav-link" data-view="analytics">
                 <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24">
                         <path d="M4 3v18h17M8 16v-4M13 16V8M18 16V5" /></svg></span><span
@@ -191,7 +192,8 @@
                     available, or search learning resources for any skill gap.</span>
             </div>
             <div id="dash-vibe-row" class="dash-vibe-row"></div>
-            <div id="streak-timeline-panel" class="streak-timeline-panel" role="region" aria-label="Streak activity" hidden></div>
+            <div id="streak-timeline-panel" class="streak-timeline-panel" role="region" aria-label="Streak activity"
+                hidden></div>
             <div id="dash-overview" class="dash-overview" aria-live="polite"></div>
             <div class="dash-section-heading">
                 <h2>Your next moves</h2><span>Priorities and opportunities from your tracked jobs</span>
@@ -1543,17 +1545,69 @@
                     <details class="job-optional-section" id="job-cover-letter-section">
                         <summary>Cover letter <span>Optional</span></summary>
                         <div class="form-group">
-                            <div class="cover-letter-header">
-                                <label class="form-label">Cover Letter</label>
-                                <div class="tpl-load-row">
-                                    <select class="tpl-load-select" id="tpl-load-select">
-                                        <option value="">— Load Template —</option>
-                                    </select>
-                                    <button class="btn-ghost tpl-load-btn-sm" id="tpl-load-btn">Load</button>
+                            <div class="letter-studio">
+                                <header class="letter-studio-heading"><span class="letter-kicker">APPLICATION / COVER
+                                        LETTER</span>
+                                    <h3>Make the connection.</h3>
+                                    <p>Connect the role’s requirements to your work, decisions, and results.</p>
+                                </header>
+                                <div class="letter-layout">
+                                    <aside class="letter-toolbox" aria-label="Cover letter templates">
+                                        <label class="form-label" for="tpl-load-select">Start with a
+                                            structure</label><select class="select-input" id="tpl-load-select">
+                                            <option value="">Choose a template</option>
+                                        </select>
+                                        <p class="letter-help">Preview first. Your saved templates from My Profile are
+                                            available here too.</p>
+                                        <div class="letter-template-preview" id="letter-template-preview">Choose a
+                                            starter or saved template to preview it here.</div>
+                                        <label class="form-label" for="letter-insert-mode">Apply to draft</label><select
+                                            class="select-input" id="letter-insert-mode">
+                                            <option value="insert">Insert at cursor</option>
+                                            <option value="replace">Replace entire draft</option>
+                                        </select>
+                                        <button type="button" class="btn-secondary" id="tpl-load-btn" disabled>Use
+                                            template</button>
+                                        <details class="letter-token-help">
+                                            <summary>How template fields work</summary>
+                                            <p>Use these fields in templates you create in My Profile. Available values
+                                                come from this job and your profile.</p>
+                                            <dl>
+                                                <dt><code>{{ company }}</code></dt>
+                                                <dd>Company entered above</dd>
+                                                <dt><code>{{ role }}</code></dt>
+                                                <dd>Role entered above</dd>
+                                                <dt><code>{{ name }}</code></dt>
+                                                <dd>Your profile name</dd>
+                                            </dl>
+                                            <p>Missing values stay visible for you to complete. Replace square-bracket
+                                                prompts with your own evidence.</p>
+                                        </details>
+                                    </aside>
+                                    <div class="letter-document">
+                                        <div class="letter-editor-toolbar"><label class="form-label"
+                                                for="job-cover-letter">Your draft</label>
+                                            <div class="letter-view-controls" role="group"
+                                                aria-label="Cover letter view"><button type="button"
+                                                    id="letter-edit-view" aria-pressed="true">Edit</button><button
+                                                    type="button" id="letter-preview-view"
+                                                    aria-pressed="false">Preview</button></div>
+                                        </div>
+                                        <textarea class="text-area" id="job-cover-letter" rows="16"
+                                            placeholder="Dear Hiring Team,&#10;&#10;Connect your experience to this role. Explain what you built, why you made key decisions, and what changed as a result."
+                                            aria-describedby="letter-draft-help"></textarea>
+                                        <div class="letter-paper-preview" id="letter-paper-preview" hidden
+                                            aria-label="Cover letter document preview"></div>
+                                        <footer class="letter-editor-footer"><span id="letter-word-count">0
+                                                words</span><button type="button" class="btn-ghost" id="letter-undo"
+                                                hidden>Undo template</button></footer>
+                                        <p class="letter-help" id="letter-draft-help">Saved with this job when you
+                                            choose Save Job.</p>
+                                        <p class="letter-status" id="letter-status" role="status" aria-live="polite">
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
-                            <textarea class="text-area" id="job-cover-letter" rows="12"
-                                placeholder="Paste or draft your cover letter here…"></textarea>
                         </div>
                     </details>
                     <div class="form-group">
@@ -2413,52 +2467,166 @@
         </div>
     </div>
 
-    <dialog id="workspace-settings-dialog" class="workspace-settings-dialog" aria-labelledby="workspace-settings-title" aria-describedby="workspace-settings-description">
-        <div class="workspace-settings-heading"><div class="settings-heading-copy"><span class="settings-eyebrow">MAKE YOURSELF AT HOME</span><h2 id="workspace-settings-title">Your space. <em>Your way.</em></h2><p id="workspace-settings-description">A few small adjustments. A workspace that feels like you.</p></div><button type="button" id="workspace-settings-close" class="settings-close" aria-label="Close settings" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <dialog id="workspace-settings-dialog" class="workspace-settings-dialog" aria-labelledby="workspace-settings-title"
+        aria-describedby="workspace-settings-description">
+        <div class="workspace-settings-heading">
+            <div class="settings-heading-copy"><span class="settings-eyebrow">MAKE YOURSELF AT HOME</span>
+                <h2 id="workspace-settings-title">Your space. <em>Your way.</em></h2>
+                <p id="workspace-settings-description">A few small adjustments. A workspace that feels like you.</p>
+            </div><button type="button" id="workspace-settings-close" class="settings-close" aria-label="Close settings"
+                autofocus><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m6 6 12 12M18 6 6 18" /></svg></button>
+        </div>
         <div class="settings-content">
-            <section class="settings-section" aria-labelledby="settings-appearance-title"><div class="settings-section-heading"><span class="settings-section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M12 4a8 8 0 0 1 0 16Z"/></svg></span><div><h3 id="settings-appearance-title">Set the mood</h3><p>Pick a palette for your next chapter.</p></div></div>
-                <div class="theme-swatches settings-themes" id="theme-swatches" role="group" aria-label="Workspace color theme"><button type="button" class="theme-swatch settings-theme" data-theme="dark" aria-label="Forest theme" aria-pressed="false" style="--preview-bg:#111713;--preview-surface:#19211c;--preview-accent:#c3ed92"><span class="settings-theme-preview" aria-hidden="true"><span class="settings-preview-nav"></span><span class="settings-preview-content"><i></i><span><b></b><b></b></span></span></span><span class="settings-theme-name">Forest<span class="settings-theme-check" aria-hidden="true">✓</span></span></button><button type="button" class="theme-swatch settings-theme" data-theme="light" aria-label="Daylight theme" aria-pressed="false" style="--preview-bg:#f3f6f3;--preview-surface:#ffffff;--preview-accent:#386b37"><span class="settings-theme-preview" aria-hidden="true"><span class="settings-preview-nav"></span><span class="settings-preview-content"><i></i><span><b></b><b></b></span></span></span><span class="settings-theme-name">Daylight<span class="settings-theme-check" aria-hidden="true">✓</span></span></button><button type="button" class="theme-swatch settings-theme" data-theme="midnight" aria-label="Midnight theme" aria-pressed="false" style="--preview-bg:#0d0d1a;--preview-surface:#1a1a35;--preview-accent:#a78bfa"><span class="settings-theme-preview" aria-hidden="true"><span class="settings-preview-nav"></span><span class="settings-preview-content"><i></i><span><b></b><b></b></span></span></span><span class="settings-theme-name">Midnight<span class="settings-theme-check" aria-hidden="true">✓</span></span></button><button type="button" class="theme-swatch settings-theme" data-theme="sunset" aria-label="Sunset theme" aria-pressed="false" style="--preview-bg:#1a0e0e;--preview-surface:#2d1a1a;--preview-accent:#fb923c"><span class="settings-theme-preview" aria-hidden="true"><span class="settings-preview-nav"></span><span class="settings-preview-content"><i></i><span><b></b><b></b></span></span></span><span class="settings-theme-name">Sunset<span class="settings-theme-check" aria-hidden="true">✓</span></span></button><button type="button" class="theme-swatch settings-theme" data-theme="ocean" aria-label="Ocean theme" aria-pressed="false" style="--preview-bg:#060d18;--preview-surface:#111e35;--preview-accent:#38bdf8"><span class="settings-theme-preview" aria-hidden="true"><span class="settings-preview-nav"></span><span class="settings-preview-content"><i></i><span><b></b><b></b></span></span></span><span class="settings-theme-name">Ocean<span class="settings-theme-check" aria-hidden="true">✓</span></span></button></div>
-                <div class="settings-quick-options" role="group" aria-label="Appearance options"><button type="button" class="theme-toggle settings-option" id="theme-toggle-btn" title="Toggle light/dark mode"><span id="theme-icon" aria-hidden="true"></span><span>Light / dark</span></button><button type="button" id="btn-theme-motion" class="settings-option" title="Toggle theme animation" aria-pressed="true"><span class="settings-option-symbol" aria-hidden="true">✦</span><span>Theme transitions</span><span class="settings-switch" aria-hidden="true"></span></button><button type="button" id="btn-colorblind" class="settings-option" title="Toggle color-blind mode" aria-pressed="false"><span class="settings-option-symbol" aria-hidden="true">◑</span><span>Color-blind mode</span><span class="settings-switch" aria-hidden="true"></span></button></div>
-                <div class="settings-row"><label for="workspace-system-theme"><strong>Match your device</strong><span id="workspace-system-theme-description">Automatically follow your system’s light or dark theme.</span></label><select id="workspace-system-theme" class="select-input" aria-describedby="workspace-system-theme-description">
-                <option value="off">Off</option>
-                <option value="on">On</option>
-            </select></div>
+            <section class="settings-section" aria-labelledby="settings-appearance-title">
+                <div class="settings-section-heading"><span class="settings-section-icon" aria-hidden="true"><svg
+                            viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="8" />
+                            <path d="M12 4v16M12 4a8 8 0 0 1 0 16Z" /></svg></span>
+                    <div>
+                        <h3 id="settings-appearance-title">Set the mood</h3>
+                        <p>Pick a palette for your next chapter.</p>
+                    </div>
+                </div>
+                <div class="theme-swatches settings-themes" id="theme-swatches" role="group"
+                    aria-label="Workspace color theme"><button type="button" class="theme-swatch settings-theme"
+                        data-theme="dark" aria-label="Forest theme" aria-pressed="false"
+                        style="--preview-bg:#111713;--preview-surface:#19211c;--preview-accent:#c3ed92"><span
+                            class="settings-theme-preview" aria-hidden="true"><span
+                                class="settings-preview-nav"></span><span
+                                class="settings-preview-content"><i></i><span><b></b><b></b></span></span></span><span
+                            class="settings-theme-name">Forest<span class="settings-theme-check"
+                                aria-hidden="true">✓</span></span></button><button type="button"
+                        class="theme-swatch settings-theme" data-theme="light" aria-label="Daylight theme"
+                        aria-pressed="false"
+                        style="--preview-bg:#f3f6f3;--preview-surface:#ffffff;--preview-accent:#386b37"><span
+                            class="settings-theme-preview" aria-hidden="true"><span
+                                class="settings-preview-nav"></span><span
+                                class="settings-preview-content"><i></i><span><b></b><b></b></span></span></span><span
+                            class="settings-theme-name">Daylight<span class="settings-theme-check"
+                                aria-hidden="true">✓</span></span></button><button type="button"
+                        class="theme-swatch settings-theme" data-theme="midnight" aria-label="Midnight theme"
+                        aria-pressed="false"
+                        style="--preview-bg:#0d0d1a;--preview-surface:#1a1a35;--preview-accent:#a78bfa"><span
+                            class="settings-theme-preview" aria-hidden="true"><span
+                                class="settings-preview-nav"></span><span
+                                class="settings-preview-content"><i></i><span><b></b><b></b></span></span></span><span
+                            class="settings-theme-name">Midnight<span class="settings-theme-check"
+                                aria-hidden="true">✓</span></span></button><button type="button"
+                        class="theme-swatch settings-theme" data-theme="sunset" aria-label="Sunset theme"
+                        aria-pressed="false"
+                        style="--preview-bg:#1a0e0e;--preview-surface:#2d1a1a;--preview-accent:#fb923c"><span
+                            class="settings-theme-preview" aria-hidden="true"><span
+                                class="settings-preview-nav"></span><span
+                                class="settings-preview-content"><i></i><span><b></b><b></b></span></span></span><span
+                            class="settings-theme-name">Sunset<span class="settings-theme-check"
+                                aria-hidden="true">✓</span></span></button><button type="button"
+                        class="theme-swatch settings-theme" data-theme="ocean" aria-label="Ocean theme"
+                        aria-pressed="false"
+                        style="--preview-bg:#060d18;--preview-surface:#111e35;--preview-accent:#38bdf8"><span
+                            class="settings-theme-preview" aria-hidden="true"><span
+                                class="settings-preview-nav"></span><span
+                                class="settings-preview-content"><i></i><span><b></b><b></b></span></span></span><span
+                            class="settings-theme-name">Ocean<span class="settings-theme-check"
+                                aria-hidden="true">✓</span></span></button></div>
+                <div class="settings-quick-options" role="group" aria-label="Appearance options"><button type="button"
+                        class="theme-toggle settings-option" id="theme-toggle-btn" title="Toggle light/dark mode"><span
+                            id="theme-icon" aria-hidden="true"></span><span>Light / dark</span></button><button
+                        type="button" id="btn-theme-motion" class="settings-option" title="Toggle theme animation"
+                        aria-pressed="true"><span class="settings-option-symbol" aria-hidden="true">✦</span><span>Theme
+                            transitions</span><span class="settings-switch" aria-hidden="true"></span></button><button
+                        type="button" id="btn-colorblind" class="settings-option" title="Toggle color-blind mode"
+                        aria-pressed="false"><span class="settings-option-symbol"
+                            aria-hidden="true">◑</span><span>Color-blind mode</span><span class="settings-switch"
+                            aria-hidden="true"></span></button></div>
+                <div class="settings-row"><label for="workspace-system-theme"><strong>Match your device</strong><span
+                            id="workspace-system-theme-description">Automatically follow your system’s light or dark
+                            theme.</span></label><select id="workspace-system-theme" class="select-input"
+                        aria-describedby="workspace-system-theme-description">
+                        <option value="off">Off</option>
+                        <option value="on">On</option>
+                    </select></div>
             </section>
-            <section class="settings-section" aria-labelledby="settings-reading-title"><div class="settings-section-heading"><span class="settings-section-icon settings-section-icon--lilac" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19 10 5l6 14M6 14h8M17 9h5M19.5 9v10"/></svg></span><div><h3 id="settings-reading-title">Find your comfort zone</h3><p>Make everything easier to read and navigate.</p></div></div>
-                <div class="settings-row"><label for="workspace-text-size"><strong>Text size</strong><span id="workspace-text-size-description">Choose the reading size that works for you.</span></label><select id="workspace-text-size" class="select-input" aria-describedby="workspace-text-size-description">
-                <option value="small">Small</option>
-                <option value="default">Default</option>
-                <option value="large">Large</option>
-            </select></div>
-                <div class="settings-row"><label for="workspace-spacing"><strong>Breathing room</strong><span id="workspace-spacing-description">Fit more on screen, or give things a little space.</span></label><select id="workspace-spacing" class="select-input" aria-describedby="workspace-spacing-description">
-                <option value="compact">Compact</option>
-                <option value="comfortable">Comfortable</option>
-                <option value="spacious">Spacious</option>
-            </select></div>
-                <div class="settings-row"><label for="workspace-contrast"><strong>Higher contrast</strong><span id="workspace-contrast-description">Stronger text and borders for clearer definition.</span></label><select id="workspace-contrast" class="select-input" aria-describedby="workspace-contrast-description">
-                <option value="off">Off</option>
-                <option value="on">On</option>
-            </select></div>
-                <div class="settings-row"><label for="workspace-motion"><strong>Animation preference</strong><span id="workspace-motion-description">Follow your device or keep movement to a minimum.</span></label><select id="workspace-motion" class="select-input" aria-describedby="workspace-motion-description">
-                <option value="system">Follow device</option>
-                <option value="reduce">Reduce</option>
-            </select></div>
+            <section class="settings-section" aria-labelledby="settings-reading-title">
+                <div class="settings-section-heading"><span class="settings-section-icon settings-section-icon--lilac"
+                        aria-hidden="true"><svg viewBox="0 0 24 24">
+                            <path d="M4 19 10 5l6 14M6 14h8M17 9h5M19.5 9v10" /></svg></span>
+                    <div>
+                        <h3 id="settings-reading-title">Find your comfort zone</h3>
+                        <p>Make everything easier to read and navigate.</p>
+                    </div>
+                </div>
+                <div class="settings-row"><label for="workspace-text-size"><strong>Text size</strong><span
+                            id="workspace-text-size-description">Choose the reading size that works for
+                            you.</span></label><select id="workspace-text-size" class="select-input"
+                        aria-describedby="workspace-text-size-description">
+                        <option value="small">Small</option>
+                        <option value="default">Default</option>
+                        <option value="large">Large</option>
+                    </select></div>
+                <div class="settings-row"><label for="workspace-spacing"><strong>Breathing room</strong><span
+                            id="workspace-spacing-description">Fit more on screen, or give things a little
+                            space.</span></label><select id="workspace-spacing" class="select-input"
+                        aria-describedby="workspace-spacing-description">
+                        <option value="compact">Compact</option>
+                        <option value="comfortable">Comfortable</option>
+                        <option value="spacious">Spacious</option>
+                    </select></div>
+                <div class="settings-row"><label for="workspace-contrast"><strong>Higher contrast</strong><span
+                            id="workspace-contrast-description">Stronger text and borders for clearer
+                            definition.</span></label><select id="workspace-contrast" class="select-input"
+                        aria-describedby="workspace-contrast-description">
+                        <option value="off">Off</option>
+                        <option value="on">On</option>
+                    </select></div>
+                <div class="settings-row"><label for="workspace-motion"><strong>Animation preference</strong><span
+                            id="workspace-motion-description">Follow your device or keep movement to a
+                            minimum.</span></label><select id="workspace-motion" class="select-input"
+                        aria-describedby="workspace-motion-description">
+                        <option value="system">Follow device</option>
+                        <option value="reduce">Reduce</option>
+                    </select></div>
             </section>
-            <section class="settings-section" aria-labelledby="settings-workspace-title"><div class="settings-section-heading"><span class="settings-section-icon settings-section-icon--blue" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 9v11"/></svg></span><div><h3 id="settings-workspace-title">Start on your terms</h3><p>The little details that make your routine.</p></div></div>
-                <div class="settings-row"><label for="workspace-start-page"><strong>Your starting page</strong><span id="workspace-start-page-description">Where you land the next time you open PipelineTrack.</span></label><select id="workspace-start-page" class="select-input" aria-describedby="workspace-start-page-description">
-                <option value="dashboard">Dashboard</option>
-                <option value="board">Job Board</option>
-                <option value="calendar">Calendar</option>
-            </select></div>
-                <div class="settings-row"><label for="workspace-date-format"><strong>Date format</strong><span id="workspace-date-format-description">Choose how dates appear across your workspace.</span></label><select id="workspace-date-format" class="select-input" aria-describedby="workspace-date-format-description">
-                <option value="default">Short month (Nov 1)</option>
-                <option value="mdy">MM/DD/YYYY</option>
-                <option value="dmy">DD/MM/YYYY</option>
-            </select></div>
+            <section class="settings-section" aria-labelledby="settings-workspace-title">
+                <div class="settings-section-heading"><span class="settings-section-icon settings-section-icon--blue"
+                        aria-hidden="true"><svg viewBox="0 0 24 24">
+                            <rect x="3" y="4" width="18" height="16" rx="3" />
+                            <path d="M3 9h18M9 9v11" /></svg></span>
+                    <div>
+                        <h3 id="settings-workspace-title">Start on your terms</h3>
+                        <p>The little details that make your routine.</p>
+                    </div>
+                </div>
+                <div class="settings-row"><label for="workspace-start-page"><strong>Your starting page</strong><span
+                            id="workspace-start-page-description">Where you land the next time you open
+                            PipelineTrack.</span></label><select id="workspace-start-page" class="select-input"
+                        aria-describedby="workspace-start-page-description">
+                        <option value="dashboard">Dashboard</option>
+                        <option value="board">Job Board</option>
+                        <option value="calendar">Calendar</option>
+                    </select></div>
+                <div class="settings-row"><label for="workspace-date-format"><strong>Date format</strong><span
+                            id="workspace-date-format-description">Choose how dates appear across your
+                            workspace.</span></label><select id="workspace-date-format" class="select-input"
+                        aria-describedby="workspace-date-format-description">
+                        <option value="default">Short month (Nov 1)</option>
+                        <option value="mdy">MM/DD/YYYY</option>
+                        <option value="dmy">DD/MM/YYYY</option>
+                    </select></div>
             </section>
         </div>
-        <footer class="settings-footer"><div class="settings-save-info"><span class="settings-save-caption">Changes save automatically in this browser.</span><p id="workspace-settings-status" role="status" aria-live="polite"></p></div><div class="settings-footer-actions"><button type="button" id="workspace-reset-appearance" class="btn-ghost">Reset appearance</button><form method="dialog"><button class="btn-primary" type="submit">Done</button></form></div></footer>
-    </dialog>  <script src="javascript/ui/workspace-settings.js"></script>
+        <footer class="settings-footer">
+            <div class="settings-save-info"><span class="settings-save-caption">Changes save automatically in this
+                    browser.</span>
+                <p id="workspace-settings-status" role="status" aria-live="polite"></p>
+            </div>
+            <div class="settings-footer-actions"><button type="button" id="workspace-reset-appearance"
+                    class="btn-ghost">Reset appearance</button>
+                <form method="dialog"><button class="btn-primary" type="submit">Done</button></form>
+            </div>
+        </footer>
+    </dialog>
+    <script src="javascript/ui/workspace-settings.js"></script>
 
     <script src="javascript/ui/animations.js"></script>
     <!-- Core data & state -->
@@ -2480,6 +2648,7 @@
     <script src="javascript/ui/fun.js"></script>
     <!-- Entry point & extensions -->
     <script src="javascript/features/smart-paste.js"></script>
+    <script src="javascript/features/cover-letter.js"></script>
     <script src="javascript/core/app.js"></script>
     <script src="javascript/features/features.js"></script>
     <script src="javascript/ui/onboarding.js"></script>

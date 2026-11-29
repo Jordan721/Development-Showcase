@@ -2599,6 +2599,7 @@ function openAddJobModal(editId = null, defaults = {}) {
   document.getElementById('job-cover-letter').value = job ? job.coverLetter || '' : '';
   document.getElementById('job-company-extras').open = Boolean(job && (job.benefits || job.companyNotes));
   document.getElementById('job-cover-letter-section').open = Boolean(job && job.coverLetter);
+  document.getElementById('job-cover-letter-section').resetComposer?.();
   const vaultSel = document.getElementById('job-resume-vault-select');
   if (vaultSel) {
     vaultSel.innerHTML = buildVaultOptions();
