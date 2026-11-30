@@ -419,14 +419,14 @@ function exportCSV() {
   const headers = [
     'Role', 'Company', 'Job Source', 'Location', 'Stage', 'Seniority', 'Job Type', 'Duration', 'Work Type', 'In-office Days',
     'Department', 'Salary', 'Date Posted', 'Date Posted Approximate', 'Date Applied', 'Date Added', 'Deadline', 'Fit Score (%)',
-    'Role Profile', 'Job Fit Score (%)', 'Posting Quality Score (%)', 'Red Flags', 'Matched Skills', 'Skill Gaps', 'URL', 'Notes', 'Company Notes', 'Benefits', 'Cover Letter', 'Job Description'
+    'Role Profile', 'Job Fit Score (%)', 'Posting Quality Score (%)', 'Red Flags', 'Matched Skills', 'Skill Gaps', 'URL', 'Notes', 'Company Notes', 'Benefits', 'Cover Letter', 'Job Description', 'Additional Locations'
   ];
 
   const rows = state.jobs.map(j => [
     j.role,
     j.company,
     j.source || '',
-    j.location,
+    getJobLocations(j)[0] || '',
     STAGE_LABELS[j.stage] || j.stage,
     j.seniority,
     j.jobType,
@@ -453,6 +453,7 @@ function exportCSV() {
     j.benefits,
     j.coverLetter,
     j.description,
+    getJobLocations(j).slice(1).join('\n'),
   ].map(csvCell).join(','));
 
   const csv = [headers.join(','), ...rows].join('\r\n');
@@ -568,12 +569,18 @@ function _importFromCSV(text) {
     const inferredDept = !csvDept ? inferDepartment(role, csvDesc) : null;
     const inferredWorkType = !csvWorkType ? inferWorkType(csvDesc) : null;
 
+    const csvLocation = get(f, 'location');
+    const hasAdditionalLocations = idx('additional locations') !== -1;
+    const [primaryLocation = '', ...additionalLocations] = normalizeJobLocations([
+      csvLocation, ...get(f, 'additional locations').split(/\r?\n/)
+    ]);
     const jobData = {
       role,
       company,
       source: idx('job source') !== -1 ? get(f, 'job source') : (existingIdx !== undefined ? state.jobs[existingIdx].source || '' : ''),
       sourceInferred: idx('job source') === -1 && existingIdx !== undefined ? Boolean(state.jobs[existingIdx].sourceInferred) : false,
-      location: get(f, 'location'),
+      location: hasAdditionalLocations ? primaryLocation : csvLocation,
+      ...(hasAdditionalLocations ? { additionalLocations } : {}),
       stage: stageLabelToKey[stageRaw] || 'saved',
       seniority: get(f, 'seniority'),
       jobType: get(f, 'job type'),
@@ -619,10 +626,12 @@ function _importFromCSV(text) {
     }
 
     if (existingIdx !== undefined) {
-      state.jobs[existingIdx] = {
-        ...state.jobs[existingIdx],
-        ...jobData
-      };
+      const existingJob = state.jobs[existingIdx];
+      const updatedJob = { ...existingJob, ...jobData };
+      if (JSON.stringify(getJobLocations(existingJob)) !== JSON.stringify(getJobLocations(updatedJob))) {
+        delete updatedJob.coords;
+      }
+      state.jobs[existingIdx] = updatedJob;
       initializeStageHistory(state.jobs[existingIdx], true);
       updated++;
     } else {
@@ -782,6 +791,13 @@ function _normalizeJob(job) {
     jobFitScore: _normalizeFitScore(source.jobFitScore),
     redFlags: _normalizeStringArray(source.redFlags),
   };
+  if (Array.isArray(source.additionalLocations)) {
+    const [primaryLocation = '', ...additionalLocations] = getJobLocations(normalized);
+    normalized.location = primaryLocation;
+    normalized.additionalLocations = additionalLocations;
+  } else {
+    delete normalized.additionalLocations;
+  }
   initializeStageHistory(normalized, true);
   return normalized;
 }

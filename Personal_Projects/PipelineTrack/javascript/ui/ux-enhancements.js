@@ -136,7 +136,7 @@ function renderJobPickerList(query) {
     if (!q) return true;
     return (j.role || '').toLowerCase().includes(q) ||
       (j.company || '').toLowerCase().includes(q) ||
-      (j.location || '').toLowerCase().includes(q) ||
+      jobLocationText(j).toLowerCase().includes(q) ||
       (j.stage || '').toLowerCase().includes(q) ||
       (j.seniority || '').toLowerCase().includes(q) ||
       (j.jobType || '').toLowerCase().includes(q) ||

@@ -126,8 +126,8 @@ function initBulkActions() {
       const s = String(v ?? '');
       return s.includes(',') || s.includes('"') || s.includes('\n') ? '"' + s.replace(/"/g, '""') + '"' : s;
     };
-    const headers = ['Role', 'Company', 'Location', 'Stage', 'Skill Fit', 'Job Fit', 'Posting Quality', 'Role Profile', 'Red Flags', 'Salary', 'Date Added'];
-    const rows = selected.map(j => [j.role, j.company, j.location, j.stage, j.fitScore ?? '', j.jobFitScore ?? '', j.jobQualityScore ?? '', j.roleProfile || '', (j.redFlags || []).join('; '), j.salary, j.dateAdded].map(csvCell).join(','));
+    const headers = ['Role', 'Company', 'Location', 'Stage', 'Skill Fit', 'Job Fit', 'Posting Quality', 'Role Profile', 'Red Flags', 'Salary', 'Date Added', 'Additional Locations'];
+    const rows = selected.map(j => [j.role, j.company, getJobLocations(j)[0] || '', j.stage, j.fitScore ?? '', j.jobFitScore ?? '', j.jobQualityScore ?? '', j.roleProfile || '', (j.redFlags || []).join('; '), j.salary, j.dateAdded, getJobLocations(j).slice(1).join('\n')].map(csvCell).join(','));
     const csv = [headers.join(','), ...rows].join('\r\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], {
@@ -164,7 +164,7 @@ function applyBoardFilters(jobs) {
     result = result.filter(j =>
       j.role.toLowerCase().includes(q) ||
       j.company.toLowerCase().includes(q) ||
-      (j.location || '').toLowerCase().includes(q)
+      jobLocationText(j).toLowerCase().includes(q)
     );
   }
   if (boardFilterStage) result = result.filter(j => j.stage === boardFilterStage);
@@ -1525,7 +1525,8 @@ function openJobDetail(id) {
   }
   document.getElementById('detail-title').textContent = `${job.role} @ ${job.company}`;
   document.getElementById('detail-department-badge').innerHTML = jobDepartmentBadge(job);
-  document.getElementById('detail-meta').textContent = [job.location, formatDate(job.dateAdded)].filter(Boolean).join(' · ');
+  document.getElementById('detail-meta').textContent = [job.additionalLocations?.length ? 'Primary: ' + job.location : job.location,
+    job.additionalLocations?.length ? 'Also: ' + job.additionalLocations.join('; ') : '', formatDate(job.dateAdded)].filter(Boolean).join(' · ');
   renderStageHistory(job);
 
   // Salary
@@ -2522,7 +2523,9 @@ function openAddJobModal(editId = null, defaults = {}) {
     });
   }
 
-  document.getElementById('job-location').value = job ? job.location || '' : '';
+  const [primaryLocation = '', ...additionalLocations] = getJobLocations(job);
+  document.getElementById('job-location').value = primaryLocation;
+  document.getElementById('job-additional-locations').value = additionalLocations.join('\n');
   document.getElementById('job-url').value = job ? job.url || '' : '';
   updateJobSourceFromUrl();
   const salaryParts = splitSalaryAndPayPeriod(job ? job.salary || '' : '');
@@ -2681,6 +2684,10 @@ function submitJob() {
   const department = typedDept || inferredDept || '';
   const departmentInferred = !typedDept && !!inferredDept;
 
+  const [primaryLocation = '', ...additionalLocations] = normalizeJobLocations([
+    ...document.getElementById('job-location').value.split(';'),
+    ...document.getElementById('job-additional-locations').value.split(/\r?\n/)
+  ]);
   const titleMetadata = parseRoleMetadata(role);
   const jobData = {
     role,
@@ -2689,7 +2696,8 @@ function submitJob() {
     sourceInferred: document.getElementById('job-source').dataset.inferred === 'true',
     department,
     departmentInferred,
-    location: document.getElementById('job-location').value.trim(),
+    location: primaryLocation,
+    additionalLocations,
     url: document.getElementById('job-url').value.trim(),
     salary: formatSalaryWithPayPeriod(document.getElementById('job-salary').value.trim(), document.getElementById('job-pay-period').value),
     salaryPayPeriodInferred: false,
@@ -2748,9 +2756,11 @@ function submitJob() {
   if (editId) {
     const idx = state.jobs.findIndex(j => j.id === editId);
     if (idx !== -1) {
+      const locationsChanged = JSON.stringify(getJobLocations(priorJob)) !== JSON.stringify(getJobLocations(jobData));
       state.jobs[idx] = {
         ...state.jobs[idx],
-        ...jobData
+        ...jobData,
+        ...(locationsChanged ? { coords: undefined } : {})
       };
     }
   } else {

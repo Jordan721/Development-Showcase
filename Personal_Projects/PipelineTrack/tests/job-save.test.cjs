@@ -61,6 +61,38 @@ test('a complete job is analyzed and persisted', () => {
   assert.equal(app.closed, true);
 });
 
+test('primary and additional locations persist and location edits invalidate map coordinates', () => {
+  const app = workspace();
+  app.elements['job-location'].value = 'New York, NY';
+  app.elements['job-additional-locations'].value = 'Boston, MA\nToronto, ON, Canada\nnew york, ny';
+  app.save();
+  vm.runInContext('load()', app.context);
+  const [job] = app.jobs();
+  assert.equal(job.location, 'New York, NY');
+  assert.deepEqual(job.additionalLocations, ['Boston, MA', 'Toronto, ON, Canada']);
+
+  vm.runInContext('state.jobs[0].coords = [{ label: "New York, NY", lat: 40, lng: -74 }]', app.context);
+  app.elements['job-edit-id'].value = job.id;
+  app.elements['job-location'].value = 'Boston, MA';
+  app.elements['job-additional-locations'].value = 'New York, NY\nToronto, ON, Canada';
+  app.save();
+  assert.equal(app.jobs()[0].location, 'Boston, MA');
+  assert.deepEqual(app.jobs()[0].additionalLocations, ['New York, NY', 'Toronto, ON, Canada']);
+  assert.equal(app.jobs()[0].coords, undefined);
+});
+
+test('CSV imports support labeled primary and additional locations and legacy location lists', () => {
+  const app = workspace();
+  app.context.csv = 'Role,Company,Location,Additional Locations\nEngineer,Example,"New York, NY","Boston, MA\nToronto, ON, Canada"';
+  vm.runInContext('_importFromCSV(csv)', app.context);
+  assert.equal(app.jobs()[0].location, 'New York, NY');
+  assert.deepEqual(app.jobs()[0].additionalLocations, ['Boston, MA', 'Toronto, ON, Canada']);
+
+  app.context.csv = 'Role,Company,Location\nAnalyst,Example,"Austin, TX, Seattle, WA"';
+  vm.runInContext('_importFromCSV(csv)', app.context);
+  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(getJobLocations(state.jobs[1]))', app.context)), ['Austin, TX', 'Seattle, WA']);
+});
+
 test('the original smart-pasted posting is saved separately from an edited description', () => {
   const app = workspace();
   app.elements['job-smart-paste-original'].value = 'Original posting with title, company, metadata and footer.';

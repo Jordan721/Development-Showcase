@@ -18,28 +18,8 @@ let _mapInstance = null;
 let _geocodeQueue = [];
 let _geocoding = false;
 
-/* ── Split a location string into individual locations ── */
-function splitLocations(location) {
-  if (!location) return [];
-  // Always split on ;
-  // Only split on , if there are 3+ comma-separated segments
-  // (e.g. "Austin, TX" → 2 parts → keep as one; "Austin, TX, Seattle, WA" → 4 parts → split pairs)
-  let parts = location.split(';').map(s => s.trim()).filter(Boolean);
-  const result = [];
-  for (const part of parts) {
-    const byComma = part.split(',').map(s => s.trim()).filter(Boolean);
-    if (byComma.length >= 4) {
-      // Pair them up: ["Austin", "TX", "Seattle", "WA"] → ["Austin, TX", "Seattle, WA"]
-      for (let i = 0; i < byComma.length - 1; i += 2) {
-        result.push(`${byComma[i]}, ${byComma[i + 1]}`);
-      }
-      // If odd count, push last segment alone
-      if (byComma.length % 2 !== 0) result.push(byComma[byComma.length - 1]);
-    } else {
-      result.push(part);
-    }
-  }
-  return result.filter(p => !p.toLowerCase().includes('remote'));
+function mappableJobLocations(job) {
+  return getJobLocations(job).filter(location => !/remote/i.test(location));
 }
 
 /* ── Geocode a single location string via Nominatim ───── */
@@ -75,7 +55,7 @@ async function runGeocodeQueue(jobs, onProgress) {
 
   let done = 0;
   for (const job of needsGeocode) {
-    const locs = splitLocations(job.location);
+    const locs = mappableJobLocations(job);
     const results = [];
     for (let i = 0; i < locs.length; i++) {
       const coords = await geocodeLocation(locs[i]);
@@ -113,7 +93,7 @@ function makePin(job, coordEntry) {
 /* ── Legend HTML ──────────────────────────────────────── */
 function mapLegendHTML(jobs) {
   const usedStages = [...new Set(jobs.filter(j => Array.isArray(j.coords) && j.coords.length > 0).map(j => j.stage))];
-  const hasRemote = jobs.some(j => j.location && j.location.toLowerCase().includes('remote'));
+  const hasRemote = jobs.some(mapIsRemote);
   const hasNoLocation = jobs.some(j => !j.location);
 
   const dots = usedStages.map(s => `
@@ -131,7 +111,7 @@ function mapLegendHTML(jobs) {
 
 /* ── Main render ──────────────────────────────────────── */
 function mapIsRemote(job) {
-  return String(job.workType || '').toLowerCase() === 'remote' || /remote/i.test(job.location || '');
+  return String(job.workType || '').toLowerCase() === 'remote' || (/remote/i.test(jobLocationText(job)) && !mappableJobLocations(job).length);
 }
 
 function renderBoardMap(jobs) {
@@ -141,7 +121,7 @@ function renderBoardMap(jobs) {
     <div class="map-job-meta"><span class="map-legend-dot" style="background:${MAP_STAGE_COLORS[job.stage] || '#6b7280'}"></span>${escHtml(STAGE_LABELS[job.stage] || job.stage)}<span class="fit-badge ${fitBadgeClass(job.fitScore)}">${fitBadgeLabel(job.fitScore)}</span></div>
     <button class="map-job-focus" data-map-focus="${escHtml(job.id)}">${escHtml(job.role || 'Untitled role')}</button>
     ${jobDepartmentBadge(job)}<p>${escHtml(job.company || 'Company not specified')}</p>
-    <div class="map-job-location">${escHtml(job.location || 'Location not specified')}</div>
+    <div class="map-job-location">${escHtml(jobLocationText(job) || 'Location not specified')}</div>
     <div class="map-job-actions"><span data-map-state="${escHtml(job.id)}">${mapIsRemote(job) ? 'Remote opportunity' : !job.location ? 'No location provided' : Array.isArray(job.coords) ? job.coords.length ? 'Select to explore location' : 'Location unavailable' : 'Locating opportunity…'}</span><button class="btn-ghost" data-map-open="${escHtml(job.id)}">Open job ↗</button></div>
   </article>`;
   return `<div class="map-explorer-heading"><div><span class="workspace-eyebrow">LOCATION EXPLORER</span><h2>Find where your next move could take you.</h2><p>Select an opportunity to explore its location. Your board filters apply here too.</p></div><span class="map-total">${jobs.length} opportunities</span></div>
@@ -261,7 +241,7 @@ async function wireMap(jobs) {
       const pin = makePin(job, coord).addTo(map);
       const popup = document.createElement('div');
       popup.className = 'map-popup';
-      popup.innerHTML = `<div class="map-popup-role">${jobDepartmentBadge(job, true)} ${escHtml(job.role || 'Untitled role')}</div><div class="map-popup-company">${escHtml(job.company || '')}<br>${escHtml(coord.label || job.location || '')}</div><div class="map-popup-details">${escHtml(STAGE_LABELS[job.stage] || job.stage)} · ${fitBadgeLabel(job.fitScore)}</div><button class="btn-secondary">Open job ↗</button>`;
+      popup.innerHTML = `<div class="map-popup-role">${jobDepartmentBadge(job, true)} ${escHtml(job.role || 'Untitled role')}</div><div class="map-popup-company">${escHtml(job.company || '')}<br>${escHtml(coord.label || job.location || '')}${job.additionalLocations?.length && coord.label === job.location ? ' (Primary)' : ''}</div><div class="map-popup-details">${escHtml(STAGE_LABELS[job.stage] || job.stage)} · ${fitBadgeLabel(job.fitScore)}</div><button class="btn-secondary">Open job ↗</button>`;
       popup.querySelector('button').addEventListener('click', () => openJobDetail(job.id));
       pin.bindPopup(popup, {
         maxWidth: 280
@@ -276,7 +256,7 @@ async function wireMap(jobs) {
     });
     if (selected === job.id) selectJob(job.id, false);
   };
-  const mappable = jobs.filter(j => !mapIsRemote(j) && splitLocations(j.location).length);
+  const mappable = jobs.filter(j => !mapIsRemote(j) && mappableJobLocations(j).length);
   mappable.forEach(job => {
     if (job.coords && !Array.isArray(job.coords)) job.coords = undefined;
     if (Array.isArray(job.coords)) addJobPins(job);

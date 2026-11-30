@@ -1539,3 +1539,48 @@ function parseRoleMetadata(role) {
   if (work.length === 1 && !/\b(?:not|no|non)[ -]+(?:remote|hybrid|wfh|on[ -]?site)\b/i.test(text)) result.workType = work[0][0];
   return result;
 }
+
+function splitLegacyJobLocations(location) {
+  if (!location) return [];
+  // Always split on ;
+  // Only split on , if there are 3+ comma-separated segments
+  // (e.g. "Austin, TX" → 2 parts → keep as one; "Austin, TX, Seattle, WA" → 4 parts → split pairs)
+  let parts = location.split(';').map(s => s.trim()).filter(Boolean);
+  const result = [];
+  for (const part of parts) {
+    const byComma = part.split(',').map(s => s.trim()).filter(Boolean);
+    if (byComma.length >= 4) {
+      // Pair them up: ["Austin", "TX", "Seattle", "WA"] → ["Austin, TX", "Seattle, WA"]
+      for (let i = 0; i < byComma.length - 1; i += 2) {
+        result.push(`${byComma[i]}, ${byComma[i + 1]}`);
+      }
+      // If odd count, push last segment alone
+      if (byComma.length % 2 !== 0) result.push(byComma[byComma.length - 1]);
+    } else {
+      result.push(part);
+    }
+  }
+  return result;
+}
+
+function getJobLocations(job) {
+  if (!job) return [];
+  const locations = Array.isArray(job.additionalLocations)
+    ? [job.location, ...job.additionalLocations]
+    : splitLegacyJobLocations(job.location);
+  return normalizeJobLocations(locations);
+}
+
+function normalizeJobLocations(locations) {
+  const seen = new Set();
+  return locations.filter(location => typeof location === 'string').map(location => location.trim()).filter(location => {
+    const key = location.toLowerCase();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function jobLocationText(job) {
+  return Array.isArray(job.additionalLocations) ? getJobLocations(job).join('; ') : job.location || '';
+}

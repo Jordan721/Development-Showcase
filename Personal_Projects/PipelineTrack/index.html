@@ -1300,9 +1300,12 @@
                     <div class="form-section-label">Work &amp; Pay</div>
                     <div class="form-row two-col">
                         <div class="form-group">
-                            <label class="form-label">Location</label>
+                            <label class="form-label" for="job-location">Primary location</label>
                             <input type="text" class="text-input" id="job-location" placeholder="e.g. New York, NY"
                                 autocomplete="off" />
+                            <label class="form-label" for="job-additional-locations">Additional locations</label>
+                            <textarea class="text-area" id="job-additional-locations" rows="2"
+                                placeholder="One location per line"></textarea>
                         </div>
                         <div class="form-group">
                             <label class="form-label" for="job-salary">Salary / Pay Range</label>
@@ -1511,8 +1514,8 @@
                         <div class="form-group">
                             <label class="form-label" for="job-date-applied">Date Applied</label>
                             <input type="text" class="text-input job-flex-date" id="job-date-applied"
-                                placeholder="Nov 29, 2026; 29/11/2026; or today" aria-describedby="job-date-applied-hint"
-                                autocomplete="off" />
+                                placeholder="Nov 29, 2026; 29/11/2026; or today"
+                                aria-describedby="job-date-applied-hint" autocomplete="off" />
                             <span class="label-hint" id="job-date-applied-hint" aria-live="polite">When you submitted
                                 your application.</span>
                             <label class="job-calendar-label">Or pick a date <input type="date"
@@ -1526,8 +1529,8 @@
                         <div class="form-group">
                             <label class="form-label" for="job-deadline">Application Deadline</label>
                             <input type="text" class="text-input job-flex-date" id="job-deadline"
-                                placeholder="In 7 days, Nov 29, 2026, or YYYY-MM-DD" aria-describedby="job-deadline-hint"
-                                autocomplete="off" />
+                                placeholder="In 7 days, Nov 29, 2026, or YYYY-MM-DD"
+                                aria-describedby="job-deadline-hint" autocomplete="off" />
                             <span class="label-hint" id="job-deadline-hint" aria-live="polite">An exact date or time
                                 remaining, like in 2 weeks.</span>
                             <label class="job-calendar-label">Or pick a date <input type="date"
@@ -2327,7 +2330,8 @@
                             your gaps — all in your browser, no account needed.</p>
                         <p class="ob-mobile-only">Use <strong>Today</strong>, <strong>Jobs</strong>,
                             <strong>Agenda</strong>, and <strong>More</strong> in the bottom navigation.</p>
-                        <p>Track opportunities across career fields. Add custom skills to match the work you actually do. Your records stay in this browser; use a JSON backup to move them between devices.</p>
+                        <p>Track opportunities across career fields. Add custom skills to match the work you actually
+                            do. Your records stay in this browser; use a JSON backup to move them between devices.</p>
                     </div>
 
                     <!-- Step 2 — Profile -->
@@ -2366,16 +2370,45 @@
                     </div>
 
                     <!-- Step 4 — Documents and professional links -->
-                    <div class="onboarding-step" data-step="4"><div class="onboarding-icon-wrap"><div class="onboarding-icon">📄</div><div class="onboarding-icon-text"><div class="ob-step-label">Step 4 of 6</div><h2>Put your experience to work</h2></div></div>
-                        <p>In <strong>Resume Hub</strong>, scan a resume, review its skills, compare a tracked job, and store document versions in your library. In <strong>Learning Hub</strong>, search recommendations, focus on a job, and filter by learning progress.</p>
-                        <p>In a job’s <strong>Application &amp; dates → Cover letter</strong>, preview a technical starter or saved template. Use <strong>Insert at cursor</strong> or explicitly choose <strong>Replace entire draft</strong>; <strong>Undo template</strong> restores the previous draft until you edit it.</p>
-                        <p class="onboarding-tip"><strong>My Profile → Your Links:</strong> add labeled custom cards, validate website addresses, and choose <strong>Save links</strong>. Open or copy them, or use <code>{{portfolio}}</code>, <code>{{github}}</code>, and <code>{{linkedin}}</code> in cover-letter templates.</p>
+                    <div class="onboarding-step" data-step="4">
+                        <div class="onboarding-icon-wrap">
+                            <div class="onboarding-icon">📄</div>
+                            <div class="onboarding-icon-text">
+                                <div class="ob-step-label">Step 4 of 6</div>
+                                <h2>Put your experience to work</h2>
+                            </div>
+                        </div>
+                        <p>In <strong>Resume Hub</strong>, scan a resume, review its skills, compare a tracked job, and
+                            store document versions in your library. In <strong>Learning Hub</strong>, search
+                            recommendations, focus on a job, and filter by learning progress.</p>
+                        <p>In a job’s <strong>Application &amp; dates → Cover letter</strong>, preview a technical
+                            starter or saved template. Use <strong>Insert at cursor</strong> or explicitly choose
+                            <strong>Replace entire draft</strong>; <strong>Undo template</strong> restores the previous
+                            draft until you edit it.</p>
+                        <p class="onboarding-tip"><strong>My Profile → Your Links:</strong> add labeled custom cards,
+                            validate website addresses, and choose <strong>Save links</strong>. Open or copy them, or
+                            use <code>{{ portfolio }}</code>, <code>{{ github }}</code>, and <code>{{ linkedin }}</code> in
+                            cover-letter templates.</p>
                     </div>
                     <!-- Step 5 — Reviewed email updates -->
-                    <div class="onboarding-step" data-step="5"><div class="onboarding-icon-wrap"><div class="onboarding-icon">✉</div><div class="onboarding-icon-text"><div class="ob-step-label">Step 5 of 6</div><h2>Keep up with the replies</h2></div></div>
-                        <p>Choose <strong>Review an email</strong> on the Job Board, or <strong>Review email</strong> inside job details. Select the opportunity, paste its message, and choose <strong>Review message</strong>.</p>
-                        <p>Confirm the suggested message type before applying anything. Receipts, screening calls, interviews, offers, acceptance, employer rejection, and your own withdrawal are distinct outcomes. Unclear wording needs your review.</p>
-                        <p class="onboarding-tip">Duplicate messages are blocked. Late confirmations preserve later stages. Changing a closed or conflicting outcome needs explicit acknowledgement. Email text is saved locally with the job and appears in its reviewed email history; this does not connect to your inbox.</p>
+                    <div class="onboarding-step" data-step="5">
+                        <div class="onboarding-icon-wrap">
+                            <div class="onboarding-icon">✉</div>
+                            <div class="onboarding-icon-text">
+                                <div class="ob-step-label">Step 5 of 6</div>
+                                <h2>Keep up with the replies</h2>
+                            </div>
+                        </div>
+                        <p>Choose <strong>Review an email</strong> on the Job Board, or <strong>Review email</strong>
+                            inside job details. Select the opportunity, paste its message, and choose <strong>Review
+                                message</strong>.</p>
+                        <p>Confirm the suggested message type before applying anything. Receipts, screening calls,
+                            interviews, offers, acceptance, employer rejection, and your own withdrawal are distinct
+                            outcomes. Unclear wording needs your review.</p>
+                        <p class="onboarding-tip">Duplicate messages are blocked. Late confirmations preserve later
+                            stages. Changing a closed or conflicting outcome needs explicit acknowledgement. Email text
+                            is saved locally with the job and appears in its reviewed email history; this does not
+                            connect to your inbox.</p>
                     </div>
                     <!-- Step 6 — Explore -->
                     <div class="onboarding-step" data-step="6">
@@ -2386,7 +2419,8 @@
                                 <h2>You're all set</h2>
                             </div>
                         </div>
-                        <p>Open a saved job to explore <strong>Details</strong>, <strong>History</strong>, and <strong>Requirements</strong>.
+                        <p>Open a saved job to explore <strong>Details</strong>, <strong>History</strong>, and
+                            <strong>Requirements</strong>.
                             History shows your latest stage changes and time spent in each stage.</p>
                         <ul class="ob-desktop-only">
                             <li><strong>Job Board:</strong> Move jobs through stages as you progress.</li>

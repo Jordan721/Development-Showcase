@@ -393,7 +393,7 @@ function openFilterModal(title, subtitle, matchedJobs) {
   const listEl = document.getElementById('an-filter-modal-jobs');
   const renderResults = () => {
     const query = searchEl.value.trim().toLowerCase();
-    const results = matchedJobs.filter(job => !query || [job.role, job.company, job.location].some(value => String(value || '').toLowerCase().includes(query)));
+    const results = matchedJobs.filter(job => !query || [job.role, job.company, jobLocationText(job)].some(value => String(value || '').toLowerCase().includes(query)));
     clearEl.hidden = searchEl.value.length === 0;
     document.getElementById('an-filter-modal-count').textContent = query ?
       `${results.length} of ${matchedJobs.length} matching jobs` :

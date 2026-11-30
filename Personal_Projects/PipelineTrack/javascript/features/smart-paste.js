@@ -137,6 +137,13 @@ function applySmartPasteValues(values, original) {
       const period = document.getElementById('job-pay-period');
       if (period.dataset.manual !== 'true') period.value = parts.payPeriod;
       updateSalaryPreview();
+    } else if (key === 'location') {
+      const [primaryLocation = '', ...additionalLocations] = normalizeJobLocations(splitLegacyJobLocations(values[key]));
+      control.value = primaryLocation;
+      const additional = document.getElementById('job-additional-locations');
+      if (additional && additionalLocations.length) {
+        additional.value = normalizeJobLocations([...additional.value.split(/\r?\n/), ...additionalLocations]).join('\n');
+      }
     } else control.value = values[key];
     if (key === 'deadline' || key === 'datePosted') previewJobDate(id);
     count++;
