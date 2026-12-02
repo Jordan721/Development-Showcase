@@ -1525,8 +1525,11 @@ function openJobDetail(id) {
   }
   document.getElementById('detail-title').textContent = `${job.role} @ ${job.company}`;
   document.getElementById('detail-department-badge').innerHTML = jobDepartmentBadge(job);
-  document.getElementById('detail-meta').textContent = [job.additionalLocations?.length ? 'Primary: ' + job.location : job.location,
-    job.additionalLocations?.length ? 'Also: ' + job.additionalLocations.join('; ') : '', formatDate(job.dateAdded)].filter(Boolean).join(' · ');
+  document.getElementById('detail-meta').textContent = formatDate(job.dateAdded);
+  const locations = getJobLocations(job);
+  document.getElementById('detail-locations').innerHTML = locations.length
+    ? locations.map((location, index) => `<li class="detail-location-item"><span class="detail-location-name">${escHtml(location)}</span>${index === 0 ? '<span class="detail-location-primary">Primary</span>' : ''}</li>`).join('')
+    : '<li class="detail-location-empty">Location not specified</li>';
   renderStageHistory(job);
 
   // Salary

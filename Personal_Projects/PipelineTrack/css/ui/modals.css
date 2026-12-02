@@ -5015,6 +5015,72 @@
   text-transform: uppercase;
 }
 
+#modal-detail .detail-locations-section {
+  margin-bottom: 22px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+#modal-detail .detail-locations-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#modal-detail .detail-locations-section h3 svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+#modal-detail .detail-locations-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modal-detail .detail-location-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 14px;
+}
+
+#modal-detail .detail-location-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#modal-detail .detail-location-primary {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#modal-detail .detail-location-empty {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
 #modal-detail .detail-status-badges {
   display: flex;
   align-items: center;
