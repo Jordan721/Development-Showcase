@@ -783,6 +783,7 @@
 /* Recorded stage changes in the job detail panel. */
 #modal-detail.showing-history .detail-body,
 #modal-detail.showing-requirements .detail-body {
+  grid-template-areas: "info";
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -827,6 +828,24 @@
 
 .detail-tabs [role="tab"] {
   transition: color 160ms ease, border-color 160ms ease;
+}
+
+@media (max-width: 860px) {
+  .detail-tabs {
+    display: grid;
+    grid-template-columns: auto auto auto;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .detail-tabs [role="tab"] {
+    min-height: 44px;
+    padding-inline: 4px;
+  }
+
+  .detail-tabs kbd {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -926,6 +945,13 @@
 #modal-detail .detail-left:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+@media (max-width: 860px) {
+  #modal-detail .detail-left {
+    max-height: none;
+    overflow: visible;
+  }
 }
 
 .requirements-header h3 {

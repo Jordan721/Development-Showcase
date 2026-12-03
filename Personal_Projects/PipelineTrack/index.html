@@ -1648,76 +1648,6 @@
             </div>
             <div class="modal-body detail-body">
 
-                <!-- Left: fit analysis -->
-                <div class="detail-left" tabindex="0" role="region" aria-label="Skill fit and matching skills">
-                    <section class="skill-fit-overview" aria-labelledby="skill-fit-heading">
-                        <div class="skill-fit-heading"><span class="skill-review-eyebrow">YOUR FIT SNAPSHOT</span>
-                            <h3 id="skill-fit-heading">How your skills line up</h3>
-                            <p>A closer look at your alignment with this role.</p>
-                        </div>
-                        <div class="skill-fit-score-area">
-                            <div class="fit-ring-wrapper" role="img" aria-label="Skill fit score">
-                                <svg class="fit-ring" viewBox="0 0 120 120" aria-hidden="true">
-                                    <circle class="fit-ring-ticks" cx="60" cy="60" r="58" />
-                                    <circle class="fit-ring-bg" cx="60" cy="60" r="52" />
-                                    <circle class="fit-ring-fill" id="fit-ring-fill" cx="60" cy="60" r="52"
-                                        stroke-dasharray="326.7" stroke-dashoffset="326.7" />
-                                </svg>
-                                <div class="fit-ring-label">
-                                    <div class="fit-ring-pct" id="detail-fit-pct">—</div>
-                                    <div class="fit-ring-sub">Skill Fit</div>
-                                </div>
-                            </div>
-                            <div class="fit-ring-coverage" id="detail-fit-coverage"></div>
-                            <div class="skill-fit-counts"><span><i class="skill-fit-dot matched"
-                                        aria-hidden="true"></i><strong id="detail-fit-matched-count">0</strong>
-                                    matched</span><span><i class="skill-fit-dot gap" aria-hidden="true"></i><strong
-                                        id="detail-fit-gap-count">0</strong> gaps</span></div>
-                        </div>
-
-                        <div class="role-fit-summary" id="detail-role-fit-summary" style="display:none">
-                            <div class="role-fit-row">
-                                <span class="role-fit-label">Role Profile</span>
-                                <span class="role-fit-value" id="detail-role-profile">General</span>
-                            </div>
-                            <div class="role-fit-row">
-                                <span class="role-fit-label">Job Fit</span>
-                                <span class="role-fit-value" id="detail-job-fit-score">—</span>
-                            </div>
-                            <div class="role-fit-row">
-                                <span class="role-fit-label">Posting Quality</span>
-                                <span class="role-fit-value" id="detail-quality-score">—</span>
-                            </div>
-                            <div class="role-red-flags" id="detail-red-flags"></div>
-                        </div>
-                        <p class="skill-fit-note">Skill alignment is a guide, not a prediction of hiring outcomes.</p>
-                    </section>
-
-                    <section class="skill-match-section skill-review-panel skill-review-panel--matched"
-                        aria-labelledby="matched-skills-title">
-                        <div class="skill-review-heading">
-                            <div><span class="skill-review-eyebrow">YOUR STRENGTHS</span>
-                                <h3 id="matched-skills-title">Matched Skills</h3>
-                            </div><span class="skill-review-count" id="detail-matched-count"
-                                aria-label="Matched skill count">0</span>
-                        </div>
-                        <p class="skill-review-description">Detected skills covered by your profile.</p>
-                        <div class="skill-badge-list" id="detail-matched"></div>
-                        <p class="skill-review-help">Move a skill to gaps or dismiss an incorrect match.</p>
-                    </section>
-                    <section class="skill-match-section skill-review-panel skill-review-panel--gaps"
-                        aria-labelledby="missing-skills-title">
-                        <div class="skill-review-heading">
-                            <div><span class="skill-review-eyebrow">ROOM TO GROW</span>
-                                <h3 id="missing-skills-title">Skill Gaps</h3>
-                            </div><span class="skill-review-count" id="detail-missing-count"
-                                aria-label="Skill gap count">0</span>
-                        </div>
-                        <p class="skill-review-description">Detected skills not currently in your profile.</p>
-                        <div class="skill-badge-list" id="detail-missing"></div>
-                        <p class="skill-review-help">Add skills you have. Dismiss anything irrelevant to this job.</p>
-                    </section>
-                </div>
                 <!-- Right: info + notes -->
                 <div class="detail-right">
                     <div class="detail-tabs" role="tablist" aria-label="Job information">
@@ -1802,7 +1732,9 @@
                         <section class="detail-locations-section" aria-labelledby="detail-locations-heading">
                             <h3 id="detail-locations-heading">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="1.7" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                                    stroke-width="1.7" aria-hidden="true">
+                                    <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
+                                    <circle cx="12" cy="10" r="3" /></svg>
                                 Locations
                             </h3>
                             <ul id="detail-locations" class="detail-locations-list"></ul>
@@ -1849,6 +1781,77 @@
                         <button class="btn-secondary" id="detail-edit-btn">Edit</button>
                         <button class="btn-danger" id="detail-delete-btn">Delete</button>
                     </div>
+                </div>
+
+                <!-- Left: fit analysis -->
+                <div class="detail-left" tabindex="0" role="region" aria-label="Skill fit and matching skills">
+                    <section class="skill-fit-overview" aria-labelledby="skill-fit-heading">
+                        <div class="skill-fit-heading"><span class="skill-review-eyebrow">YOUR FIT SNAPSHOT</span>
+                            <h3 id="skill-fit-heading">How your skills line up</h3>
+                            <p>A closer look at your alignment with this role.</p>
+                        </div>
+                        <div class="skill-fit-score-area">
+                            <div class="fit-ring-wrapper" role="img" aria-label="Skill fit score">
+                                <svg class="fit-ring" viewBox="0 0 120 120" aria-hidden="true">
+                                    <circle class="fit-ring-ticks" cx="60" cy="60" r="58" />
+                                    <circle class="fit-ring-bg" cx="60" cy="60" r="52" />
+                                    <circle class="fit-ring-fill" id="fit-ring-fill" cx="60" cy="60" r="52"
+                                        stroke-dasharray="326.7" stroke-dashoffset="326.7" />
+                                </svg>
+                                <div class="fit-ring-label">
+                                    <div class="fit-ring-pct" id="detail-fit-pct">—</div>
+                                    <div class="fit-ring-sub">Skill Fit</div>
+                                </div>
+                            </div>
+                            <div class="fit-ring-coverage" id="detail-fit-coverage"></div>
+                            <div class="skill-fit-counts"><span><i class="skill-fit-dot matched"
+                                        aria-hidden="true"></i><strong id="detail-fit-matched-count">0</strong>
+                                    matched</span><span><i class="skill-fit-dot gap" aria-hidden="true"></i><strong
+                                        id="detail-fit-gap-count">0</strong> gaps</span></div>
+                        </div>
+
+                        <div class="role-fit-summary" id="detail-role-fit-summary" style="display:none">
+                            <div class="role-fit-row">
+                                <span class="role-fit-label">Role Profile</span>
+                                <span class="role-fit-value" id="detail-role-profile">General</span>
+                            </div>
+                            <div class="role-fit-row">
+                                <span class="role-fit-label">Job Fit</span>
+                                <span class="role-fit-value" id="detail-job-fit-score">—</span>
+                            </div>
+                            <div class="role-fit-row">
+                                <span class="role-fit-label">Posting Quality</span>
+                                <span class="role-fit-value" id="detail-quality-score">—</span>
+                            </div>
+                            <div class="role-red-flags" id="detail-red-flags"></div>
+                        </div>
+                        <p class="skill-fit-note">Skill alignment is a guide, not a prediction of hiring outcomes.</p>
+                    </section>
+
+                    <section class="skill-match-section skill-review-panel skill-review-panel--matched"
+                        aria-labelledby="matched-skills-title">
+                        <div class="skill-review-heading">
+                            <div><span class="skill-review-eyebrow">YOUR STRENGTHS</span>
+                                <h3 id="matched-skills-title">Matched Skills</h3>
+                            </div><span class="skill-review-count" id="detail-matched-count"
+                                aria-label="Matched skill count">0</span>
+                        </div>
+                        <p class="skill-review-description">Detected skills covered by your profile.</p>
+                        <div class="skill-badge-list" id="detail-matched"></div>
+                        <p class="skill-review-help">Move a skill to gaps or dismiss an incorrect match.</p>
+                    </section>
+                    <section class="skill-match-section skill-review-panel skill-review-panel--gaps"
+                        aria-labelledby="missing-skills-title">
+                        <div class="skill-review-heading">
+                            <div><span class="skill-review-eyebrow">ROOM TO GROW</span>
+                                <h3 id="missing-skills-title">Skill Gaps</h3>
+                            </div><span class="skill-review-count" id="detail-missing-count"
+                                aria-label="Skill gap count">0</span>
+                        </div>
+                        <p class="skill-review-description">Detected skills not currently in your profile.</p>
+                        <div class="skill-badge-list" id="detail-missing"></div>
+                        <p class="skill-review-help">Add skills you have. Dismiss anything irrelevant to this job.</p>
+                    </section>
                 </div>
 
             </div>

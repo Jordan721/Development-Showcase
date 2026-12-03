@@ -4902,6 +4902,7 @@
 }
 
 #modal-detail .detail-body {
+  grid-template-areas: "skills info";
   grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
   gap: 18px;
   padding: 24px 26px;
@@ -4917,12 +4918,14 @@
 }
 
 #modal-detail .detail-left {
+  grid-area: skills;
   position: sticky;
   top: 0;
   padding: 18px;
 }
 
 #modal-detail .detail-right {
+  grid-area: info;
   padding: 16px;
 }
 
@@ -5440,7 +5443,8 @@
   }
 
   #modal-detail .detail-body {
-    grid-template-columns: 1fr;
+    grid-template-areas: "info" "skills";
+    grid-template-columns: minmax(0, 1fr);
   }
 
   #modal-detail .detail-left {
