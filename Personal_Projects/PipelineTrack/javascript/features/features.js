@@ -206,8 +206,8 @@ function renderNotesTimeline(jobId) {
 (function patchOpenJobDetail() {
   const _orig = window.openJobDetail;
 
-  window.openJobDetail = function (id) {
-    _orig(id);
+  window.openJobDetail = function (id, ...args) {
+    _orig(id, ...args);
 
     const job = state.jobs.find(j => j.id === id);
     if (!job) return;

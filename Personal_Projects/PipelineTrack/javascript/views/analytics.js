@@ -423,7 +423,7 @@ function openFilterModal(title, subtitle, matchedJobs) {
       listEl.querySelectorAll('.filter-modal-job').forEach(item => {
         item.addEventListener('click', () => {
           closeModal('modal-an-filter');
-          openJobDetail(item.dataset.jobId);
+          openJobDetail(item.dataset.jobId, results.map(job => job.id));
         });
       });
     }

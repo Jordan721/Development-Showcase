@@ -1488,9 +1488,42 @@ function renderStageHistory(job) {
   }).reverse().join('')}</ol>`;
 }
 
-function openJobDetail(id) {
+function openJobDetail(id, navigationIds = []) {
   const job = state.jobs.find(j => j.id === id);
   if (!job) return;
+  document.getElementById('detail-calendar-nav')?.remove();
+  const ids = [...new Set(navigationIds)].filter(jobId => state.jobs.some(item => item.id === jobId));
+  const index = ids.indexOf(id);
+  if (ids.length > 1 && index !== -1) {
+    const nav = document.createElement('div');
+    nav.id = 'detail-calendar-nav';
+    nav.className = 'cal-popup-nav';
+    nav.setAttribute('role', 'group');
+    nav.setAttribute('aria-label', 'Browse jobs in this list');
+    nav.addEventListener('click', event => event.stopPropagation());
+    nav.innerHTML = `<button type="button" class="cal-nav-btn" aria-label="Previous job" aria-keyshortcuts="ArrowLeft" title="Previous job (Left arrow)" ${index === 0 ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><span aria-live="polite">${index + 1} / ${ids.length}</span><button type="button" class="cal-nav-btn" aria-label="Next job" aria-keyshortcuts="ArrowRight" title="Next job (Right arrow)" ${index === ids.length - 1 ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>`;
+    const buttons = nav.querySelectorAll('button');
+    const move = delta => {
+      if (!ids[index + delta]) return;
+      openJobDetail(ids[index + delta], ids);
+      const preferred = document.querySelector(`#detail-calendar-nav button:${delta < 0 ? 'first' : 'last'}-child`);
+      (preferred.disabled ? document.querySelector('#detail-calendar-nav button:not(:disabled)') : preferred)?.focus();
+    };
+    buttons[0].onclick = () => move(-1);
+    buttons[1].onclick = () => move(1);
+    document.getElementById('modal-detail').append(nav);
+  }
+  document.getElementById('modal-detail').onkeydown = event => {
+    if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    if (event.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="tab"], [role="slider"]')) return;
+    const overlays = [...document.querySelectorAll('.modal-overlay.open')];
+    if (overlays.some(overlay => overlay.id !== 'modal-detail')) return;
+    const button = document.querySelector(`#detail-calendar-nav button:${event.key === 'ArrowLeft' ? 'first' : 'last'}-child`);
+    if (!button || button.disabled) return;
+    event.preventDefault();
+    button.click();
+  };
   state.activeJobId = id;
   renderApplicationEmailSummary(job);
   selectJobDetailTab('details');
@@ -1944,6 +1977,11 @@ function openJobDetail(id) {
   renderDetailLinkedContacts(job);
 
   openModal('modal-detail');
+  if (ids.length > 1 && index !== -1) {
+    const modal = document.querySelector('#modal-detail .modal');
+    modal.setAttribute('tabindex', '-1');
+    modal.focus({preventScroll: true});
+  }
 }
 
 function renderDetailLinkedContacts(job) {

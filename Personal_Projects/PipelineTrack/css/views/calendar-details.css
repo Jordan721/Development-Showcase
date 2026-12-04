@@ -1,4 +1,163 @@
 /* Job type colors derive from the active theme; labels also identify each type. */
+#view-calendar {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+#view-calendar .cal-full-month-grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+#view-calendar .cal-workspace > *,
+#view-calendar .cal-full-month-grid > *,
+#view-calendar .cal-upcoming-item > *,
+#view-calendar .cal-card-title > * {
+  min-width: 0;
+}
+
+#view-calendar .cal-legend,
+#view-calendar .cal-view-nav {
+  flex-wrap: wrap;
+}
+
+#view-calendar .cal-upcoming-label,
+#view-calendar .cal-agenda-day,
+#view-calendar .cal-recent-copy small {
+  overflow-wrap: anywhere;
+}
+
+/* Deadline titles must wrap instead of retaining the agenda's single line. */
+#view-calendar .cal-workspace .cal-upcoming-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+#view-calendar .cal-upcoming-date,
+#view-calendar .cal-upcoming-time,
+#view-calendar .cal-upcoming-tag {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#modal-detail #detail-deadline-row {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#modal-detail #detail-deadline,
+#modal-detail #detail-deadline-val {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.cal-popup-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.cal-popup-nav button:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+#modal-detail:has(#detail-calendar-nav) .modal {
+  max-width: min(1040px, calc(100vw - 128px));
+}
+
+#detail-calendar-nav {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+#detail-calendar-nav button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+  border-radius: 16px;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 12%, var(--surface)), var(--surface));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .08);
+  color: var(--text);
+  font-size: 22px;
+  pointer-events: auto;
+  transition: background .18s, border-color .18s, box-shadow .18s;
+}
+
+#detail-calendar-nav button svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#detail-calendar-nav button:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface));
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .3), 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+#detail-calendar-nav button:first-child {
+  left: max(8px, calc(50% - 568px));
+}
+
+#detail-calendar-nav button:last-child {
+  right: max(8px, calc(50% - 568px));
+}
+
+#detail-calendar-nav > span {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+
+#detail-calendar-nav button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#modal-day .modal-header,
+#modal-detail .modal-header {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#modal-day .modal-title {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+#modal-day .modal-body {
+  overflow-x: hidden;
+}
+
 #view-calendar .cal-full-event[draggable="true"] {
   cursor: grab;
 }

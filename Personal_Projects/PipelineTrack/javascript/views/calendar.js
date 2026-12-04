@@ -413,7 +413,7 @@ function renderCalendarUpcoming(allEvents) {
         if (ev) openEventModal(ev);
         return;
       }
-      openJobDetail(item.dataset.evId);
+      openCalendarJobDetail(item.dataset.evId);
     });
   });
 }
@@ -470,7 +470,7 @@ function wireCalendarControls() {
       } else if (button.dataset.evType === 'event') {
         const ev = (state.events || []).find(ev => ev.id === button.dataset.evId);
         if (ev) openEventModal(ev);
-      } else openJobDetail(button.dataset.evId);
+      } else openCalendarJobDetail(button.dataset.evId);
     });
   });
   body.querySelectorAll('[data-cell-date]').forEach(cell => {
@@ -484,7 +484,7 @@ function wireCalendarControls() {
           const ev = (state.events || []).find(e => e.id === evId);
           if (ev) openEventModal(ev);
         } else if (evType !== 'contact') {
-          openJobDetail(evId);
+          openCalendarJobDetail(evId, cell.dataset.cellDate);
         }
         return;
       }
@@ -509,6 +509,13 @@ function wireCalendarControls() {
   });
 }
 
+function openCalendarJobDetail(id, key) {
+  const events = buildCalendarEvents().filter(calendarEventMatchesFilter);
+  const selected = events.find(ev => ev.id === id && (!key || dateKey(ev.date) === key));
+  const jobs = selected ? events.filter(ev => sameDay(ev.date, selected.date) && ['job', 'deadline', 'interview'].includes(ev.type)) : [];
+  openJobDetail(id, [...new Set(jobs.map(ev => ev.id))]);
+}
+
 function openDayModal(dateKey, events) {
   const label = new Date(dateKey + 'T00:00:00').toLocaleDateString('en-US', {
     weekday: 'long',
@@ -517,6 +524,14 @@ function openDayModal(dateKey, events) {
     year: 'numeric'
   });
   document.getElementById('day-modal-title').textContent = label;
+  const navigateDay = delta => {
+    const date = new Date(dateKey + 'T00:00:00');
+    date.setDate(date.getDate() + delta);
+    const key = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+    openDayModal(key, buildCalendarEvents().filter(ev => sameDay(ev.date, date) && calendarEventMatchesFilter(ev)));
+  };
+  document.getElementById('cal-day-prev').onclick = () => navigateDay(-1);
+  document.getElementById('cal-day-next').onclick = () => navigateDay(1);
   const body = document.getElementById('day-modal-jobs');
   const ordered = [...events].sort((a, b) => (calendarEventTime(a)).localeCompare(calendarEventTime(b)));
   body.innerHTML = `<div class="cal-day-summary"><strong>${events.length} item${events.length === 1 ? '' : 's'} planned</strong><span>${events.filter(ev => ev.type === 'job').length} jobs · ${events.filter(ev => ev.type === 'interview').length} interviews · ${events.filter(ev => ev.type === 'contact').length} follow-ups</span></div>` + (events.length ? ordered.map(ev => {
@@ -564,7 +579,7 @@ function openDayModal(dateKey, events) {
         return;
       }
       closeModal('modal-day');
-      openJobDetail(item.dataset.jobId);
+      openCalendarJobDetail(item.dataset.jobId, dateKey);
     });
   });
   const addButton = document.getElementById('cal-day-add-event');
@@ -644,7 +659,7 @@ function renderCalendarRecentJobs() {
 
     return `<button type="button" class="cal-recent-job cal-type-${calendarJobType(job)}" data-recent-job="${escHtml(job.id)}">${jobDepartmentBadge(job, true)}<span class="cal-recent-copy"><strong>${escHtml(job.company || 'Company not specified')}</strong><span>${escHtml(job.role || 'Untitled role')}</span><small>${escHtml(STAGE_LABELS[job.stage] || job.stage || 'Saved')}${added ? ' · Added ' + added.toLocaleDateString('en-US', {month: 'short', day: 'numeric'}) : ''}</small></span><span class="cal-recent-arrow" aria-hidden="true">↗</span></button>`;
   }).join('') : '<p class="empty-msg">Your recently added jobs will appear here.</p>';
-  el.querySelectorAll('[data-recent-job]').forEach(button => button.onclick = () => openJobDetail(button.dataset.recentJob));
+  el.querySelectorAll('[data-recent-job]').forEach(button => button.onclick = () => openJobDetail(button.dataset.recentJob, jobs.map(job => job.id)));
 }
 /* ══════════════════════════════════════════════════════════
    EVENT MODAL (JOB FAIRS & EVENTS)

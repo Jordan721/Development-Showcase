@@ -5,6 +5,25 @@
    ══════════════════════════════════════════════════════════ */
 function initKeyboardShortcuts() {
   document.addEventListener('keydown', e => {
+    // Focus a filter or view button, then use arrows or Home/End to select.
+    if (!e.defaultPrevented && !e.isComposing && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+      const button = e.target.closest('button');
+      const groups = ['.cal-view-tabs', '.cal-event-filters', '.an-period-tabs', '.goals-period-tabs', '.layout-toggle', '#job-modal-tabs'];
+      const group = button && groups.map(selector => button.closest(selector)).find(Boolean);
+      const contactGroup = button?.matches('.contact-filter-btn') ? button.parentElement : null;
+      const container = group || contactGroup;
+      if (container) {
+        const buttons = [...container.querySelectorAll(contactGroup ? '.contact-filter-btn' : 'button')].filter(item => !item.disabled && !item.hidden && item.getClientRects().length);
+        const index = buttons.indexOf(button);
+        if (index !== -1 && buttons.length > 1) {
+          const next = e.key === 'Home' ? 0 : e.key === 'End' ? buttons.length - 1 : (index + (e.key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length;
+          e.preventDefault();
+          buttons[next].focus();
+          buttons[next].click();
+          return;
+        }
+      }
+    }
     // Cmd+Shift+K (Mac) / Ctrl+Shift+K (Windows) → command palette
     if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key === 'K') {
       e.preventDefault();

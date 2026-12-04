@@ -302,8 +302,8 @@ function renderBackupHealth() {
 }
 
 const openJobDetailWithWorkspace = window.openJobDetail;
-window.openJobDetail = function (id) {
-  openJobDetailWithWorkspace(id);
+window.openJobDetail = function (id, ...args) {
+  openJobDetailWithWorkspace(id, ...args);
   const job = state.jobs.find(item => item.id === id);
   if (job) renderJobWorkspace(job);
 };

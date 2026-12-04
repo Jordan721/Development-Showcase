@@ -215,6 +215,7 @@ function renderDashboard() {
     archived: 'rgba(107,114,128,0.12)'
   };
   const activityDate = dashboardDate;
+  const recentJobSeen = new Set();
   const recent = jobs.flatMap(j => [{
         job: j,
         label: 'Opportunity added',
@@ -226,7 +227,12 @@ function renderDashboard() {
         date: j.dateApplied
       }
     ]).filter(event => event.date && Number.isFinite(activityDate(event.date).getTime()) && activityDate(event.date) <= new Date())
-    .sort((a, b) => activityDate(b.date) - activityDate(a.date)).slice(0, 6);
+    .sort((a, b) => activityDate(b.date) - activityDate(a.date))
+    .filter(event => {
+      if (recentJobSeen.has(event.job.id)) return false;
+      recentJobSeen.add(event.job.id);
+      return true;
+    }).slice(0, 5);
   if (recent.length === 0) {
     recentEl.innerHTML = '<p class="empty-msg">No jobs tracked yet.</p>';
   } else {
@@ -249,9 +255,10 @@ function renderDashboard() {
           </span>
         </div>
       </button>
-    `).join('') + '<p class="dash-card-note">Latest six added and application events. Badges show the job\'s current stage.</p>';
+    `).join('');
+    const recentJobIds = [...new Set(recent.map(item => item.job.id))];
     recentEl.querySelectorAll('.recent-item').forEach(el => {
-      el.addEventListener('click', () => openJobDetail(el.dataset.jobId));
+      el.addEventListener('click', () => openJobDetail(el.dataset.jobId, recentJobIds));
     });
   }
 
