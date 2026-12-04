@@ -1,3 +1,8 @@
+/*
+ * Reviewed email updates: classify a message, preview its effect, then record it.
+ * Stage changes pass through a plan so conflicts and duplicate messages can be checked.
+ */
+
 'use strict';
 
 const APPLICATION_EMAIL_TYPES = {
@@ -35,6 +40,7 @@ function classifyApplicationEmail(text) {
   return { kind: relevant[0].kind, evidence: 'Matched wording: “' + relevant[0].match[0] + '”. Confirm this refers to the selected role.' };
 }
 
+/* Compute a proposed update without mutating the job; the UI can request acknowledgement for conflicting outcomes. */
 function planApplicationEmail(job, text, kind) {
   const type = APPLICATION_EMAIL_TYPES[kind];
   if (!job || !normalizeApplicationEmail(text) || !type) return { valid: false, message: 'Select a job, paste an email, and confirm a message type.' };
@@ -52,6 +58,7 @@ function planApplicationEmail(job, text, kind) {
   return { valid: true, stage, decision, requiresOverride, message: (requiresOverride ? 'This conflicts with an existing stage or outcome. ' : '') + (unchanged ? 'Already at ' + label(stage) + '. Record the email without adding another stage change.' : 'Reviewed change: ' + label(job.stage) + ' → ' + label(stage) + (decision === 'accepted' ? ' · offer accepted' : '')) + (kind === 'confirmation' && job.stage !== 'saved' && job.stage !== 'applied' ? ' Your later outcome will be preserved.' : '') };
 }
 
+/* Keep the email and stage change together in memory; restore the original job if persistence fails. */
 function recordApplicationEmail(job, text, kind, override, persist, at = new Date().toISOString()) {
   const plan = planApplicationEmail(job, text, kind);
   if (!plan.valid || plan.requiresOverride && !override) return { saved: false, ...plan };

@@ -1,3 +1,8 @@
+/*
+ * Command palette, previews, tooltips, recap, undo toasts, and accessibility helpers.
+ * Selectors correspond to controls and overlays installed by ux-enhancements.js.
+ */
+
 /* ═══════════════════════════════════════════════════════
    UX ENHANCEMENTS
    ═══════════════════════════════════════════════════════ */
@@ -789,6 +794,7 @@ select.inferred {
 }
 
 /* ── Print Styles ──────────────────────────────────────── */
+/* Print-specific overrides keep transient interaction controls out of the exported page presentation. */
 @media print {
 
   .sidebar,

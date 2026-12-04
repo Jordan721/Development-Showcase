@@ -1,3 +1,8 @@
+/*
+ * Calendar projections of job milestones, deadlines, follow-ups, and standalone events.
+ * View navigation and drag/drop map displayed events back to their source records.
+ */
+
 'use strict';
 
 /* ══════════════════════════════════════════════════════════
@@ -36,6 +41,7 @@ function calendarDate(value) {
   return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
 }
 
+/* Project saved dates into display events, retaining source identifiers for edits and drag/drop. */
 function buildCalendarEvents() {
   const events = [];
   state.jobs.forEach(j => {
@@ -171,6 +177,7 @@ function calendarEventTime(ev) {
   return ev.time || (ev.eventData && ev.eventData.time) || '';
 }
 
+/* Map a displayed event back to the actual record and field that owns its date. */
 function calendarDateTarget(ev) {
   const collection = ev.type === 'contact' ? state.contacts : ev.type === 'event' ? state.events : state.jobs;
   const item = (collection || []).find(item => item.id === ev.id);
@@ -180,6 +187,7 @@ function calendarDateTarget(ev) {
   return ev.type === 'interview' ? (item[ev.dateField] ? {item: item[ev.dateField], field: 'date'} : null) : {item, field: ev.dateField};
 }
 
+/* Move the source date and offer undo; undo applies only if that date has not changed again. */
 function moveCalendarEvent(ev, newDate) {
   const date = calendarDate(newDate);
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(newDate) || dateKey(date) !== newDate) return false;
@@ -202,6 +210,7 @@ function moveCalendarEvent(ev, newDate) {
   return true;
 }
 
+/* Attach drag targets only to month/week layouts and identify events by source metadata. */
 function wireCalendarDragging(body) {
   const clearTargets = () => body.querySelectorAll('.cal-drop-target').forEach(cell => cell.classList.remove('cal-drop-target'));
   body.querySelectorAll('.cal-full-event').forEach(card => {

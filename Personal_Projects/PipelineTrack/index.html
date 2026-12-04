@@ -1237,7 +1237,7 @@
                             else can wait.</p>
                     </div>
                 </div>
-                <button class="modal-close" data-close="modal-job">✕</button>
+                <button type="button" class="modal-close" data-close="modal-job" aria-label="Close job form">✕</button>
             </div>
             <div class="modal-tabs" id="job-modal-tabs">
                 <button type="button" class="modal-tab-btn active" data-tab="details"><span
@@ -1272,21 +1272,18 @@
                         <button class="btn-ghost btn-sm smart-paste-open-btn" id="show-smart-paste-btn">⚡ Paste full
                             listing</button>
                     </div>
-                    <div class="form-row three-col">
+                    <div class="form-row two-col job-position-fields">
                         <div class="form-group">
-                            <label class="form-label">Role / Title <span class="required-star">*</span></label>
+                            <label class="form-label" for="job-role">Role / Title <span
+                                    class="required-star">*</span></label>
                             <input type="text" class="text-input" id="job-role" placeholder="e.g. Frontend Engineer"
                                 autocomplete="off" />
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Company <span class="required-star">*</span></label>
+                            <label class="form-label" for="job-company">Company <span
+                                    class="required-star">*</span></label>
                             <input type="text" class="text-input" id="job-company" placeholder="e.g. Acme Corp"
                                 autocomplete="off" />
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Department</label>
-                            <input type="text" class="text-input" id="job-department"
-                                placeholder="e.g. Engineering, Data" autocomplete="off" />
                         </div>
                     </div>
                     <div id="job-duplicate-notice" class="job-duplicate-notice" role="status" aria-live="polite" hidden>
@@ -1298,17 +1295,44 @@
                             link.</span>
                     </div>
                     <div class="form-section-label">Work &amp; Pay</div>
-                    <div class="form-row two-col">
-                        <div class="form-group">
-                            <label class="form-label" for="job-location">Primary location</label>
-                            <input type="text" class="text-input" id="job-location" placeholder="e.g. New York, NY"
-                                autocomplete="off" />
-                            <label class="form-label" for="job-additional-locations">Additional locations</label>
-                            <textarea class="text-area" id="job-additional-locations" rows="2"
-                                placeholder="One location per line"></textarea>
-                        </div>
-                        <div class="form-group">
+                    <!-- Keep location inputs together; their IDs are also used by smart paste and saving. -->
+                    <div class="form-row two-col job-work-pay-layout">
+                        <section class="job-locations-card" aria-labelledby="job-locations-title">
+                            <div class="job-locations-heading">
+                                <span class="job-location-icon" aria-hidden="true">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" />
+                                        <circle cx="12" cy="10" r="2.5" /></svg>
+                                </span>
+                                <div>
+                                    <h3 id="job-locations-title">Locations</h3>
+                                    <p>Where could you work from?</p>
+                                </div>
+                            </div>
+                            <div class="job-location-fields">
+                                <div class="form-group">
+                                    <label class="form-label" for="job-location">Primary location</label>
+                                    <input type="text" class="text-input" id="job-location"
+                                        placeholder="e.g. New York, NY" autocomplete="off"
+                                        aria-describedby="job-location-hint" />
+                                    <span class="label-hint" id="job-location-hint">Main office, city, or remote
+                                        region.</span>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="job-additional-locations">Additional locations <span
+                                            class="job-location-optional">Optional</span></label>
+                                    <textarea class="text-area" id="job-additional-locations" rows="2"
+                                        placeholder="e.g. Boston, MA&#10;Austin, TX"
+                                        aria-describedby="job-additional-locations-hint"></textarea>
+                                    <span class="label-hint" id="job-additional-locations-hint">For roles with multiple
+                                        offices. Add one location per line.</span>
+                                </div>
+                            </div>
+                        </section>
+                        <div class="form-group job-compensation-card">
                             <label class="form-label" for="job-salary">Salary / Pay Range</label>
+                            <p class="job-field-intro">Keep the advertised range handy for your next conversation.</p>
                             <div class="salary-input-row">
                                 <input type="text" class="text-input" id="job-salary"
                                     placeholder="80–100k or $25.50–$32/hr" autocomplete="off"
@@ -1325,45 +1349,40 @@
                                 amount or range. Add /hr or per year to set the pay period.</span>
                         </div>
                     </div>
-                    <div class="form-row three-col">
-                        <div class="form-group">
-                            <label class="form-label">Seniority</label>
-                            <select class="select-input" id="job-seniority">
-                                <option value="">— Select —</option>
-                                <option value="Internship">Internship</option>
-                                <option value="Entry Level">Entry Level</option>
-                                <option value="Junior">Junior</option>
-                                <option value="Mid-Level">Mid-Level</option>
-                                <option value="Senior">Senior</option>
-                                <option value="Lead">Lead</option>
-                                <option value="Staff">Staff</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Job Type</label>
-                            <select class="select-input" id="job-type">
-                                <option value="">— Select —</option>
-                                <option value="Full-time">Full-time</option>
-                                <option value="Part-time">Part-time</option>
-                                <option value="Contract">Contract / Temporary</option>
-                                <option value="Freelance">Freelance</option>
-                                <option value="Internship">Internship</option>
-                                <option value="Temporary">Temporary</option>
-                                <option value="Apprenticeship">Apprenticeship</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Work Type</label>
-                            <select class="select-input" id="job-work-type">
-                                <option value="">— Select —</option>
-                                <option value="Remote">Remote</option>
-                                <option value="On-site">On-site</option>
-                                <option value="Hybrid">Hybrid</option>
-                                <option value="Remote / Hybrid">Remote / Hybrid</option>
-                                <option value="Hybrid / On-site">Hybrid / On-site</option>
-                                <option value="Flexible">Flexible</option>
-                            </select>
-                        </div>
+
+                    <div class="form-group job-work-arrangement">
+                        <label class="form-label" for="job-work-type">Work arrangement</label>
+                        <p class="job-field-intro">Choose how this role fits into your week.</p>
+                        <select class="select-input" id="job-work-type">
+                            <option value="">— Select —</option>
+                            <option value="Remote">Remote</option>
+                            <option value="On-site">On-site</option>
+                            <option value="Hybrid">Hybrid</option>
+                            <option value="Remote / Hybrid">Remote / Hybrid</option>
+                            <option value="Hybrid / On-site">Hybrid / On-site</option>
+                            <option value="Flexible">Flexible</option>
+                        </select>
+                        <!-- JavaScript reveals these cards and synchronizes them with job-work-type. -->
+                        <fieldset class="job-work-options" id="job-work-options" hidden>
+                            <legend class="job-visually-hidden">Work arrangement</legend>
+                            <label><input type="radio" name="job-work-choice"
+                                    value="Remote" /><span><strong>Remote</strong><small>Work from anywhere
+                                        allowed</small></span></label>
+                            <label><input type="radio" name="job-work-choice"
+                                    value="Hybrid" /><span><strong>Hybrid</strong><small>Split home and office
+                                        time</small></span></label>
+                            <label><input type="radio" name="job-work-choice"
+                                    value="On-site" /><span><strong>On-site</strong><small>Work at the
+                                        workplace</small></span></label>
+                            <label class="job-work-option-compact"><input type="radio" name="job-work-choice"
+                                    value="Remote / Hybrid" /><span>Remote / Hybrid</span></label>
+                            <label class="job-work-option-compact"><input type="radio" name="job-work-choice"
+                                    value="Hybrid / On-site" /><span>Hybrid / On-site</span></label>
+                            <label class="job-work-option-compact"><input type="radio" name="job-work-choice"
+                                    value="Flexible" /><span>Flexible</span></label>
+                            <label class="job-work-option-compact"><input type="radio" name="job-work-choice" value=""
+                                    checked /><span>Not specified</span></label>
+                        </fieldset>
                     </div>
                     <div class="form-group hybrid-days-group" id="job-hybrid-days-group" style="display:none">
                         <label class="form-label">In-office Days</label>
@@ -1381,13 +1400,52 @@
                             <span class="hybrid-days-picker-icon">Edit</span>
                         </button>
                     </div>
+                    <details class="job-optional-section" id="job-role-extras">
+                        <summary>Role details <span>Department, seniority &amp; job type · Optional</span></summary>
+                        <div class="form-row three-col">
+                            <div class="form-group">
+                                <label class="form-label" for="job-department">Department</label>
+                                <input type="text" class="text-input" id="job-department"
+                                    placeholder="e.g. Engineering, Data" autocomplete="off" />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="job-seniority">Seniority</label>
+                                <select class="select-input" id="job-seniority">
+                                    <option value="">— Select —</option>
+                                    <option value="Internship">Internship</option>
+                                    <option value="Entry Level">Entry Level</option>
+                                    <option value="Junior">Junior</option>
+                                    <option value="Mid-Level">Mid-Level</option>
+                                    <option value="Senior">Senior</option>
+                                    <option value="Lead">Lead</option>
+                                    <option value="Staff">Staff</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="job-type">Job Type</label>
+                                <select class="select-input" id="job-type">
+                                    <option value="">— Select —</option>
+                                    <option value="Full-time">Full-time</option>
+                                    <option value="Part-time">Part-time</option>
+                                    <option value="Contract">Contract / Temporary</option>
+                                    <option value="Freelance">Freelance</option>
+                                    <option value="Internship">Internship</option>
+                                    <option value="Temporary">Temporary</option>
+                                    <option value="Apprenticeship">Apprenticeship</option>
+                                </select>
+                            </div>
+                        </div>
+                    </details>
                 </div>
 
                 <!-- ── Tab: Job Info ── -->
                 <div class="modal-tab-panel" data-tab="job-info">
                     <div class="form-group">
-                        <label class="form-label">Job Description <span class="label-hint">(paste for fit
+                        <label class="form-label" for="job-description">Job Description <span class="label-hint">(paste
+                                for fit
                                 analysis)</span></label>
+                        <p class="job-field-intro">Save the full posting to compare requirements with your experience.
+                        </p>
                         <textarea class="text-area" id="job-description" rows="8"
                             placeholder="Paste the full job description here…"></textarea>
                     </div>
@@ -1613,7 +1671,7 @@
                         </div>
                     </details>
                     <div class="form-group">
-                        <label class="form-label">Notes</label>
+                        <label class="form-label" for="job-notes">Notes</label>
                         <textarea class="text-area" id="job-notes" rows="3"
                             placeholder="Referral contact, recruiter name, interview tips…"></textarea>
                     </div>

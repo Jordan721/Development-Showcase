@@ -4,6 +4,22 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
+test('toolkit shows only saved cover letters and escapes their contents', () => {
+  const context = vm.createContext({
+    window: {}, document: { addEventListener() {} },
+    escHtml: value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../javascript/features/job-workspace.js'), 'utf8'), context);
+  for (const coverLetter of [undefined, null, '', ' \n\t ', {}]) {
+    assert.equal(context.jobCoverLetterTool({ coverLetter }), '');
+  }
+  const rendered = context.jobCoverLetterTool({ coverLetter: 'Dear team,\n\n<script>alert(1)</script>\nAlex' });
+  assert.match(rendered, /<details class="job-tool job-tool--cover-letter">/);
+  assert.match(rendered, /Cover letter/);
+  assert.ok(rendered.includes('Dear team,\n\n&lt;script&gt;alert(1)&lt;/script&gt;\nAlex'));
+  assert.ok(!rendered.includes('<script>'));
+});
+
 function setup() {
   const nodes = new Map();
   function get(id) {

@@ -1,8 +1,14 @@
+/*
+ * Additional color themes, celebrations, streaks, and playful card details.
+ * Theme selectors override shared tokens so dependent components inherit the chosen palette.
+ */
+
 /* ════════════════════════════════════════════════════════════
    fun.css — personality, celebrations, themes, card flair
    ════════════════════════════════════════════════════════════ */
 
 /* ── EXTRA THEMES ───────────────────────────────────────── */
+/* Theme-specific token values flow through existing components without duplicating their selectors. */
 [data-theme="midnight"] {
   --bg: #0d0d1a;
   --surface: #12122a;

@@ -1,3 +1,8 @@
+/*
+ * Shared and base styles for Calendar, Contacts, Analytics, and Goals.
+ * Later view-specific styles refine these foundations without requiring duplicate markup.
+ */
+
 /* ════════════════════════════════════════════════════════════
    VIEWS.CSS — Calendar, Contacts, Analytics, Goals
    ════════════════════════════════════════════════════════════ */
@@ -390,6 +395,7 @@
   transition: background .15s, box-shadow .15s;
 }
 
+/* Calendar cells expose their clickable state without changing the event data or selected period. */
 .cal-week-day-cell:hover {
   background: var(--card);
   box-shadow: inset 0 0 0 1px var(--border);

@@ -1,10 +1,16 @@
+/*
+ * Keyframes and animation utilities for view changes, cards, charts, and themes.
+ * Later component and preference rules can override motion; keep cascade order in mind.
+ */
+
 /* ══════════════════════════════════════════════════════════
    PIPELINETRACK — animations.css
    All keyframes and animation utility classes.
-   Loaded after the other CSS files so selectors here win.
+   Later component and preference rules may override these effects.
    ══════════════════════════════════════════════════════════ */
 
 /* ─── View crossfade ────────────────────────────────────── */
+/* View entrance frames are shared by the classes applied when navigation changes the visible view. */
 @keyframes viewFadeIn {
   from {
     opacity: 0;

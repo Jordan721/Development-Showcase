@@ -1,4 +1,10 @@
+/*
+ * Cross-view refinements for shared surfaces, board groups, goals, and analytics.
+ * Loaded after most initial component styles; later studio styles can refine these rules.
+ */
+
 /* Shared finish, using existing theme tokens throughout. */
+/* Shared finish tokens are declared here; component styles below reuse them. */
 :root {
   --radius: 14px;
   --radius-sm: 8px;

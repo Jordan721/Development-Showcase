@@ -1,3 +1,8 @@
+/*
+ * Period-filtered metrics, charts, and drill-down lists for tracked jobs.
+ * Chart selection opens the matching job set through the shared results dialog.
+ */
+
 'use strict';
 
 /* ══════════════════════════════════════════════════════════
@@ -90,6 +95,7 @@ function animateAnalyticsEntrance(view) {
   animateAnalyticsCharts(view);
 }
 
+/* Keep saved jobs separate from submitted jobs when calculating progression and response metrics. */
 function renderAnalyticsKPIs(jobs) {
   const el = document.getElementById('an-kpi-strip');
   if (!el) return;
@@ -118,6 +124,7 @@ function renderAnalyticsKPIs(jobs) {
 }
 
 // Shared category charts with keyboard-accessible drill-down buttons.
+/* Share one segment renderer between bars and columns; each segment links to its matching job set. */
 function renderAnalyticsComposition(el, segments, total, caption, onSelect, columns = false) {
   const palette = ['var(--accent)', 'var(--purple, #a78bfa)', 'var(--yellow)', 'var(--green)', 'var(--red)', 'var(--orange, #fb923c)'];
   const max = Math.max(1, ...segments.map(segment => segment.count));
@@ -384,6 +391,7 @@ function renderAnalyticsBreakdown(elId, jobs, field) {
 }
 
 // Shared drill-down modal — used by analytics + dashboard
+/* Reuse the results dialog for chart drill-downs without changing the main board filters. */
 function openFilterModal(title, subtitle, matchedJobs) {
   document.getElementById('an-filter-modal-title').textContent = title;
   document.getElementById('an-filter-modal-sub').textContent = subtitle;

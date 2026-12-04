@@ -1,8 +1,14 @@
+/*
+ * Cash Compass export dialog, searchable job rows, and selection actions.
+ * The job list scrolls inside the dialog so transfer controls remain nearby.
+ */
+
 .cash-export-dialog { width:min(680px,calc(100vw - 32px)); max-height:85vh; margin:auto; padding:28px; border:1px solid var(--border,#d6dce5); border-radius:18px; background:var(--surface,#fff); color:var(--text,#192838); overflow:auto; }
 .cash-export-dialog::backdrop { background:#10182a99; }
 .cash-export-dialog h2 { margin:0 0 12px; }
 .cash-export-dialog p { font-size:13px; line-height:1.7; }
 .cash-export-actions { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0; }
+/* Bound scrolling to the selectable rows rather than allowing a long job list to stretch the dialog. */
 .cash-export-list { max-height:340px; overflow:auto; border-block:1px solid var(--border,#d6dce5); }
 .cash-export-job { display:flex; align-items:flex-start; gap:12px; padding:14px 4px; cursor:pointer; border-bottom:1px solid var(--border,#d6dce5); }
 .cash-export-job input { margin-top:4px; flex-shrink:0; }

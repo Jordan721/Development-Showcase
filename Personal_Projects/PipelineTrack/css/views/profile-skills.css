@@ -1,3 +1,8 @@
+/*
+ * Skill review, compact skill rows, and proficiency controls.
+ * Responsive and reduced-motion rules follow the main skill layouts.
+ */
+
 /* Compact profile skill rows; proficiency is user-selected. */
 .bulk-review-intro {
   color: var(--text-muted);
@@ -82,6 +87,7 @@
   outline-offset: 2px;
 }
 
+/* The shared skill container holds the compact rows and their proficiency controls. */
 #skill-tags-container {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

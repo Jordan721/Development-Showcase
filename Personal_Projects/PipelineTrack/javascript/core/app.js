@@ -1,8 +1,15 @@
+/*
+ * Application startup, theme selection, and shared event wiring.
+ * Entry point: DOMContentLoaded -> init() -> load(), wireEvents(), and navigate().
+ * Classic scripts share globals; index.html supplies utilities and views before startup.
+ */
+
 'use strict';
 
 /* ══════════════════════════════════════════════════════════
    EVENT WIRING
    ══════════════════════════════════════════════════════════ */
+/* Bind the shared page and modal controls once during application startup. */
 function wireEvents() {
   wireProfessionalLinks();
   wireCareerStudio();
@@ -152,6 +159,19 @@ function wireEvents() {
   });
   const jobWorkTypeEl = document.getElementById('job-work-type');
   if (jobWorkTypeEl) {
+    const choices = document.getElementById('job-work-options');
+    if (choices) {
+      // Keep the select as the shared value used by saving, editing, and smart paste.
+      // Show the radio cards only after their event handling is available.
+      choices.hidden = false;
+      jobWorkTypeEl.hidden = true;
+      choices.addEventListener('change', event => {
+        if (!event.target.matches('input[name="job-work-choice"]')) return;
+        jobWorkTypeEl.value = event.target.value;
+        // Reuse the existing change handlers for hybrid days and inferred-value labels.
+        jobWorkTypeEl.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    }
     jobWorkTypeEl.addEventListener('change', () => {
       if (typeof updateHybridDaysVisibility === 'function') updateHybridDaysVisibility(true);
     });
@@ -607,6 +627,7 @@ function getStaleAppliedJobs() {
   });
 }
 
+/* A stale application prompts for review; it is not moved to Ghosted automatically. */
 function maybePromptForGhostedJobs() {
   const snoozedUntil = localStorage.getItem(GHOST_PROMPT_SNOOZE_KEY);
   if (snoozedUntil && new Date(snoozedUntil).getTime() > Date.now()) return;
@@ -678,6 +699,7 @@ function cleanPastedText(text) {
     .trim();
 }
 
+/* Insert cleaned plain text at the selection, then notify input listeners of the change. */
 function wirePasteCleaners() {
   const ids = [
     'job-description', 'job-cover-letter', 'job-notes',
@@ -705,6 +727,7 @@ function wirePasteCleaners() {
   });
 }
 
+/* Restore preferences and records before rendering; enhancements depend on the base UI being ready. */
 function init() {
   syncThemeMotionButton();
   initTheme();

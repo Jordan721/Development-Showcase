@@ -1,4 +1,10 @@
+/*
+ * Studio navigation: inset sidebar, menu scrolling, and compact-screen navigation.
+ * Desktop sidebar rules begin above 700px; mobile navigation uses separate layouts.
+ */
+
 /* An inset workspace navigator with an independently scrollable menu. */
+/* Desktop navigation floats inside the viewport; smaller screens use the mobile navigation treatment. */
 @media screen and (min-width: 701px) {
   .pipeline-studio .sidebar {
     inset: 12px auto 12px 12px;

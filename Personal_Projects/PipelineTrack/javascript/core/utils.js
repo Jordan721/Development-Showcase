@@ -1,3 +1,9 @@
+/*
+ * Shared parsing, skill matching, fit scoring, dates, formatting, and navigation.
+ * Analysis reads catalog.js definitions and the current profile from shared state.
+ * These helpers are globals consumed by the views and feature scripts.
+ */
+
 'use strict';
 
 /* ══════════════════════════════════════════════════════════
@@ -176,6 +182,7 @@ function hasSkill(text, skill) {
 }
 
 // Keep source evidence and qualifiers together so scoring and review agree.
+/* Track listing sections and evidence so required, preferred, alternative, and negated skill mentions remain distinct. */
 function parseJobRequirements(description, excludedSkills = []) {
   const excluded = new Set(excludedSkills.map(canonicalSkill));
   const skills = new Map();
@@ -383,6 +390,7 @@ function calculateJobFitScore(fitScore, qualityScore, redFlags) {
   return Math.max(0, Math.min(100, Math.round((fitScore * 0.72) + (quality * 0.28) - penalty)));
 }
 
+/* Combine requirement coverage, role weighting, listing quality, and warning signals into the stored analysis fields. */
 function analyzeJobForRole(jobLike) {
   const description = jobLike.description || '';
   if (!description.trim()) return {
@@ -433,6 +441,7 @@ function calculateRoleWeightedSkillScore(matched, missing, roleProfileLabel, req
   return Math.round((weightedMatched / (weightedMatched + weightedMissing)) * 100);
 }
 
+/* Count an alternative requirement once when any accepted skill matches; stronger independent mentions still count separately. */
 function requirementScoreWeights(matched, missing, requirements, weight) {
   const seen = new Set();
   let weightedMatched = 0,
@@ -566,6 +575,7 @@ function inferPayPeriodFromSalary(raw) {
   };
 }
 
+/* Separate salary text from its period while retaining whether the period was inferred for the form preview. */
 function splitSalaryAndPayPeriod(raw) {
   const inferred = inferPayPeriodFromSalary(raw);
   const fallback = {
@@ -772,6 +782,7 @@ function jobDateInputOrder() {
   return typeof document !== 'undefined' && document.documentElement?.getAttribute?.('data-date-format') === 'dmy' ? 'dmy' : 'mdy';
 }
 
+/* Normalize exact and relative dates to a local calendar day; preserve approximate posting ages and reject invalid dates. */
 function parseJobDate(value, reference = new Date(), order = jobDateInputOrder()) {
   const text = String(value || '').trim().toLowerCase();
   if (!text) return {
@@ -856,6 +867,7 @@ function loadOptionalAsset(url) {
   return loaded;
 }
 
+/* Shared modal entry point; keep loading and focus behavior here so callers use the same lifecycle. */
 function openModal(id) {
   document.getElementById(id).classList.add('open');
   document.getElementById(id).setAttribute('aria-hidden', 'false');
@@ -998,6 +1010,7 @@ function escHtml(str) {
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+/* Build paragraphs and lists from plain posting text; highlighting is delegated to the escaping helper. */
 function formatJobDescription(text, matched = [], missing = []) {
   const lines = String(text || 'No description provided.').replace(/\r\n?/g, '\n').split('\n');
   const blocks = [];
@@ -1048,6 +1061,7 @@ function formatJobDescription(text, matched = [], missing = []) {
   return blocks.join('');
 }
 
+/* Escape listing content before introducing the app-owned keyword highlight markup. */
 function highlightJobDescription(text, matched, missing) {
   if (!text) return '';
   if (!matched.length && !missing.length) return escHtml(text);
@@ -1492,6 +1506,7 @@ function normalizeSkillName(raw) {
   return trimmed.replace(/\b\w/g, c => c.toUpperCase());
 }
 // Title metadata is deliberately conservative: numbers must follow a role or a level label.
+/* Read seniority, job type, and work arrangement from title evidence without treating unrelated numbers as levels. */
 function parseRoleMetadata(role) {
   const text = String(role || '').replace(/[–—]/g, '-');
   const result = {
@@ -1571,6 +1586,7 @@ function getJobLocations(job) {
   return normalizeJobLocations(locations);
 }
 
+/* Trim and deduplicate locations without changing their order; the first location remains primary. */
 function normalizeJobLocations(locations) {
   const seen = new Set();
   return locations.filter(location => typeof location === 'string').map(location => location.trim()).filter(location => {

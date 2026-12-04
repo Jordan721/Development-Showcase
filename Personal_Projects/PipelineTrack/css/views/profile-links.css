@@ -1,8 +1,14 @@
+/*
+ * Editable professional link cards, validation feedback, and open/copy actions.
+ * Action visibility follows URL validation performed by profile-links.js.
+ */
+
 /* Professional links are editable cards; only valid website URLs get Open/Copy actions. */
 #profile-links-panel .profile-hint {
   max-width: 65ch;
 }
 
+/* Keep link-management controls grouped above the editable profile cards. */
 .professional-links-toolbar {
   display: flex;
   align-items: center;

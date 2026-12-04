@@ -1,8 +1,14 @@
+/*
+ * Feature components: reminders, note timelines, fit highlights, comparisons, and history.
+ * These selectors support UI supplied by feature scripts as well as the base job views.
+ */
+
 /* ══════════════════════════════════════════════════════════
    FEATURES — deadline banner · notes timeline · resume tag
    ══════════════════════════════════════════════════════════ */
 
 /* ── Deadline banner ────────────────────────────────────── */
+/* Deadline reminders share one banner treatment across their dashboard and board placements. */
 .deadline-banner {
   display: flex;
   align-items: flex-start;

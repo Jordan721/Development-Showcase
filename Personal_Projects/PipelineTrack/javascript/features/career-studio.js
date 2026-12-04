@@ -1,5 +1,11 @@
+/*
+ * Next-step summaries for the profile, resume, and learning views.
+ * View renderers call these helpers after their containers are available.
+ */
+
 'use strict';
 
+/* Build view-specific next steps from the profile and document data already saved in the workspace. */
 function renderCareerStudioSummary(view) {
   if (view === 'profile') {
     const container = document.getElementById('profile-next-steps');

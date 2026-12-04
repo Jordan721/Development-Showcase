@@ -1,3 +1,8 @@
+/*
+ * Workspace preview/settings, Application Toolkit, and appearance preferences.
+ * Preference attributes control contrast, motion, text size, and spacing without changing themes.
+ */
+
 /* ===== Workspace layout and settings dialog ===== */
 .workspace-preview {
   display: flex;
@@ -128,6 +133,7 @@
 
 /* ===== Job workspace tools ===== */
 /* Application toolkit: theme-aware cards and compact preparation controls. */
+/* Application Toolkit container; individual expandable tools inherit shared card and body styles below. */
 #job-workspace-tools {
   margin: 28px 0;
 }
@@ -724,4 +730,17 @@ html[data-spacing] :is(td, th) {
 
 #modal-detail .detail-notes-section {
   gap: var(--appearance-gap);
+}
+
+#modal-detail .job-cover-letter-preview {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: .9375rem;
+  line-height: 1.8;
+  /* Preserve the saved letter's paragraphs without interpreting it as HTML. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

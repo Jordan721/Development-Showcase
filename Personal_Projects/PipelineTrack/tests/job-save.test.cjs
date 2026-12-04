@@ -61,6 +61,33 @@ test('a complete job is analyzed and persisted', () => {
   assert.equal(app.closed, true);
 });
 
+test('work arrangement choices follow loaded values and changing to remote clears office days', () => {
+  const app = workspace();
+  const choices = ['', 'Remote', 'Hybrid', 'On-site', 'Remote / Hybrid', 'Hybrid / On-site', 'Flexible']
+    .map(value => ({ value, checked: false }));
+  app.context.document.querySelectorAll = () => choices;
+  app.elements['job-hybrid-days-group'].style = {};
+  app.elements['job-hybrid-days'].value = 'Mon, Wed';
+
+  for (const value of choices.map(choice => choice.value)) {
+    app.elements['job-work-type'].value = value;
+    vm.runInContext('updateHybridDaysVisibility(false)', app.context);
+    assert.deepEqual(choices.filter(choice => choice.checked).map(choice => choice.value), [value]);
+    assert.equal(app.elements['job-hybrid-days'].value, 'Mon, Wed');
+  }
+
+  app.elements['job-work-type'].value = 'Hybrid';
+  vm.runInContext('updateHybridDaysVisibility(true)', app.context);
+  assert.equal(app.elements['job-hybrid-days-group'].style.display, '');
+  app.elements['job-work-type'].value = 'Remote';
+  vm.runInContext('updateHybridDaysVisibility(true)', app.context);
+  assert.equal(app.elements['job-hybrid-days-group'].style.display, 'none');
+  assert.equal(app.elements['job-hybrid-days'].value, '');
+  app.save();
+  assert.equal(app.jobs()[0].workType, 'Remote');
+  assert.equal(app.jobs()[0].hybridDays, '');
+});
+
 test('primary and additional locations persist and location edits invalidate map coordinates', () => {
   const app = workspace();
   app.elements['job-location'].value = 'New York, NY';

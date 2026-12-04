@@ -1,3 +1,8 @@
+/*
+ * First-run walkthrough, step navigation, and dismissal persistence.
+ * An isolated initializer wires the guide after the document becomes ready.
+ */
+
 'use strict';
 
 /* ══════════════════════════════════════════════════════════
@@ -5,6 +10,7 @@
    ══════════════════════════════════════════════════════════ */
 
 (function () {
+  /* Persist guide completion separately from job records so the walkthrough can remain dismissed across visits. */
   const STORAGE_KEY = 'pt-onboarded';
   const steps = document.querySelectorAll('.onboarding-step');
   const TOTAL_STEPS = steps.length;

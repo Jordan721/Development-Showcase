@@ -1,3 +1,8 @@
+/*
+ * Selected job/pay transfer to Cash Compass through a downloadable JSON file.
+ * Search changes row visibility; selection remains independent of the current filter.
+ */
+
 /* Export only selected job/pay fields; full workspace backups stay separate. */
 document.addEventListener('DOMContentLoaded', () => {
     const openButton = document.getElementById('cash-compass-export-btn');
@@ -17,6 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
         status.textContent = `${visible} of ${rows.length} jobs shown. ${count} selected${hiddenSelected ? ` (${hiddenSelected} outside this search)` : ''}. Download includes all selected jobs. Maximum 500.`;
         download.disabled = count === 0 || count > 500;
     }
+    /* Hide unmatched rows without clearing checked jobs; the download still includes all selected rows. */
     function applySearch() {
         const terms = search.value.trim().toLowerCase().replaceAll(',', '').split(/\s+/).filter(Boolean);
         rows.forEach(row => { row.label.hidden = !terms.every(term => row.searchText.includes(term)); });

@@ -1,8 +1,14 @@
+/*
+ * Temporary demo workspace, enabled only by the demo=1 query parameter.
+ * Runs before application scripts and provides in-memory storage for fictional records.
+ */
+
 /* Install before application scripts: demo changes live only in this page's memory. */
 (() => {
   'use strict';
   if (new URLSearchParams(window.location.search).get('demo') !== '1') return;
 
+  /* The demo storage facade keeps writes in memory instead of the normal browser workspace. */
   const values = new Map();
   const storage = {
     getItem(key) { return values.get(String(key)) ?? null; },

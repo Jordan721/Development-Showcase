@@ -1,3 +1,8 @@
+/*
+ * Dashboard priorities, weekly activity, pipeline summaries, deadlines, and stage timing.
+ * Individual render helpers fill existing dashboard containers from shared job data.
+ */
+
 'use strict';
 
 /* ══════════════════════════════════════════════════════════
@@ -7,6 +12,7 @@ function dashboardDate(value) {
   return new Date(/^\d{4}-\d{2}-\d{2}$/.test(value || '') ? value + 'T00:00:00' : value);
 }
 
+/* Build next actions from active applications while keeping fit-score coverage separate from application progress. */
 function renderDashboardPriorities(jobs) {
   const overview = document.getElementById('dash-overview');
   const actionsEl = document.getElementById('dash-next-actions');
@@ -420,6 +426,7 @@ function toggleStreakTimeline(jobs) {
   });
 }
 
+/* Separate jobs added this week from applications submitted this week; they are different activity measures. */
 function renderWeekSummary() {
   const el = document.getElementById('dash-week-summary');
   if (!el) return;
@@ -659,6 +666,7 @@ function renderDashDeadlines() {
   });
 }
 
+/* Use stage-entry history to summarize current waiting times instead of treating job creation as every stage start. */
 function renderDashTimeInStage() {
   const el = document.getElementById('dash-time-in-stage');
   if (!el) return;

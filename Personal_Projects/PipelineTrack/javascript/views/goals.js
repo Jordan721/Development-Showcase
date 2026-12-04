@@ -1,3 +1,8 @@
+/*
+ * Weekly/monthly goal targets, progress history, pace, and activity displays.
+ * Stage-based goals use recorded transitions; saved-job and networking goals use creation dates.
+ */
+
 'use strict';
 
 /* ══════════════════════════════════════════════════════════
@@ -15,6 +20,7 @@ const GOAL_TYPE_LABELS = {
   networking: 'Contacts Added',
 };
 
+/* Return local period boundaries with an exclusive end so an event belongs to only one week or month. */
 function goalPeriodBounds(period, now = new Date()) {
   const start = new Date(now.getFullYear(), now.getMonth(), period === 'week' ? now.getDate() - now.getDay() : 1);
   const end = period === 'week' ? new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7) : new Date(start.getFullYear(), start.getMonth() + 1, 1);
@@ -48,6 +54,7 @@ function goalPace(goal, current, now = new Date()) {
   };
 }
 
+/* Update the matching period snapshot; save() passes false here to avoid recursive persistence. */
 function recordGoalProgress(persist = true) {
   let changed = false;
   (state.goals || []).forEach(goal => {
@@ -85,6 +92,7 @@ function filterJobsByGoalPeriod(jobs, period) {
   });
 }
 
+/* Count each job once per goal period and exclude observed legacy stages from transition-based progress. */
 function computeGoalCurrent(goal) {
   const stagesByType = {applications: ['applied'], interviews: ['interview'], offers: ['offer'], responses: ['screening', 'interview', 'offer', 'declined'], screenings: ['screening']};
   if (stagesByType[goal.type]) {

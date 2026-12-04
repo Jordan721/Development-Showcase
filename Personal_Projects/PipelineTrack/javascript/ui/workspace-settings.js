@@ -1,7 +1,13 @@
+/*
+ * Workspace preferences mapped from controls to storage keys and HTML attributes.
+ * Runs in its own scope; CSS consumes the attributes to apply appearance settings.
+ */
+
 (() => {
   'use strict';
   const dialog = document.getElementById('workspace-settings-dialog');
   const trigger = document.getElementById('workspace-settings-open');
+  /* Each preference defines its control, storage key, CSS attribute, allowed values, and fallback in one place. */
   const preferences = [
     { id: 'workspace-system-theme', key: 'pt-system-theme', attribute: 'data-system-theme', values: ['off', 'on'], fallback: 'off' },
     { id: 'workspace-contrast', key: 'pt-contrast', attribute: 'data-contrast', values: ['off', 'on'], fallback: 'off' },

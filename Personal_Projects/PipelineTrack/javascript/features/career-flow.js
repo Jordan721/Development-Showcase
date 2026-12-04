@@ -1,3 +1,8 @@
+/*
+ * Resume section extraction, target-job comparisons, and learning recommendations.
+ * Uses shared skill matching and writing rules rather than generating experience claims.
+ */
+
 'use strict';
 
 let careerTargetJobId = '';
@@ -21,6 +26,7 @@ function careerJobOptions(includeAll = false) {
     `<option value="${escHtml(job.id)}" ${job.id === careerTargetJobId ? 'selected' : ''}>${escHtml(careerJobLabel(job))}</option>`).join('');
 }
 
+/* Collect recognized summary, experience, and education sections; stop at unrelated headings. */
 function extractResumeSections(text) {
   const result = {
     summary: '',
@@ -82,6 +88,7 @@ function parseResume() {
   renderCareerComparison();
 }
 
+/* Suggest improvements from writing rules without inventing measurable results for the user. */
 function careerWritingFeedback(text) {
   const suggestions = WRITING_RULES.filter(rule => {
       rule.pattern.lastIndex = 0;
@@ -94,6 +101,7 @@ function careerWritingFeedback(text) {
   return suggestions.length ? `<ul>${suggestions.join('')}</ul>` : '<p class="career-muted">No common weak phrases detected. Check that each bullet explains your action and its result.</p>';
 }
 
+/* Compare the current resume text with one active target job rather than changing the saved profile. */
 function renderCareerComparison() {
   const container = document.getElementById('career-comparison');
   const job = careerJobs().find(item => item.id === careerTargetJobId);

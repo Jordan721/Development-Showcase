@@ -1,4 +1,10 @@
+/*
+ * Sidebar branding, navigation, status, and workspace actions.
+ * Colors follow theme tokens; screen-only treatments avoid changing printed output.
+ */
+
 /* Career workspace navigation. All colors follow the selected app theme. */
+/* Sidebar surface and scrolling treatments apply on screen, leaving print layouts to their own rules. */
 @media screen {
   .sidebar {
     background: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--accent) 10%, transparent), transparent 48%), var(--surface);

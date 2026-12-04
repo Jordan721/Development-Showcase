@@ -1,3 +1,8 @@
+/*
+ * Map board layout using Leaflet, OpenStreetMap tiles, and Nominatim geocoding.
+ * Coordinates are cached on job records; remote/unmapped roles remain accessible in the list.
+ */
+
 /* ══════════════════════════════════════════════════════════
    MAP LAYOUT  —  Leaflet + OpenStreetMap + Nominatim
    ══════════════════════════════════════════════════════════ */
@@ -23,6 +28,7 @@ function mappableJobLocations(job) {
 }
 
 /* ── Geocode a single location string via Nominatim ───── */
+/* Skip remote-only locations and return coordinates only when the lookup produces a usable result. */
 async function geocodeLocation(location) {
   if (!location || location.toLowerCase().includes('remote')) return null;
   const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(location)}&format=json&limit=1`;
@@ -46,6 +52,7 @@ async function geocodeLocation(location) {
 
 /* Rate-limited geocode runner — 1 req/sec (Nominatim limit)
    Stores coords as an array so multi-location jobs get multiple pins. */
+/* Resolve uncached locations sequentially; undefined coordinates mean pending, while an empty result marks a completed lookup. */
 async function runGeocodeQueue(jobs, onProgress) {
   if (_geocoding) return;
   _geocoding = true;
@@ -138,6 +145,7 @@ function renderBoardMap(jobs) {
     </div>`;
 }
 
+/* Dispose of the previous map before wiring the newly rendered container and its job navigation controls. */
 async function wireMap(jobs) {
   if (_mapInstance) {
     _mapInstance.remove();

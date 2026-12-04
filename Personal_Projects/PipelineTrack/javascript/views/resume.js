@@ -1,7 +1,12 @@
+/*
+ * Resume and cover letter vaults, document text extraction, reviews, and resource links.
+ * Vault files are stored separately from extracted resume text used for skill comparisons.
+ */
+
 'use strict';
 
 /* ══════════════════════════════════════════════════════════
-   LEARNING HUB
+   RESUME HUB
    ══════════════════════════════════════════════════════════ */
 function renderResume() {
   renderCareerStudioSummary('resume');
@@ -55,6 +60,7 @@ function wireVaultFileActions(list, prefix, getFiles) {
   });
 }
 
+/* Share upload handling across both document vaults; save the file payload before refreshing its list. */
 function wireVaultUploads(fileInput, dropZone, getFiles, renderList, label) {
   const addFile = file => {
     const extension = file.name.split('.').pop().toLowerCase();
@@ -342,6 +348,7 @@ async function readFileDOCX(file) {
   return result.value;
 }
 
+/* Extract text using the reader for the uploaded format and restore the drop-zone state after failures. */
 async function handleResumeFile(file) {
   if (!file) return;
   const ext = file.name.split('.').pop().toLowerCase();
@@ -647,6 +654,7 @@ function buildWeakerMatchesHtml(badFits, goodFits) {
     }).join('');
 }
 
+/* Read the selected stored file for review without assuming the current resume editor contains its text. */
 async function openResumeReview(resumeId) {
   const r = state.resumes.find(x => x.id === resumeId);
   if (!r) return;

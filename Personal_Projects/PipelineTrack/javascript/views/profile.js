@@ -1,3 +1,8 @@
+/*
+ * Profile summary, certifications, skills, fit coverage, and reusable writing templates.
+ * Changes to skills can trigger reanalysis of stored jobs and refresh dependent views.
+ */
+
 'use strict';
 
 /* ══════════════════════════════════════════════════════════
@@ -304,6 +309,7 @@ function addCert() {
 const SKILL_SHOW_LIMIT = 10;
 const LEVELS = ['Beginner', 'Intermediate', 'Expert'];
 
+/* Refresh dependent displays after skill edits without rerendering unrelated inactive views. */
 function refreshSkillFitViews() {
   if (document.getElementById('skill-coverage-bars')) renderCoverageBars();
   if (state.activeView === 'dashboard') renderDashboard();
@@ -625,11 +631,13 @@ function bulkAddSkills() {
   openBulkSkillReview(raw, document.getElementById('skill-level').value);
 }
 
+/* Replace derived analysis fields for every job; callers can defer persistence when batching updates. */
 function reanalyzeAllJobs(persist = true) {
   state.jobs = state.jobs.map(refreshJobAnalysis);
   if (persist) save();
 }
 
+/* Preserve the original job fields while replacing only the results of the current analysis. */
 function refreshJobAnalysis(j) {
     const analysis = analyzeJobForRole(j);
     return {

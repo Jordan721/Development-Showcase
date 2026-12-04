@@ -1,3 +1,8 @@
+/*
+ * Professional link cards with URL validation, copy/open actions, and persistence.
+ * Built-in profiles and custom links share validation before becoming clickable links.
+ */
+
 'use strict';
 
 const PROFESSIONAL_LINK_TYPES = [
@@ -6,6 +11,7 @@ const PROFESSIONAL_LINK_TYPES = [
   { key: 'portfolio', name: 'Portfolio', description: 'Your work, with the story behind it.', icon: 'W', placeholder: 'yourportfolio.com' }
 ];
 
+/* Accept website addresses, add HTTPS when absent, and reject credentials or non-web schemes. */
 function normalizeProfessionalUrl(value) {
   const raw = String(value || '').trim();
   if (!raw) return { valid: true, url: '' };
@@ -61,6 +67,7 @@ function renderLinks() {
   grid.querySelectorAll('.professional-link-card').forEach(card => refreshProfessionalLinkCard(card));
 }
 
+/* Validate the entire card set before saving; restore saved profile values if persistence fails. */
 function saveLinks() {
   const cards = [...document.querySelectorAll('#professional-links-grid .professional-link-card')];
   const links = {};

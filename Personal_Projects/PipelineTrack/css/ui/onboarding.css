@@ -1,7 +1,13 @@
+/*
+ * First-run guide layout, step content, progress indicators, and navigation.
+ * Viewport height limits keep the walkthrough usable on smaller screens.
+ */
+
 /* ══════════════════════════════════════════════════════════
    ONBOARDING MODAL
    ══════════════════════════════════════════════════════════ */
 
+/* Cap the dialog against the viewport so longer walkthrough steps can remain accessible. */
 .onboarding-modal {
   max-width: 500px;
   max-height: min(94vh, calc(100dvh - 40px));

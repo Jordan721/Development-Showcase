@@ -1,4 +1,10 @@
+/*
+ * Foundation: theme tokens, reset, app shell, common controls, and forms.
+ * Loaded before component styles; later files refine these shared defaults.
+ */
+
 /* ── VARIABLES ─────────────────────────────────────────── */
+/* Shared color and sizing tokens: components inherit these values through var() references. */
 :root {
   --bg: #0f1117;
   --surface: #161b22;
@@ -460,6 +466,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   width: 100%;
 }
 
+/* Form groups share a row by default; responsive component rules can wrap or stack them. */
 .form-row {
   display: flex;
   gap: 14px;

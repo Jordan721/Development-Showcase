@@ -1,4 +1,10 @@
+/*
+ * Calendar layout refinements, event type cues, day dialog, and job navigation.
+ * Loaded after shared calendar styles to refine event readability and detail navigation.
+ */
+
 /* Job type colors derive from the active theme; labels also identify each type. */
+/* Constrain calendar content to the view width before refining individual event cells and dialogs. */
 #view-calendar {
   min-width: 0;
   max-width: 100%;

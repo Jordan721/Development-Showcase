@@ -1,4 +1,10 @@
+/*
+ * Map/list board layout, Leaflet presentation, legends, markers, and popups.
+ * Map-specific selectors adapt the third-party widget to the application theme.
+ */
+
 /* ── MAP LAYOUT ─────────────────────────────────────────── */
+/* Map mode replaces kanban columns with its own explorer layout. */
 .kanban--map {
   display: block;
   padding-bottom: 0;

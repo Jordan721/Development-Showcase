@@ -1,3 +1,8 @@
+/*
+ * Network cards, due follow-ups, contact editing, and linked job information.
+ * Contact actions update shared state and refresh the visible network summary.
+ */
+
 'use strict';
 
 /* ══════════════════════════════════════════════════════════
@@ -11,6 +16,7 @@ function contactToday() {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
+/* Record today as the last contact and clear a follow-up only when it is already due. */
 function markContacted(id) {
   const contact = state.contacts.find(c => c.id === id);
   if (!contact) return;
@@ -21,6 +27,7 @@ function markContacted(id) {
   toast('Contact recorded. Set your next follow-up with Edit.', 'success');
 }
 
+/* Prioritize follow-ups due today or earlier, using local date strings for ordering. */
 function renderNetworkAttention() {
   const panel = document.getElementById('network-attention');
   if (!panel) return;

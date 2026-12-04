@@ -1,5 +1,12 @@
-/* ── PROFILE ───────────────────────────────────────────── */
+/*
+ * Dialogs and modal content: profile, add/edit jobs, job details, and related pickers.
+ * Earlier component rules are refined by later modal refresh sections in this same file.
+ * Check both selector specificity and later rules before changing an existing modal style.
+ */
+
+/* ── SHARED RESULTS DIALOG ──────────────────────────────── */
 /* Shared results dialog for dashboard and analytics insights. */
+/* Shared results dialog used by dashboard insights and analytics drill-downs. */
 #modal-an-filter .modal {
   max-width: 780px;
   border-color: var(--border);
@@ -5443,7 +5450,7 @@
   }
 
   #modal-detail .detail-body {
-    grid-template-areas: "info" "skills";
+    grid-template-areas: "info""skills";
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -5863,6 +5870,101 @@
 #modal-job .modal-footer {
   background: var(--surface);
   gap: 12px;
+}
+
+/* Give location entry its own readable space within Work & Pay. */
+#modal-job .job-work-pay-layout {
+  flex-wrap: wrap;
+}
+
+#modal-job .job-work-pay-layout>.job-locations-card {
+  flex: 1 1 100%;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.job-locations-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.job-location-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 11px;
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.job-locations-heading h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.job-locations-heading p {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+
+.job-location-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+#modal-job .job-location-fields .form-group {
+  margin: 0;
+}
+
+#modal-job .job-location-fields .form-label {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  color: var(--text);
+  font-size: .875rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.job-location-optional {
+  color: var(--text-muted);
+  font-size: .75rem;
+  font-weight: 400;
+}
+
+#modal-job .job-location-fields .label-hint {
+  display: block;
+  margin-top: 8px;
+  font-size: .8125rem;
+  line-height: 1.5;
+}
+
+#modal-job .job-location-fields .text-area {
+  min-height: 88px;
+}
+
+@media (max-width: 600px) {
+  .job-location-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  #modal-job .job-work-pay-layout>.job-locations-card {
+    padding: 14px;
+  }
 }
 
 .job-modal-subtitle {
@@ -6598,5 +6700,342 @@
 
   #modal-detail .skill-fit-overview {
     margin-bottom: 0;
+  }
+}
+
+/* Add/edit job: consistent cards, readable fields, and compact navigation. */
+#modal-job .modal-title::before {
+  content: none;
+}
+
+#modal-job .modal-title {
+  font-size: 1.5rem;
+}
+
+#modal-job .job-modal-subtitle {
+  font-size: .875rem;
+  max-width: 48ch;
+}
+
+#modal-job .modal-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 12px 24px;
+  gap: 6px;
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+#modal-job .modal-tab-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: .875rem;
+  line-height: 1.4;
+  white-space: normal;
+  text-align: left;
+}
+
+#modal-job .modal-tab-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  box-shadow: none;
+}
+
+#modal-job .tab-step {
+  flex-shrink: 0;
+}
+
+#modal-job .form-label {
+  color: var(--text);
+  font-size: .875rem;
+  letter-spacing: normal;
+  text-transform: none;
+  line-height: 1.5;
+}
+
+#modal-job .text-input,
+#modal-job .text-area,
+#modal-job .select-input {
+  font-size: .9375rem;
+  min-height: 44px;
+  border-color: var(--border);
+  background-color: var(--surface);
+}
+
+#modal-job .label-hint,
+#modal-job .job-footer-hint,
+#modal-job .job-section-intro {
+  font-size: .8125rem;
+  line-height: 1.6;
+}
+
+#modal-job .job-field-intro {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+
+#modal-job .modal-tab-panel[data-tab="details"]>.job-position-fields {
+  gap: 20px;
+}
+
+#modal-job .job-position-fields .text-input {
+  min-height: 50px;
+  font-size: 1rem;
+}
+
+#modal-job .modal-tab-panel[data-tab="details"]>.job-work-pay-layout {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+#modal-job .job-work-pay-layout>.job-compensation-card {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+#modal-job .salary-input-row {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+#modal-job .salary-input-row:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+
+#modal-job .salary-input-row .text-input,
+#modal-job .salary-input-row .select-input {
+  min-width: 0;
+  border: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+#modal-job .salary-input-row .text-input {
+  flex: 1;
+}
+
+#modal-job .salary-input-row .select-input {
+  flex: 0 0 112px;
+  width: 112px;
+  border-left: 1px solid var(--border);
+  border-radius: 0 10px 10px 0;
+}
+
+#modal-job #job-salary-preview {
+  margin-top: 6px;
+  color: var(--accent);
+}
+
+#modal-job .job-optional-section {
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+#modal-job .job-optional-section>summary {
+  font-size: .9375rem;
+  line-height: 1.5;
+  border-radius: 12px;
+}
+
+#modal-job .job-optional-section>summary:hover {
+  background: var(--accent-dim);
+}
+
+#modal-job #job-role-extras>summary {
+  display: list-item;
+}
+
+#modal-job #job-role-extras>summary span {
+  display: block;
+  float: none;
+  margin-top: 4px;
+  font-size: .8125rem;
+}
+
+/* Native radio inputs retain keyboard behavior while their labels provide selectable card surfaces. */
+#modal-job .job-work-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#modal-job .job-work-options[hidden],
+#modal-job #job-work-type[hidden] {
+  display: none;
+}
+
+#modal-job .job-work-options label {
+  display: flex;
+  align-items: start;
+  gap: 9px;
+  min-width: 0;
+  padding: 14px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: .875rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+#modal-job .job-work-options label:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  color: var(--text);
+}
+
+#modal-job .job-work-options label:hover {
+  border-color: var(--accent);
+}
+
+#modal-job .job-work-options label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+#modal-job .job-work-options input {
+  flex: 0 0 auto;
+  margin: 4px 0 0;
+  accent-color: var(--accent);
+}
+
+#modal-job .job-work-options strong,
+#modal-job .job-work-options small {
+  display: block;
+}
+
+#modal-job .job-work-options strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+#modal-job .job-work-options small {
+  margin-top: 5px;
+  font-size: .8125rem;
+}
+
+#modal-job .job-work-options .job-work-option-compact {
+  align-items: center;
+  padding: 10px 12px;
+}
+
+#modal-job .job-work-option-compact input {
+  margin-top: 0;
+}
+
+.job-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+#modal-job .job-dates-grid>.form-group {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+#modal-job .job-calendar-label {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+#modal-job .modal-footer button {
+  min-height: 42px;
+  border-radius: 9px;
+}
+
+#modal-job .modal-tab-btn:focus-visible,
+#modal-job .modal-footer button:focus-visible,
+#modal-job .modal-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  #modal-job .modal-tabs {
+    padding: 10px 14px;
+    gap: 4px;
+  }
+
+  #modal-job .modal-tab-btn {
+    flex-direction: column;
+    gap: 6px;
+    padding: 9px 5px;
+    font-size: .8125rem;
+    text-align: center;
+  }
+
+  #modal-job .job-work-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #modal-job .job-work-options label:not(.job-work-option-compact),
+  #modal-job .job-work-options label:last-child {
+    grid-column: 1 / -1;
+  }
+
+  #modal-job .job-work-options label {
+    padding: 12px;
+  }
+
+  #modal-job .job-work-options small {
+    margin-top: 2px;
+  }
+
+  #modal-job .job-work-pay-layout>.job-compensation-card {
+    padding: 14px;
+  }
+
+  #modal-job .salary-input-row .select-input {
+    flex-basis: 95px;
+    width: 95px;
+  }
+
+  #modal-job .modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  #modal-job .job-footer-hint {
+    flex-basis: 100%;
+    margin: 0;
+  }
+
+  #modal-job .modal-footer button {
+    flex: 1 1 auto;
   }
 }

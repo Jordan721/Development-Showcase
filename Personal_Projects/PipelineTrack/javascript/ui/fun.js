@@ -1,3 +1,8 @@
+/*
+ * Celebrations, application-count milestones, streaks, and dashboard nudges.
+ * Streaks derive from recorded job additions rather than a separately persisted counter.
+ */
+
 'use strict';
 
 /* ════════════════════════════════════════════════════════════
@@ -39,6 +44,7 @@ function checkMilestoneToast(count) {
 }
 
 /* ── STREAK COUNTER ───────────────────────────────────────── */
+/* Count consecutive local days with job additions; yesterday can keep the streak alive before today has activity. */
 function computeStreak(jobs) {
   if (!jobs.length) return 0;
   const today = new Date();

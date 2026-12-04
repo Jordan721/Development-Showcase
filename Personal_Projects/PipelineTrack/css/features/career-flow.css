@@ -1,3 +1,8 @@
+/*
+ * Career comparison panels, skill chips, resume review, and learning plans.
+ * Uses shared theme tokens; narrow layouts are handled near the end of this file.
+ */
+
 .career-panel {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -60,6 +65,7 @@
     margin-top: 24px;
 }
 
+/* Allow grid children to shrink so long resume content does not force horizontal overflow. */
 .career-review-grid>* {
     min-width: 0;
 }

@@ -1,9 +1,15 @@
+/*
+ * Streak card and activity dialog with celebration effects and responsive layouts.
+ * Motion and contrast adjustments complement the selected workspace appearance.
+ */
+
 /* Streak celebration: base styles, motion, responsive layout, and contrast. */
 .pipeline-studio .dash-vibe-row {
   gap: 16px;
   margin-block: 12px 24px;
 }
 
+/* The streak card establishes the positioning context for its decorative celebration layers. */
 .pipeline-studio .dash-streak {
   position: relative;
   isolation: isolate;

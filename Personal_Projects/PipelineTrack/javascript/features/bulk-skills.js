@@ -1,3 +1,8 @@
+/*
+ * Bulk skill entry with normalization, spelling suggestions, and duplicate review.
+ * The review is temporary; profile skills change only when the user confirms additions.
+ */
+
 'use strict';
 
 let bulkSkillReview = [];
@@ -41,6 +46,7 @@ function bulkSkillSuggestion(name) {
   return matches.size === 1 ? [...matches][0] : '';
 }
 
+/* Keep the original entry alongside its normalized name so spelling suggestions remain reviewable. */
 function buildBulkSkillReview(raw) {
   return raw.split(/[\n,;]+/).map(value => {
     const name = cleanBulkSkill(value);
@@ -53,6 +59,7 @@ function buildBulkSkillReview(raw) {
   }).filter(entry => entry.name);
 }
 
+/* Check against both existing skills and earlier reviewed entries to prevent duplicate additions. */
 function bulkSkillReviewStatus(entries) {
   const seen = new Set(state.profile.skills.map(skill => cleanBulkSkill(skill.name).toLowerCase()));
   return entries.map(entry => {
@@ -123,6 +130,7 @@ function openBulkSkillReview(raw, level) {
   openModal('modal-bulk-skills');
 }
 
+/* Apply only approved, nonduplicate entries, then recompute fit scores against the updated profile. */
 function confirmBulkSkills() {
   const additions = bulkSkillReviewStatus(bulkSkillReview).filter(entry => entry.status === 'Ready to add');
   if (!additions.length) return;

@@ -1,4 +1,10 @@
+/*
+ * Dashboard statistics, activity, health summaries, and embedded calendar components.
+ * Some shared calendar and insight components also appear outside the dashboard.
+ */
+
 /* ── DASHBOARD ─────────────────────────────────────────── */
+/* Dashboard statistics start as equal-width columns; later breakpoints adapt them to available space. */
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

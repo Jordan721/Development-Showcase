@@ -1,3 +1,8 @@
+/*
+ * Profile, document library, learning, and correspondence studio presentation.
+ * Builds on shared studio styles; includes responsive and print treatments.
+ */
+
 /* Career workspace: profile foundations, document library, learning discovery, correspondence. */
 .hub-eyebrow {
   display: block;
@@ -645,6 +650,7 @@
   }
 }
 
+/* Print rules simplify the career workspace independently of its interactive screen layout. */
 @media print {
   .email-review-dialog[open] {
     display: none;

@@ -1,4 +1,10 @@
+/*
+ * Shared studio appearance: surfaces, typography, navigation, forms, and dialogs.
+ * Loaded after base/polish styles; component-specific studio files follow it.
+ */
+
 /* PipelineTrack studio: shared surfaces, typography, and controls. */
+/* Studio-wide surface and accent tokens override earlier defaults through the stylesheet cascade. */
 :root {
   --studio-lime: #d9f99d;
   --studio-lilac: #c4b5fd;

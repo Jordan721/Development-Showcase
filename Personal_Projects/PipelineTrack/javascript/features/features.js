@@ -1,3 +1,8 @@
+/*
+ * Deadline reminders, timestamped notes, and resume-version additions.
+ * Extends shared renderers and adds modal controls after the base application loads.
+ */
+
 'use strict';
 
 /* ══════════════════════════════════════════════════════════
@@ -89,6 +94,7 @@ function renderDeadlineBanner() {
    (job.notes) is kept and still accessible via Edit Job.
    ══════════════════════════════════════════════════════════ */
 
+/* Convert legacy flat notes only once, using the job creation timestamp when available. */
 function migrateNotes(job) {
   /* On first open, lift any existing flat note into the log */
   if (!job.notesLog && job.notes && job.notes.trim()) {
@@ -109,6 +115,7 @@ function fmtTs(iso) {
   });
 }
 
+/* Render saved notes for the selected job and reconnect controls after rebuilding the timeline. */
 function renderNotesTimeline(jobId) {
   const wrapper = document.getElementById('notes-timeline-wrapper');
   if (!wrapper) return;

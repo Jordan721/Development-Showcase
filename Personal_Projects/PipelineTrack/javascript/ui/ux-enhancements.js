@@ -1,8 +1,14 @@
+/*
+ * Keyboard navigation, command palette, previews, accessibility options, and seniority inference.
+ * initUXEnhancements() installs these additions after the core application starts.
+ */
+
 'use strict';
 
 /* ══════════════════════════════════════════════════════════
    KEYBOARD SHORTCUTS
    ══════════════════════════════════════════════════════════ */
+/* Coordinate shortcuts with focused controls and modal state so normal typing and navigation keep working. */
 function initKeyboardShortcuts() {
   document.addEventListener('keydown', e => {
     // Focus a filter or view button, then use arrows or Home/End to select.
@@ -801,6 +807,7 @@ function _inferFromYears(description) {
   return 'Staff';
 }
 
+/* Prefer explicit title metadata, then weaker description evidence; the result remains editable. */
 function inferSeniority(role, description) {
   const titleSeniority = parseRoleMetadata(role).seniority;
   if (titleSeniority) return titleSeniority;
@@ -830,6 +837,7 @@ function inferSeniority(role, description) {
   return null;
 }
 
+/* Only fill missing seniority values so previously saved choices remain authoritative. */
 function backfillSeniority() {
   if (typeof state === 'undefined') return;
   let filled = 0;
@@ -965,6 +973,7 @@ function maybeShowWeeklyRecap() {
   setTimeout(() => openModal('modal-weekly-recap'), 1200);
 }
 
+/* Install optional interactions after core startup, then refresh derived guidance and missing metadata. */
 function initUXEnhancements() {
   initCommandPalette();
   initKeyboardShortcuts();

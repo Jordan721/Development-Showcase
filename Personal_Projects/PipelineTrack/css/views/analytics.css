@@ -1,4 +1,10 @@
+/*
+ * Analytics view: KPI strip, chart controls, distributions, and drill-down affordances.
+ * View-scoped tokens keep chart surfaces and accents consistent within Analytics.
+ */
+
 /* Search studio. All treatments stay inside the analytics view. */
+/* Local chart tokens isolate analytics accents from components in other views. */
 #view-analytics {
   --an-ink: var(--text);
   --an-lime: #d9f99d;

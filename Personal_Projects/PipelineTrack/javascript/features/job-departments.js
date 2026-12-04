@@ -1,3 +1,8 @@
+/*
+ * Department-specific labels, icons, and colors shared by job displays.
+ * Presentation helpers use job metadata; they do not update saved records.
+ */
+
 'use strict';
 
 const JOB_DEPARTMENT_VISUALS = {
@@ -83,6 +88,7 @@ const JOB_DEPARTMENT_VISUALS = {
   }
 };
 
+/* Resolve job metadata to a shared visual category so cards and detail views use matching department cues. */
 function jobDepartmentVisual(job) {
   const role = String(job.role || '').toLowerCase();
   let department = String(job.department || '').trim();
@@ -125,6 +131,7 @@ function jobDepartmentVisual(job) {
   };
 }
 
+/* Use the same badge markup for full labels and compact icon-only placements. */
 function jobDepartmentBadge(job, iconOnly = false) {
   const visual = jobDepartmentVisual(job);
   return `<span class="job-department-badge${iconOnly ? ' job-department-badge--icon' : ''}" style="--department-color:${visual.color}" title="${escHtml(visual.label)}"${iconOnly ? ` role="img" aria-label="${escHtml(visual.label)}"` : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${visual.path}" /></svg>${iconOnly ? '' : `<span>${escHtml(visual.label)}</span>`}</span>`;

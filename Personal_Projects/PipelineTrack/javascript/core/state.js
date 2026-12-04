@@ -1,3 +1,9 @@
+/*
+ * Workspace data model, browser persistence, migrations, and backup import/export.
+ * save() records stage changes; load() restores independently stored workspace sections.
+ * CSV merges job records, while JSON backups also restore profile and supporting data.
+ */
+
 'use strict';
 
 /* ══════════════════════════════════════════════════════════
@@ -74,6 +80,7 @@ function normalizeStageHistory(value) {
     .sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 }
 
+/* Distinguish observed legacy stages from dated transitions so imported history does not inflate activity goals. */
 function initializeStageHistory(job, observed = false) {
   job.stageHistory = normalizeStageHistory(job.stageHistory);
   const last = job.stageHistory[job.stageHistory.length - 1];
@@ -99,6 +106,7 @@ const STORAGE_PACK_PREFIX = 'PTLZ1:';
 // Retain only the latest successfully stored value for each workspace section.
 const workspaceStorageCache = new Map();
 
+/* Compress repeated substrings using bounded back-references; the prefix identifies packed storage values. */
 function packStorageValue(text) {
   if (text.startsWith(STORAGE_PACK_PREFIX)) return text;
   const positions = new Map();
@@ -145,6 +153,7 @@ function unpackStorageValue(text) {
   return output.join('');
 }
 
+/* Check both the cached value and current browser storage before skipping a write, including changes from other tabs. */
 function writeWorkspaceStorage(key, value) {
   // Skip unchanged sections, including large vault files, before compression.
   // Verify the stored value as another tab may have changed it.
@@ -175,6 +184,7 @@ function writeWorkspaceStorage(key, value) {
   }
 }
 
+/* Capture derived stage/goal history before writing each workspace section to its own storage key. */
 function save() {
   recordStageChanges();
   if (typeof recordGoalProgress === 'function') recordGoalProgress(false);
@@ -276,6 +286,7 @@ function migrateJobSalaryPayPeriods() {
   return changed;
 }
 
+/* Restore sections independently so one unreadable storage value does not prevent the rest of the workspace from loading. */
 function load() {
   try {
     state.jobs = JSON.parse(unpackStorageValue(localStorage.getItem('pt_jobs'))) || [];
@@ -477,6 +488,7 @@ function exportCSV() {
 
 // Parses a full CSV string into an array of field arrays,
 // correctly handling quoted fields that contain commas and newlines.
+/* Parse quoted fields, including embedded separators and newlines, before interpreting column names. */
 function _parseCSV(text) {
   const rows = [];
   let field = '';
@@ -811,6 +823,7 @@ function _normalizeEntityArray(value) {
     }));
 }
 
+/* Treat imported JSON as external input and normalize supported entities before applying it to live state. */
 function _normalizeBackupData(data) {
   if (!_isPlainObject(data)) return null;
   // Pay-planning transfers are not restorable workspace backups.
@@ -888,6 +901,7 @@ function _isStorageQuotaError(err) {
   ));
 }
 
+/* Route CSV through job merging and JSON through backup restoration; report persistence failures in the backup panel. */
 function importData(file) {
   const isCSV = file.name.toLowerCase().endsWith('.csv');
   const reader = new FileReader();

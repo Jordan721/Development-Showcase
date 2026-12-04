@@ -1,3 +1,8 @@
+/*
+ * Reusable count-up, card entrance, bar, and skill-tag animation helpers.
+ * Called by view renderers; motion preferences determine whether effects should run.
+ */
+
 'use strict';
 
 /* ══════════════════════════════════════════════════════════
@@ -12,6 +17,7 @@
    suffix: string appended after the number (e.g. '%').
    Uses ease-out cubic so it starts fast and settles gently.
    ──────────────────────────────────────────────────────────── */
+/* Respect reduced motion immediately and stop updating counters whose elements have left the document. */
 function animateCountUp(el, target, suffix, duration) {
   suffix = suffix || '';
   duration = duration || 700;

@@ -1,3 +1,8 @@
+/*
+ * Application Toolkit: cover letters, interview prep, offers, posting archives, and calendars.
+ * Extends job details, comparison, and dashboard renderers defined by earlier scripts.
+ */
+
 /* Job preparation, posting archive, offer decisions, and calendar downloads. */
 const PREP_CHECKS = ['Research the company', 'Review the role requirements', 'Prepare examples of your work', 'Practice your introduction', 'Check meeting link or travel plans'];
 const OFFER_FIELDS = [
@@ -10,6 +15,7 @@ const OFFER_FIELDS = [
 ];
 
 function normalizeJobWorkspace(job) {
+  // Imported and older jobs may omit these fields; give the toolkit predictable values.
   const object = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
   const string = value => typeof value === 'string' ? value : '';
   const prep = object(job.interviewPrep);
@@ -43,7 +49,8 @@ function jobToolHeading(title, subtitle, icon) {
     interview: '<rect x="4" y="5" width="16" height="13" rx="3"/><path d="m8 18-2 3v-3m3-8h6m-6 4h4"/>',
     offer: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6m-6 4h6m-6 4h3"/>',
     archive: '<path d="M5 8v12h14V8M3 4h18v4H3zM9 12h6"/>',
-    calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-13 5h3"/>'
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-13 5h3"/>',
+    letter: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8m-8 4h6"/>'
   };
   return `<summary><span class="job-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${paths[icon]}</svg></span><span class="job-tool-heading"><span class="job-tool-title">${title}</span><span class="job-tool-subtitle">${subtitle}</span></span><span class="job-tool-chevron" aria-hidden="true">⌄</span></summary>`;
 }
@@ -80,11 +87,21 @@ function updateJobPrepOverview(root) {
   root.querySelector('#prep-round-count').textContent = `${rounds.length} ${rounds.length === 1 ? 'round' : 'rounds'}`;
 }
 
+function jobCoverLetterTool(job) {
+  // Omit the entire section for missing or blank letters, including older imported jobs.
+  const letter = typeof job.coverLetter === 'string' ? job.coverLetter.trim() : '';
+  if (!letter) return '';
+  // Saved letters are plain text. Escape markup here; CSS preserves paragraph breaks.
+  return `<details class="job-tool job-tool--cover-letter">${jobToolHeading('Cover letter', 'Your saved letter for this application.', 'letter')}<div class="job-tool-body"><div class="job-cover-letter-preview">${escHtml(letter)}</div></div></details>`;
+}
+
 function renderJobWorkspace(job) {
   const root = document.getElementById('job-workspace-tools');
   if (!root) return;
   const data = normalizeJobWorkspace(job);
+  // Rebuild for each opened job so optional sections cannot leak from the previous job.
   root.innerHTML = `<div class="job-tools-intro"><span class="workspace-eyebrow">MAKE YOUR NEXT MOVE</span><h3>Your application toolkit</h3><p>Prepare for the conversation. Keep the details that matter.</p></div>
+    ${jobCoverLetterTool(job)}
     <details class="job-tool job-tool--interview" ${['screening', 'interview'].includes(job.stage) ? 'open' : ''}>
     ${jobToolHeading('Interview preparation', 'A little preparation. A more confident conversation.', 'interview')}<div class="job-tool-body">
     <div class="prep-section-heading"><h4>Your prep checklist</h4><span id="prep-progress-label"></span></div><progress id="prep-progress" max="${PREP_CHECKS.length}" value="0" aria-label="Interview preparation checklist completion"></progress>
@@ -102,6 +119,7 @@ function renderJobWorkspace(job) {
     <p class="job-tool-hint">Download saved rounds, screening/interview milestones, a follow-up, and the offer response deadline. Times use the local time of your calendar; entries without times are all-day events.</p>
     ${workspaceField('workspace-followup', 'Next follow-up date', job.nextFollowUp || job.followUpDate, 'date')}
     <div class="job-tool-actions"><button type="button" class="btn-primary" id="workspace-save-followup">Save follow-up date</button><button type="button" class="btn-secondary" id="workspace-export-calendar">Download calendar (.ics)</button></div><p id="followup-save-status" role="status"></p></div></details>`;
+  // Attach handlers after rendering because rebuilding the toolkit replaces its controls.
   const rounds = root.querySelector('#prep-rounds');
   data.rounds.forEach(round => rounds.append(renderPrepRound(round)));
   updateJobPrepOverview(root);
@@ -162,6 +180,7 @@ function workspaceDatesValid(root) {
   return true;
 }
 
+/* Display the captured posting separately from the editable description so the original reference remains available. */
 function renderPostingArchive(job) {
   const root = document.getElementById('posting-archive-content');
   const snapshot = job.postingSnapshot;
@@ -206,6 +225,7 @@ function icsEscape(value) {
   return String(value || '').replace(/\\/g, '\\\\').replace(/\r\n|\r|\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,');
 }
 
+/* Fold calendar lines by UTF-8 byte length, keeping multibyte characters intact across continuations. */
 function foldCalendarLine(line) {
   const encoder = new TextEncoder();
   let result = '',
@@ -222,6 +242,7 @@ function foldCalendarLine(line) {
   return result;
 }
 
+/* Combine saved rounds and milestone dates while avoiding duplicate round/milestone entries. */
 function buildJobCalendar(job) {
   const data = normalizeJobWorkspace(job);
   const entries = data.rounds.map(round => ({
@@ -265,6 +286,7 @@ function buildJobCalendar(job) {
   return lines.map(foldCalendarLine).join('\r\n') + '\r\n';
 }
 
+/* Show backup recency from the last JSON export timestamp, not from ordinary local saves. */
 function renderBackupHealth() {
   let root = document.getElementById('backup-health');
   const card = document.querySelector('[data-card="backup"]');
@@ -301,6 +323,7 @@ function renderBackupHealth() {
   reminder.append(message, button);
 }
 
+/* Retain the previous renderer before extending it; later calls must still run the base detail workflow. */
 const openJobDetailWithWorkspace = window.openJobDetail;
 window.openJobDetail = function (id, ...args) {
   openJobDetailWithWorkspace(id, ...args);

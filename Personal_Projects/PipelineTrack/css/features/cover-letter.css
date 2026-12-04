@@ -1,3 +1,8 @@
+/*
+ * Cover letter composer: template toolbox, editor, and paper preview.
+ * Scoped to the job modal so document styling does not affect other text areas.
+ */
+
 /* Cover letter workbench inside the job application form. */
 #modal-job .letter-studio {
   border: 1px solid var(--border);
@@ -155,6 +160,7 @@
   border-radius: 12px;
 }
 
+/* The reading preview has its own presentation, separate from the editable draft control. */
 #modal-job .letter-paper-preview {
   min-height: 430px;
   padding: 28px;

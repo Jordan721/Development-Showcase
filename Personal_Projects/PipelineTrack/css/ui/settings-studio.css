@@ -1,4 +1,10 @@
+/*
+ * Preferences dialog: header, settings groups, controls, and responsive layout.
+ * Scoped to the studio dialog; appearance attributes are applied by workspace-settings.js.
+ */
+
 /* A focused preferences dialog. Native dialog behavior retains focus and Escape handling. */
+/* Keep settings inside the native dialog surface so focus and Escape handling remain browser-managed. */
 .pipeline-studio #workspace-settings-dialog {
   width: min(860px, calc(100vw - 32px));
   max-height: min(900px, calc(100dvh - 48px));

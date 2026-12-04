@@ -1,3 +1,9 @@
+/*
+ * Job board layouts, filters, drag/drop, job details, add/edit forms, and comparisons.
+ * Render helpers read shared state; edit actions persist through core/state.js.
+ * Posting extraction feeds the separate smart-paste review workflow.
+ */
+
 'use strict';
 
 /* ══════════════════════════════════════════════════════════
@@ -157,6 +163,7 @@ function boardInPeriod(job) {
   return true;
 }
 
+/* Apply search and categorical filters to the supplied job set so different board layouts can share the result. */
 function applyBoardFilters(jobs) {
   let result = jobs;
   if (boardSearch.trim()) {
@@ -360,6 +367,7 @@ function compareActionQueueJobs(a, b) {
   return Number(!!b.pinned) - Number(!!a.pinned) || rankA - rankB || (dateA ? dateA.getTime() : Infinity) - (dateB ? dateB.getTime() : Infinity) || (Number(b.fitScore) || 0) - (Number(a.fitScore) || 0);
 }
 
+/* Resolve the destination group and snapshot stage/order data before applying a draggable queue move. */
 function moveActionQueueJob(id, targetStage, beforeId) {
   const job = state.jobs.find(job => job.id === id);
   const stages = actionQueueStages(targetStage);
@@ -464,6 +472,7 @@ function wireActionQueueDragging(board) {
   });
 }
 
+/* Choose the current board layout after deriving the filtered job set and updating the controls. */
 function renderBoard() {
   const showArchived = document.getElementById('show-archived').checked;
   const visibleStages = showArchived ? STAGES : STAGES.filter(s => s !== 'archived' && s !== 'declined' && s !== 'withdrew' && s !== 'ghosted');
@@ -1013,8 +1022,13 @@ function updateHybridDaysVisibility(clearWhenHidden = false) {
   const group = document.getElementById('job-hybrid-days-group');
   const input = document.getElementById('job-hybrid-days');
   if (!workTypeEl || !group || !input) return;
+  // Editing and smart paste can set the select directly; mirror that value in the cards.
+  document.querySelectorAll('#job-work-options input').forEach(choice => {
+    choice.checked = choice.value === workTypeEl.value;
+  });
   const show = isHybridWorkType(workTypeEl.value);
   group.style.display = show ? '' : 'none';
+  // Only an explicit change should discard office days; loading a job must preserve them.
   if (!show && clearWhenHidden) setHybridDaysValue('');
 }
 
@@ -1417,6 +1431,7 @@ function refreshJobFitAfterSkillEdit(job) {
    ══════════════════════════════════════════════════════════ */
 const JOB_DETAIL_TABS = ['details', 'history', 'requirements'];
 
+/* Update selected state, keyboard focus, panel visibility, and optional height transitions together. */
 function selectJobDetailTab(name, focus = false) {
   if (!JOB_DETAIL_TABS.includes(name)) return;
   const modal = document.getElementById('modal-detail');
@@ -1464,6 +1479,7 @@ function selectJobDetailTab(name, focus = false) {
   }
 }
 
+/* Display recorded transitions and elapsed stage time; unknown legacy start dates stay unknown. */
 function renderStageHistory(job) {
   const container = document.getElementById('detail-stage-history');
   if (!container) return;
@@ -1488,6 +1504,7 @@ function renderStageHistory(job) {
   }).reverse().join('')}</ol>`;
 }
 
+/* Populate the shared detail modal afresh for the selected job, including navigation and analysis panels. */
 function openJobDetail(id, navigationIds = []) {
   const job = state.jobs.find(j => j.id === id);
   if (!job) return;
@@ -2032,6 +2049,7 @@ function renderDetailLinkedContacts(job) {
 /* ══════════════════════════════════════════════════════════
    SMART PASTE PARSER
    ══════════════════════════════════════════════════════════ */
+/* Extract candidate values from posting text; smart-paste review decides which suggestions to apply. */
 function parseJobListing(text) {
   const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
   const result = {};
@@ -2424,6 +2442,7 @@ function updateJobSourceFromUrl() {
   source.dataset.inferred = source.value ? 'true' : 'false';
 }
 
+/* Check role/company and posting identity before warning about possible duplicate applications. */
 function findMatchingJobs(role, company, excludeId = '', url = '') {
   const normalize = value => String(value || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
   const roleKey = normalize(role);
@@ -2528,6 +2547,7 @@ function previewJobDate(id) {
   return invalid ? null : result;
 }
 
+/* Use the same form for creation and editing, resetting transient review state before loading job values. */
 function openAddJobModal(editId = null, defaults = {}) {
   const job = editId ? state.jobs.find(j => j.id === editId) : null;
   document.getElementById('job-smart-paste-original').value = '';
@@ -2544,6 +2564,8 @@ function openAddJobModal(editId = null, defaults = {}) {
   document.getElementById('job-source').value = job ? job.source || '' : '';
   document.getElementById('job-source').dataset.inferred = job && job.sourceInferred ? 'true' : 'false';
   document.getElementById('job-department').value = job ? job.department || '' : '';
+  // Reveal existing optional details when editing; keep a new job's form compact.
+  document.getElementById('job-role-extras').open = Boolean(job && (job.department || job.seniority || job.jobType));
 
   // Show/clear the "Auto-filled" indicator on the department label
   const deptLabel = document.querySelector('label[for="job-department"], #job-department').closest('.form-group').querySelector('.form-label');
@@ -2680,6 +2702,7 @@ function openAddJobModal(editId = null, defaults = {}) {
   openModal('modal-job');
 }
 
+/* Keep the form open and explain storage failures so the user can recover without losing their draft. */
 function saveJob() {
   const errorMessage = document.getElementById('job-save-error');
   errorMessage.hidden = true;
@@ -2696,6 +2719,7 @@ function saveJob() {
   }
 }
 
+/* Validate form values, recompute analysis, and persist the job before completing the modal workflow. */
 function submitJob() {
   updateJobSourceFromUrl();
   const role = document.getElementById('job-role').value.trim();

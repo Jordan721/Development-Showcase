@@ -1,3 +1,8 @@
+/*
+ * Job posting review: extract suggestions, show evidence, then apply selected fields.
+ * Uses the shared listing parser while preserving values already entered in the form.
+ */
+
 'use strict';
 
 const SMART_PASTE_FIELDS = [
@@ -14,6 +19,7 @@ const SMART_PASTE_FIELDS = [
   ['benefits', 'Benefits', 'job-benefits', 'benefits|perks']
 ];
 
+/* Separate labeled evidence from fallback guesses so uncertain values can be reviewed before use. */
 function buildSmartPasteReview(text) {
   const raw = text.trim();
   const parsed = parseJobListing(raw);
@@ -126,6 +132,7 @@ function reviewSmartPaste() {
   });
 }
 
+/* Fill only empty controls and retain the original posting separately from the editable description. */
 function applySmartPasteValues(values, original) {
   let count = 0;
   SMART_PASTE_FIELDS.forEach(([key, , id]) => {

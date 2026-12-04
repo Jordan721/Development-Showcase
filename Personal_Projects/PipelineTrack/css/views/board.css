@@ -1,4 +1,10 @@
+/*
+ * Board views: bulk actions, kanban, priority matrix, table, cards, and action queues.
+ * Shared job-card styles serve multiple layouts; layout-specific rules refine their placement.
+ */
+
 /* ── BULK ACTIONS ───────────────────────────────────────── */
+/* Bulk-selection actions sit above the board and share the active theme accent. */
 .bulk-bar {
   display: flex;
   align-items: center;

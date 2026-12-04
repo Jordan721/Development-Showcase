@@ -1,3 +1,8 @@
+/*
+ * Shared reference data for recognized skills, learning resources, and writing feedback.
+ * Parsing and view code consume these definitions; user records live in core/state.js.
+ */
+
 /* ===== Core skills, learning resources, and writing rules ===== */
 'use strict';
 
@@ -768,6 +773,7 @@ Object.assign(LEARNING, {
 ].forEach(skill => KNOWN_SKILLS.add(skill));
 
 // Search results are distinguished from curated course recommendations.
+/* Use the configured learning search destination while encoding the skill as a query value. */
 function learningSearchUrl(skill) {
   return 'https://www.coursera.org/search?query=' + encodeURIComponent(skill);
 }

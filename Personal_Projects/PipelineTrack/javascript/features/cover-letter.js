@@ -1,3 +1,8 @@
+/*
+ * Cover letter templates, placeholder resolution, draft preview, and undo.
+ * The composer edits the job form; submitJob() persists the draft with the job.
+ */
+
 'use strict';
 
 const COVER_LETTER_STARTERS = {
@@ -5,6 +10,7 @@ const COVER_LETTER_STARTERS = {
   concise: { name: 'Concise / role-focused', body: 'Dear Hiring Team,\n\nI am interested in the {{role}} position at {{company}} because [specific reason tied to this role].\n\nMy experience with [relevant skill] includes [a concrete example and a verifiable result]. This aligns with your need for [requirement from the job description].\n\nI would welcome the chance to discuss how I can contribute. Thank you for considering my application.\n\nBest regards,\n{{name}}' }
 };
 
+/* Replace only supported placeholders with known values; leave missing and custom tokens visible for editing. */
 function resolveCoverLetterFields(body, fields) {
   return String(body || '').replace(/\{\{\s*(company|role|name|linkedin|github|portfolio)\s*\}\}/gi, (token, key) => {
     const value = String(fields[key.toLowerCase()] || '').trim();
@@ -18,6 +24,7 @@ function buildCoverLetterOptions() {
     '</optgroup>' + ((state.templates || []).length ? '<optgroup label="Your saved templates">' + state.templates.map((template, index) => '<option value="saved:' + index + '">' + escHtml(template.name) + '</option>').join('') + '</optgroup>' : '');
 }
 
+/* Keep template preview and undo state local to the composer; applying a template is separate from saving the job. */
 function wireCoverLetterComposer() {
   const get = id => document.getElementById(id);
   const section = get('job-cover-letter-section');
