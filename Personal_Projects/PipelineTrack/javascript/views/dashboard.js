@@ -238,11 +238,11 @@ function renderDashboard() {
       if (recentJobSeen.has(event.job.id)) return false;
       recentJobSeen.add(event.job.id);
       return true;
-    }).slice(0, 5);
+    }).slice(0, 6);
   if (recent.length === 0) {
     recentEl.innerHTML = '<p class="empty-msg">No jobs tracked yet.</p>';
   } else {
-    recentEl.innerHTML = recent.map(({
+    recentEl.innerHTML = '<div class="dash-activity-list">' + recent.map(({
       job: j,
       label,
       date
@@ -250,18 +250,16 @@ function renderDashboard() {
       <button type="button" class="recent-item dash-recent-button" data-job-id="${escHtml(j.id)}">
         <span class="dash-activity-dot" aria-hidden="true" style="background:${label === 'Application recorded' ? 'var(--accent)' : 'var(--text-muted)'}"></span>
         <div class="recent-info">
-          <div class="dash-activity-label">${label}</div>
+          <div class="dash-activity-heading"><span class="dash-activity-label">${label}</span><span class="recent-date">${escHtml(formatDate(activityDate(date)))}</span></div>
           <div class="recent-role">${jobDepartmentBadge(j, true)} ${escHtml(j.role)}</div>
-          <div class="recent-company">${escHtml(j.company)}</div>
-          <div class="recent-date">${escHtml(formatDate(activityDate(date)))}</div>
-        </div>
-        <div class="recent-right">
+          <div class="dash-activity-footer"><span class="recent-company">${escHtml(j.company)}</span>
           <span class="recent-stage-badge" style="color:${stageColors[j.stage] || 'var(--accent)'}; background:${stageBgColors[j.stage] || 'rgba(0,212,170,0.15)'}">
             ${STAGE_EMOJIS[j.stage] || ''} ${escHtml(STAGE_LABELS[j.stage] || j.stage)}
           </span>
+          </div>
         </div>
       </button>
-    `).join('');
+    `).join('') + `</div><p class="dash-card-note dash-activity-note">Latest activity for ${recent.length} opportunit${recent.length === 1 ? 'y' : 'ies'} · Select an entry to open the job</p>`;
     const recentJobIds = [...new Set(recent.map(item => item.job.id))];
     recentEl.querySelectorAll('.recent-item').forEach(el => {
       el.addEventListener('click', () => openJobDetail(el.dataset.jobId, recentJobIds));

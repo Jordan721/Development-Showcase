@@ -197,6 +197,65 @@
   color: var(--accent);
 }
 
+#view-dashboard .dash-card[data-card="gaps"] {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+#dash-gaps {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+#dash-gaps .dash-gap-list {
+  flex: 1;
+  grid-auto-rows: 1fr;
+  gap: 8px;
+}
+
+#dash-gaps .dash-gap-row {
+  align-items: center;
+  padding: 14px 10px;
+  border-color: var(--border);
+}
+
+#dash-gaps .dash-gap-rank {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--hover);
+}
+
+#dash-gaps .dash-gap-heading {
+  font-size: 13px;
+}
+
+#dash-gaps .dash-gap-meta {
+  font-size: 11px;
+}
+
+#dash-gaps .dash-card-note {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* A small number of gaps needs only its natural height. */
+#view-dashboard .dash-card[data-card="gaps"]:not(:has(.dash-gap-row:nth-child(4))) {
+  align-self: start;
+}
+
+@media (max-width: 600px) {
+  #dash-gaps .dash-gap-row {
+    padding: 12px 8px;
+  }
+}
+
 .dash-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1596,6 +1655,116 @@ div.dash-skills-summary {
 .recent-date {
   color: var(--text-muted);
   font-size: 11px;
+}
+
+/* Recent activity fills its card alongside the skill priorities. */
+#view-dashboard .dash-card[data-card="activity"] {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+#dash-recent {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-top: 4px;
+}
+
+.dash-activity-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+#dash-recent .dash-recent-button {
+  position: relative;
+  flex: 1;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+#dash-recent .dash-recent-button:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 32px;
+  bottom: -18px;
+  left: 14px;
+  width: 1px;
+  background: var(--border);
+}
+
+#dash-recent .dash-activity-dot {
+  position: relative;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  margin-top: 4px;
+  box-shadow: 0 0 0 4px var(--card);
+}
+
+.dash-activity-heading,
+.dash-activity-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#dash-recent .dash-activity-label {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+#dash-recent .recent-date {
+  margin: 0;
+  font-size: 11px;
+}
+
+#dash-recent .recent-role {
+  margin: 8px 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+#dash-recent .recent-company {
+  overflow-wrap: anywhere;
+}
+
+#dash-recent .recent-stage-badge {
+  font-size: 11px;
+  padding: 4px 9px;
+}
+
+.dash-activity-note {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* Keep a short history compact rather than stretching a few entries. */
+#view-dashboard .dash-card[data-card="activity"]:not(:has(.dash-recent-button:nth-child(4))) {
+  align-self: start;
+}
+
+@media (max-width: 600px) {
+  #dash-recent .dash-recent-button {
+    padding: 14px 4px;
+    gap: 12px;
+  }
+
+  #dash-recent .dash-recent-button:not(:last-child)::after {
+    left: 8px;
+    bottom: -14px;
+  }
+
+  #dash-recent .recent-role {
+    font-size: 13px;
+  }
 }
 
 /* ── NEW DASHBOARD CARDS — border/dot colors ────────────── */

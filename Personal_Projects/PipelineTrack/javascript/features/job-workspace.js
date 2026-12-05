@@ -87,6 +87,13 @@ function updateJobPrepOverview(root) {
   root.querySelector('#prep-round-count').textContent = `${rounds.length} ${rounds.length === 1 ? 'round' : 'rounds'}`;
 }
 
+function jobResumeTool(job) {
+  const file = (state.resumes || []).find(resume => resume.id === job.resumeVaultId);
+  const name = file ? file.name : job.resumeFileName;
+  if (!name && !job.resumeVersion) return '';
+  return `<details class="job-tool" open>${jobToolHeading('Resume used', 'Your document for this application.', 'letter')}<div class="job-tool-body"><p>${escHtml(name || 'Resume version')} ${job.resumeVersion ? `— ${escHtml(job.resumeVersion)}` : ''}</p>${file ? `<div class="job-tool-actions"><button type="button" class="btn-secondary job-resume-view-btn" data-id="${escHtml(file.id)}">View resume</button><button type="button" class="btn-secondary job-resume-dl-btn" data-id="${escHtml(file.id)}">Download resume</button></div>` : '<p class="job-tool-hint">No vault file is linked. Edit this application to choose a saved resume.</p>'}</div></details>`;
+}
+
 function jobCoverLetterTool(job) {
   // Omit the entire section for missing or blank letters, including older imported jobs.
   const letter = typeof job.coverLetter === 'string' ? job.coverLetter.trim() : '';
@@ -101,6 +108,7 @@ function renderJobWorkspace(job) {
   const data = normalizeJobWorkspace(job);
   // Rebuild for each opened job so optional sections cannot leak from the previous job.
   root.innerHTML = `<div class="job-tools-intro"><span class="workspace-eyebrow">MAKE YOUR NEXT MOVE</span><h3>Your application toolkit</h3><p>Prepare for the conversation. Keep the details that matter.</p></div>
+    ${jobResumeTool(job)}
     ${jobCoverLetterTool(job)}
     <details class="job-tool job-tool--interview" ${['screening', 'interview'].includes(job.stage) ? 'open' : ''}>
     ${jobToolHeading('Interview preparation', 'A little preparation. A more confident conversation.', 'interview')}<div class="job-tool-body">
@@ -120,6 +128,7 @@ function renderJobWorkspace(job) {
     ${workspaceField('workspace-followup', 'Next follow-up date', job.nextFollowUp || job.followUpDate, 'date')}
     <div class="job-tool-actions"><button type="button" class="btn-primary" id="workspace-save-followup">Save follow-up date</button><button type="button" class="btn-secondary" id="workspace-export-calendar">Download calendar (.ics)</button></div><p id="followup-save-status" role="status"></p></div></details>`;
   // Attach handlers after rendering because rebuilding the toolkit replaces its controls.
+  wireVaultFileActions(root, 'job-resume', () => state.resumes || []);
   const rounds = root.querySelector('#prep-rounds');
   data.rounds.forEach(round => rounds.append(renderPrepRound(round)));
   updateJobPrepOverview(root);

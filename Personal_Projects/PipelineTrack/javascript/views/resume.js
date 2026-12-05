@@ -126,7 +126,10 @@ function renderResumeVault() {
         if (!confirm(`Delete resume "${resume.name}" from the vault?`)) return;
         state.resumes.splice(idx, 1);
         state.jobs.forEach(job => {
-          if (job.resumeVaultId === resume.id) job.resumeVaultId = '';
+          if (job.resumeVaultId === resume.id) {
+            job.resumeFileName = resume.name;
+            job.resumeVaultId = '';
+          }
         });
         save();
         renderList();
@@ -173,10 +176,12 @@ function renderResumeVault() {
       const count = state.resumes ? state.resumes.length : 0;
       if (count === 0) return;
       if (!confirm(`Clear all ${count} resume${count !== 1 ? 's' : ''} from the vault?`)) return;
-      state.resumes = [];
       state.jobs.forEach(job => {
+        const resume = state.resumes.find(file => file.id === job.resumeVaultId);
+        if (resume) job.resumeFileName = resume.name;
         if (job.resumeVaultId) job.resumeVaultId = '';
       });
+      state.resumes = [];
       save();
       renderList();
       toast('Resume Vault cleared.', '');

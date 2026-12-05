@@ -53,6 +53,23 @@ function workspace() {
   };
 }
 
+test('linked resume and version survive saving and backup normalization', () => {
+  const app = workspace();
+  vm.runInContext('state.resumes = [{ id: "resume-1", name: "Engineering v2.pdf" }]', app.context);
+  app.elements['job-resume-vault-select'].value = 'resume-1';
+  app.elements['job-resume-version'] = { value: 'Backend focus v2' };
+  app.save();
+  const job = app.jobs()[0];
+  assert.equal(job.resumeVaultId, 'resume-1');
+  assert.equal(job.resumeFileName, 'Engineering v2.pdf');
+  assert.equal(job.resumeVersion, 'Backend focus v2');
+  app.context.savedJob = job;
+  const normalized = vm.runInContext('_normalizeJob(savedJob)', app.context);
+  assert.equal(normalized.resumeVaultId, job.resumeVaultId);
+  assert.equal(normalized.resumeFileName, job.resumeFileName);
+  assert.equal(normalized.resumeVersion, job.resumeVersion);
+});
+
 test('a complete job is analyzed and persisted', () => {
   const app = workspace();
   app.save();

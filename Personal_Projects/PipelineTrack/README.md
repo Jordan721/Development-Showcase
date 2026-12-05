@@ -394,6 +394,7 @@ All three show an amber **✦ Auto-filled** badge so you always know the app set
 
 ## Job preparation and decisions
 
+- **Resume used:** in the job form’s Application & dates section, choose the exact file from Resume Hub and optionally add a version label. Save Job, then open Details to view or download the linked resume. Upload revisions as separate files. Deleting a vault file preserves its filename on the application, but removes file access. Full JSON backups preserve these links and version labels.
 - **Interview preparation:** open a job's Details and expand Interview preparation. Add multiple rounds with interviewer names, dates, questions, and reflections; track the shared preparation checklist and choose Save preparation.
 - **Original posting archive:** the first nonempty description saved after this update is captured with its source URL and capture timestamp. Later description edits preserve that copy. Existing jobs can also use Capture current posting; this records the current text, not a reconstructed historical listing. Download the copy as plain text.
 - **Duplicate warnings:** the job form checks both company/title and matching posting URLs, ignoring common tracking parameters. Warnings allow you to keep separate openings.

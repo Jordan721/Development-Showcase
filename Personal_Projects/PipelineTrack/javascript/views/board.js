@@ -98,7 +98,10 @@ function initBulkActions() {
     if (!resume) return;
     bulkSelected.forEach(jobId => {
       const job = state.jobs.find(j => j.id === jobId);
-      if (job) job.resumeVaultId = id;
+      if (job) {
+        job.resumeVaultId = id;
+        job.resumeFileName = resume.name;
+      }
     });
     save();
     toast(`Set resume "${resume.name}" on ${bulkSelected.size} job${bulkSelected.size > 1 ? 's' : ''}.`, 'success');
@@ -2793,6 +2796,9 @@ function submitJob() {
   };
 
   const priorJob = state.jobs.find(job => job.id === editId);
+  const selectedResume = (state.resumes || []).find(resume => resume.id === jobData.resumeVaultId);
+  jobData.resumeFileName = selectedResume ? selectedResume.name :
+    (!jobData.resumeVaultId && !priorJob?.resumeVaultId ? priorJob?.resumeFileName || '' : '');
   jobData.excludedSkills = priorJob ?.excludedSkills || [];
   const analysis = analyzeJobForRole(jobData);
   const pastedPosting = document.getElementById('job-smart-paste-original').value;

@@ -766,5 +766,5 @@ function buildVaultOptions() {
   const resumes = state.resumes || [];
   if (resumes.length === 0) return '<option value="">No resumes in Vault</option>';
   return '<option value="">— None —</option>' +
-    resumes.map(r => `<option value="${r.id}">${escHtml(r.name)}</option>`).join('');
+    resumes.map(r => `<option value="${escHtml(r.id)}">${escHtml(r.name)}</option>`).join('');
 }

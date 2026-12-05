@@ -795,6 +795,8 @@ function _normalizeJob(job) {
     notes: _stringValue(source.notes),
     coverLetter: _stringValue(source.coverLetter),
     resumeVaultId: _stringValue(source.resumeVaultId),
+    resumeFileName: _stringValue(source.resumeFileName),
+    resumeVersion: _stringValue(source.resumeVersion),
     matched: _normalizeStringArray(source.matched),
     missing: _normalizeStringArray(source.missing),
     fitScore: _normalizeFitScore(source.fitScore),
