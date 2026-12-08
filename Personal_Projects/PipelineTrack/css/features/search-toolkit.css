@@ -1,0 +1,87 @@
+.toolkit-panel {
+    padding: 20px;
+    margin-block: 16px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--card);
+}
+
+.toolkit-panel h2 {
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+}
+
+.toolkit-panel p {
+    line-height: 1.6;
+    margin-block: 8px 16px;
+}
+
+.toolkit-panel summary {
+    cursor: pointer;
+    padding-block: 10px;
+    font-weight: 600;
+}
+
+.toolkit-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-block: 12px;
+}
+
+.toolkit-inline .text-input {
+    flex: 1 1 180px;
+    min-width: 0;
+}
+
+.toolkit-task {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: space-between;
+    padding-block: 6px;
+}
+
+.toolkit-task label {
+    overflow-wrap: anywhere;
+}
+
+.toolkit-task input {
+    accent-color: var(--accent);
+}
+
+.toolkit-story {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.toolkit-story small {
+    display: block;
+    font-weight: 400;
+}
+
+.toolkit-prose {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.toolkit-table {
+    overflow-x: auto;
+}
+
+.toolkit-table table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.toolkit-table th,
+.toolkit-table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+#offline-app-status {
+    font-size: .85rem;
+}

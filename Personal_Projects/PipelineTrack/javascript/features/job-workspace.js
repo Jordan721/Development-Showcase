@@ -310,8 +310,10 @@ function renderBackupHealth() {
   const last = localStorage.getItem('pt_last_backup');
   const date = new Date(last || '');
   const valid = Number.isFinite(date.getTime());
-  const overdue = !valid || Date.now() - date.getTime() > 7 * 86400000;
+  const changes = Math.max(0, Number(localStorage.getItem('pt_backup_changes')) || 0);
+  const overdue = !valid || Date.now() - date.getTime() > 7 * 86400000 || changes >= 10;
   root.textContent = (valid ? `Last JSON export: ${date.toLocaleString()}. ` : 'No JSON backup exported from this browser yet. ') +
+    `${changes} saved changes since the last export. ` +
     (overdue ? 'Download a backup to keep a separate copy of your workspace.' : 'Keep the downloaded file somewhere safe.');
   let reminder = document.getElementById('workspace-backup-reminder');
   if (!reminder) {
@@ -320,10 +322,10 @@ function renderBackupHealth() {
     reminder.className = 'job-tool job-tool-actions';
     document.getElementById('view-dashboard') ?.append(reminder);
   }
-  reminder.hidden = !overdue || !state.jobs.length;
+  reminder.hidden = !overdue || !(state.jobs.length || state.profile.skills?.length || state.profile.starStories?.length || state.resumes.length || state.contacts.length);
   reminder.replaceChildren();
   const message = document.createElement('span');
-  message.textContent = valid ? 'Your last workspace backup was over a week ago.' : 'Keep a separate copy of your workspace.';
+  message.textContent = changes >= 10 ? `${changes} saved changes since your last backup. Keep a separate copy.` : valid ? 'Your last workspace backup was over a week ago.' : 'Keep a separate copy of your workspace.';
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'btn-secondary';

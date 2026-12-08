@@ -186,6 +186,7 @@ function writeWorkspaceStorage(key, value) {
 
 /* Capture derived stage/goal history before writing each workspace section to its own storage key. */
 function save() {
+  const beforeSave = WORKSPACE_STORAGE_KEYS.map(key => localStorage.getItem(key));
   recordStageChanges();
   if (typeof recordGoalProgress === 'function') recordGoalProgress(false);
   writeWorkspaceStorage('pt_jobs', JSON.stringify(state.jobs));
@@ -197,6 +198,14 @@ function save() {
   writeWorkspaceStorage('pt_templates', JSON.stringify(state.templates));
   writeWorkspaceStorage('pt_resumes', JSON.stringify(state.resumes));
   writeWorkspaceStorage('pt_cover_letters', JSON.stringify(state.coverLetters));
+  if (WORKSPACE_STORAGE_KEYS.some((key, index) => localStorage.getItem(key) !== beforeSave[index])) {
+    // Reminder metadata must never make a successful workspace save appear to fail.
+    try {
+      const changes = Math.max(0, Number(localStorage.getItem('pt_backup_changes')) || 0);
+      localStorage.setItem('pt_backup_changes', String(changes + 1));
+    } catch { /* Workspace data was saved; reminder metadata is optional. */ }
+    if (typeof renderBackupHealth === 'function') renderBackupHealth();
+  }
 }
 
 function inferJobSource(url) {
@@ -411,6 +420,7 @@ function exportData() {
   a.click();
   URL.revokeObjectURL(url);
   localStorage.setItem('pt_last_backup', new Date().toISOString());
+  localStorage.setItem('pt_backup_changes', '0');
   if (typeof renderBackupHealth === 'function') renderBackupHealth();
   toast('Backup downloaded.', 'success');
   const statusEl = document.getElementById('backup-status');
@@ -735,6 +745,15 @@ function _normalizeProfile(profile) {
     ...source,
     name: _stringValue(source.name),
     summary: _stringValue(source.summary),
+    starStories: (Array.isArray(source.starStories) ? source.starStories : []).filter(_isPlainObject).map(story => ({
+      id: _stringValue(story.id).trim() || uid(),
+      ...Object.fromEntries(['title', 'tags', 'situation', 'task', 'action', 'result'].map(key => [key, _stringValue(story[key])]))
+    })),
+    savedSearches: (Array.isArray(source.savedSearches) ? source.savedSearches : []).filter(_isPlainObject).map(search => ({
+      id: _stringValue(search.id).trim() || uid(),
+      ...Object.fromEntries(['name', 'query', 'stage', 'workType', 'seniority', 'period', 'sort'].map(key => [key, _stringValue(search[key])])),
+      showArchived: search.showArchived === true
+    })),
     customLinks: (Array.isArray(source.customLinks) ? source.customLinks : [])
       .filter(_isPlainObject)
       .map(link => ({ id: _stringValue(link.id).trim() || uid(), label: _stringValue(link.label).trim(), url: _stringValue(link.url).trim() }))
@@ -1031,6 +1050,8 @@ function importData(file) {
           }
         }
         state.profile.customLinks = mergeById(state.profile.customLinks || [], data.profile?.customLinks || []);
+        state.profile.starStories = mergeById(state.profile.starStories || [], data.profile?.starStories || []);
+        state.profile.savedSearches = mergeById(state.profile.savedSearches || [], data.profile?.savedSearches || []);
         state.contacts = mergeById(state.contacts, data.contacts);
         state.goals = mergeById(state.goals, data.goals);
         state.events = mergeById(state.events, data.events);

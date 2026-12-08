@@ -263,7 +263,7 @@ test('saving and deleting jobs skips compression and writes for unchanged vault 
   assert.equal(vm.runInContext('writtenKeys.includes("pt_resumes") || writtenKeys.includes("pt_cover_letters")', app.context), false);
   vm.runInContext('writtenKeys = []; state.jobs = []; save()', app.context);
   assert.equal(vm.runInContext('packCalls', app.context), 0);
-  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(writtenKeys)', app.context)), ['pt_jobs']);
+  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(writtenKeys)', app.context)), ['pt_jobs', 'pt_backup_changes']);
   vm.runInContext('state.resumes[0].name = "Renamed"; save()', app.context);
   assert.equal(vm.runInContext('JSON.parse(unpackStorageValue(localStorage.getItem("pt_resumes")))[0].name', app.context), 'Renamed');
   assert.equal(vm.runInContext('packCalls', app.context), 1);

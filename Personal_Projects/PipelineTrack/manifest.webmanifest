@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "PipelineTrack",
+  "short_name": "PipelineTrack",
+  "description": "Your personal job search workspace, with applications, interview preparation, and skill matching.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101822",
+  "theme_color": "#101822",
+  "icons": [
+    { "src": "icons/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
