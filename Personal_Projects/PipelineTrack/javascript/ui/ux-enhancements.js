@@ -480,17 +480,55 @@ function initCommandPalette() {
 /* ══════════════════════════════════════════════════════════
    FIT SCORE TOOLTIP
    ══════════════════════════════════════════════════════════ */
-let _fitTipTimer = null;
+function initHoverPopup(popup, selector, delay, render, excludedSelector) {
+  let timer = null;
+  let active = null;
+  const dismiss = () => {
+    clearTimeout(timer);
+    timer = null;
+    active = null;
+    popup.classList.remove('show');
+  };
+  const findTarget = target => target && typeof target.closest === 'function' ? target.closest(selector) : null;
+
+  document.addEventListener('mouseover', e => {
+    const target = findTarget(e.target);
+    if (!target || (excludedSelector && e.target.closest(excludedSelector))) {
+      dismiss();
+      return;
+    }
+    if (target === active) return;
+    dismiss();
+    active = target;
+    timer = setTimeout(() => {
+      timer = null;
+      if (active !== target || !target.isConnected || !target.matches(':hover')) {
+        dismiss();
+        return;
+      }
+      render(target);
+    }, delay);
+  });
+  document.addEventListener('mouseout', e => {
+    if (findTarget(e.target) === active && findTarget(e.relatedTarget) !== active) dismiss();
+  });
+  ['pointerdown', 'click', 'dragstart', 'keydown', 'scroll'].forEach(event => {
+    document.addEventListener(event, dismiss, true);
+  });
+  document.documentElement.addEventListener('mouseleave', dismiss);
+  document.addEventListener('visibilitychange', dismiss);
+  window.addEventListener('blur', dismiss);
+  window.addEventListener('resize', dismiss);
+  new MutationObserver(() => {
+    if (active && !active.isConnected) dismiss();
+  }).observe(document.body, { childList: true, subtree: true });
+}
 
 function initFitTooltip() {
   const tip = document.getElementById('fit-tooltip');
   if (!tip) return;
 
-  document.addEventListener('mouseover', e => {
-    const badge = e.target.closest('.fit-badge[data-job-id]');
-    if (!badge) return;
-    clearTimeout(_fitTipTimer);
-    _fitTipTimer = setTimeout(() => {
+  initHoverPopup(tip, '.fit-badge[data-job-id]', 320, badge => {
       const job = typeof state !== 'undefined' && state.jobs.find(j => j.id === badge.dataset.jobId);
       if (!job || job.fitScore === null || job.fitScore === undefined) return;
       const m = (job.matched || []).length;
@@ -503,31 +541,17 @@ function initFitTooltip() {
       tip.style.left = (r.left + r.width / 2) + 'px';
       tip.style.top = (r.top - 8) + 'px';
       tip.classList.add('show');
-    }, 320);
-  });
-
-  document.addEventListener('mouseout', e => {
-    if (e.target.closest('.fit-badge[data-job-id]')) {
-      clearTimeout(_fitTipTimer);
-      tip.classList.remove('show');
-    }
   });
 }
 
 /* ══════════════════════════════════════════════════════════
    JOB CARD HOVER PREVIEW
    ══════════════════════════════════════════════════════════ */
-let _previewTimer = null;
-
 function initCardPreview() {
   const pv = document.getElementById('card-preview');
   if (!pv) return;
 
-  document.addEventListener('mouseover', e => {
-    const card = e.target.closest('.job-card[data-job-id]');
-    if (!card || e.target.closest('.card-delete-btn')) return;
-    clearTimeout(_previewTimer);
-    _previewTimer = setTimeout(() => {
+  initHoverPopup(pv, '.job-card[data-job-id]', 480, card => {
       const job = typeof state !== 'undefined' && state.jobs.find(j => j.id === card.dataset.jobId);
       if (!job) return;
       const cls = typeof fitBadgeClass === 'function' ? fitBadgeClass(job.fitScore) : '';
@@ -557,19 +581,7 @@ function initCardPreview() {
       left = Math.max(8, Math.min(left, window.innerWidth - pw - 8));
       pv.style.cssText = `left:${left}px;top:${top}px;width:${pw}px`;
       pv.classList.add('show');
-    }, 480);
-  });
-
-  document.addEventListener('mouseout', e => {
-    if (e.target.closest('.job-card[data-job-id]')) {
-      clearTimeout(_previewTimer);
-      pv.classList.remove('show');
-    }
-  });
-
-  document.addEventListener('click', e => {
-    if (e.target.closest('.job-card')) pv.classList.remove('show');
-  });
+  }, '.card-delete-btn');
 }
 
 /* ══════════════════════════════════════════════════════════
