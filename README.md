@@ -23,6 +23,8 @@ The homepage is a **creative playground** with floating category portals, neon c
 ## Features
 
 - **Start Here** — Three featured projects: PipelineTrack, Algorithm Arena, and AnimateLab, with build details and direct links to their demos and GitHub source. Real application screenshots, quick demo challenges, and linked case studies help visitors explore each build.
+- **Project Previews** — All 25 directory cards include lazy-loaded screenshots of their destinations, including the two external collections.
+- **Recently Updated** — Three recent project changes from local Git history, with dates and direct commit links. Shared commits appear once; these extra links do not change directory counts or filtering.
 - **Floating Portals** — Animated shapes in the hero jump to personal projects, professional work, coursework, games, and art.
 - **Five Creative Worlds** — An experiment lab with tilted cards, a control room with window-style panels, a launchpad with curved cards, an arcade, and an abstract art space.
 - **Project Search** — Search project names, descriptions, platform labels, and technologies without reloading the page.
@@ -183,6 +185,14 @@ Development-Showcase/
 ```
 
 The Prospect Park project and Year Up United Bootcamp collection link to external sites; they are not local project folders.
+
+### Refreshing previews and recent updates
+
+Run `node scripts/refresh-showcase.cjs` after committing project changes to refresh the recent updates section. It reads the latest commit for each local project and writes static HTML, so visitors do not need GitHub API access or JavaScript to see the updates. External destinations are excluded from local update history.
+
+Screenshots live in `assets/showcase/`. To capture missing images, run `node scripts/refresh-showcase.cjs --capture --browser="C:/Program Files/Google/Chrome/Application/chrome.exe"` (adjust the browser path for your system). Existing images are preserved; remove an individual screenshot before running the command to recapture that project. The capture command serves local demos temporarily on the loopback interface and visits the two external destinations for their previews.
+
+For browser smoke checks, run `node scripts/check-showcase.cjs "C:/Program Files/Google/Chrome/Application/chrome.exe"` with Node 22 or newer. It checks the preview count, recent updates, search, technology filtering, empty results, reset, and desktop/mobile layout, and saves verification screenshots to a temporary directory.
 
 ---
 
