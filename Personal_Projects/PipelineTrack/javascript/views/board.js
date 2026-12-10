@@ -2724,6 +2724,8 @@ function saveJob() {
 
 /* Validate form values, recompute analysis, and persist the job before completing the modal workflow. */
 function submitJob() {
+  const editId = document.getElementById('job-edit-id').value;
+  if (!editId) fillMissingJobDetailsOnSave();
   updateJobSourceFromUrl();
   const role = document.getElementById('job-role').value.trim();
   const company = document.getElementById('job-company').value.trim();
@@ -2734,7 +2736,6 @@ function submitJob() {
     return;
   }
 
-  const editId = document.getElementById('job-edit-id').value;
   const description = document.getElementById('job-description').value;
   const dates = {};
   for (const id of ['job-date-posted', 'job-date-applied', 'job-deadline']) {

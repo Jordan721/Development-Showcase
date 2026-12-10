@@ -8,7 +8,7 @@ function workspace() {
   const root = path.join(__dirname, '..');
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const elements = Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(([, id]) => [id, {
-    value: '', dataset: {}, hidden: true, textContent: '', setAttribute() {}, focus() {}
+    value: '', dataset: {}, style: {}, hidden: true, textContent: '', setAttribute() {}, focus() {}, replaceChildren() {}
   }]));
   const storage = new Map();
   let failKey;
@@ -25,13 +25,13 @@ function workspace() {
         storage.set(key, value);
       }
     },
-    document: { getElementById: id => elements[id], querySelector: () => ({ click() {} }) },
+    document: { getElementById: id => elements[id], querySelector: () => ({ click() {} }), querySelectorAll: () => [] },
     FileReader: class {
       readAsText(file) { this.onload({ target: { result: file.text } }); }
     },
     setTimeout() {}
   });
-  for (const file of ['data/catalog.js', 'core/utils.js', 'core/state.js', 'views/board.js']) {
+  for (const file of ['data/catalog.js', 'core/utils.js', 'core/state.js', 'views/board.js', 'features/smart-paste.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, 'javascript', file), 'utf8'), context, { filename: file });
   }
   context.window = context;
@@ -143,6 +143,39 @@ test('the original smart-pasted posting is saved separately from an edited descr
   app.save();
   assert.equal(app.jobs()[0].postingSnapshot.text, app.elements['job-smart-paste-original'].value);
   assert.match(app.jobs()[0].description, /JavaScript/);
+});
+
+test('saving without review fills labeled details and preserves manual values', () => {
+  const app = workspace();
+  app.elements['job-role'].value = '';
+  app.elements['smart-paste-input'].value = 'Job title: Developer\nCompany: Other Co\nEmployment type: Full-time\nLocation: Boston, MA\nWork arrangement: Hybrid';
+  app.save();
+  const [job] = app.jobs();
+  assert.equal(job.role, 'Developer');
+  assert.equal(job.company, 'Example Company');
+  assert.equal(job.jobType, 'Full-time');
+  assert.equal(job.location, 'Boston, MA');
+  assert.equal(job.workType, 'Hybrid');
+  assert.equal(job.postingSnapshot.text, app.elements['smart-paste-input'].value);
+  assert.match(job.description, /JavaScript/);
+});
+
+test('saving reads labeled details from the description and skips ambiguous suggestions', () => {
+  const app = workspace();
+  app.elements['job-description'].value = 'Location: Boston, MA\nLocation: Seattle, WA\nJob type: Contract\nOur full-time staff will support you.';
+  app.save();
+  assert.equal(app.jobs()[0].jobType, 'Contract');
+  assert.equal(app.jobs()[0].location, '');
+  assert.equal(app.jobs()[0].seniority || '', '');
+});
+
+test('saving respects the details omitted from an applied review', () => {
+  const app = workspace();
+  app.elements['smart-paste-input'].value = 'Location: Boston, MA\nJob type: Contract';
+  app.elements['job-smart-paste-original'].value = app.elements['smart-paste-input'].value;
+  app.save();
+  assert.equal(app.jobs()[0].location, '');
+  assert.equal(app.jobs()[0].jobType || '', '');
 });
 
 test('failed storage preserves the form and retry adds only one job', () => {

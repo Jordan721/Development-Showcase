@@ -70,6 +70,19 @@ function resetSmartPasteReview() {
   review.replaceChildren();
 }
 
+function fillMissingJobDetailsOnSave() {
+  if (document.getElementById('job-smart-paste-original').value ||
+      !document.getElementById('smart-paste-review').hidden) return;
+  const pasted = document.getElementById('smart-paste-input').value;
+  const original = pasted.trim() ? pasted : document.getElementById('job-description').value;
+  if (!original.trim()) return;
+
+  const values = Object.fromEntries(buildSmartPasteReview(original)
+    .filter(field => field.confident)
+    .map(field => [field.key, field.value]));
+  if (pasted.trim() || Object.keys(values).length) applySmartPasteValues(values, original);
+}
+
 function reviewSmartPaste() {
   const text = document.getElementById('smart-paste-input').value.trim();
   if (!text) {
