@@ -8,6 +8,21 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const assets = [...new Set(['./index.html', './manifest.webmanifest', './favicon.svg', './icons/app-192.png', './icons/app-512.png',
   ...[...html.matchAll(/<(?:script|link)\b[^>]*(?:src|href)="([^"?#]+)"/g)].map(m => m[1]).filter(file => !/^(https?:|\/\/)/.test(file)).map(file => './' + file)])];
 
+// Follow local CSS imports so the complete cascade stays available offline.
+const seenStyles = new Set();
+function includeStyle(file) {
+  if (seenStyles.has(file)) return;
+  seenStyles.add(file);
+  const source = fs.readFileSync(path.resolve(root, file), 'utf8');
+  for (const match of source.matchAll(/@import\s+(?:url\(\s*)?["']([^"']+)["']\s*\)?[^;]*;/g)) {
+    if (/^(?:[a-z]+:|\/\/|\/)/i.test(match[1])) continue;
+    const imported = './' + path.posix.normalize(path.posix.join(path.posix.dirname(file), match[1].split(/[?#]/)[0]));
+    if (!assets.includes(imported)) assets.push(imported);
+    includeStyle(imported);
+  }
+}
+for (const file of [...assets]) if (file.endsWith('.css')) includeStyle(file);
+
 // Draw the existing pipeline motif as a code-native app icon, inside the maskable safe zone.
 function icon(size) {
   const raw = Buffer.alloc((size * 4 + 1) * size);

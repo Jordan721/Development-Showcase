@@ -756,6 +756,7 @@ function emptyStateHTML(emoji, title, subtitle = '') {
 }
 
 function toast(msg, type = '', opts = {}) {
+  window.playFeedbackSound?.(opts.sound || type);
   const el = document.getElementById('toast');
   clearTimeout(el._t);
   if (opts && opts.undo) {

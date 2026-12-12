@@ -85,6 +85,8 @@ Appearance controls and five named theme previews open in a separate **Settings*
 
 Settings are saved in this browser and include:
 
+- **Sound feedback:** Optional quiet tones for success and error messages and manual theme changes, plus a distinct application-count milestone chime. Choose **Settings → Sound feedback → On** to enable them and hear a preview. Sound is off by default; your choice is saved in this browser. Rapid repeats and sounds in hidden tabs are suppressed. Tones are generated locally without audio downloads, and visual messages remain available when sound is off or unsupported.
+
 - **Text size:** Small, Default, or Large; **Breathing room:** Compact, Comfortable, or Spacious.
 - **Match your device:** Switch between light and dark as your device changes. Selecting a theme manually turns this off.
 - **Higher contrast:** Stronger text, borders, and keyboard focus indicators, available with every theme.
@@ -151,6 +153,8 @@ PipelineTrack/
 ```
 
 For changes to a screen, start with the matching JavaScript file in `javascript/views/` and its styles in `css/views/`. Shared data belongs in `javascript/data/catalog.js`; shared storage and helpers belong in `javascript/core/`. Feature extensions belong in `features/`, while settings, accessibility, and other shared interface behavior belong in `ui/`.
+
+`index.html` loads local styles through `css/styles.css`, which imports the individual stylesheets in cascade order. Add new stylesheets there. The offline build follows these imports to cache and version every stylesheet. This simplifies the HTML; imported files still require separate browser requests.
 
 The technology and industry catalogs are combined in `javascript/data/catalog.js`. Workspace layout, job toolkit, and appearance styles are combined in `css/ui/workspace.css`, with labeled sections. Other view and feature files remain separate so each area is easy to find.
 

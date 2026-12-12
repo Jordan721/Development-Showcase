@@ -586,6 +586,9 @@ function setTheme(theme, options = {}) {
     s.setAttribute('aria-pressed', String(s.dataset.theme === theme));
   });
   if (shouldAnimate) playThemeTransition(options.sourceEl);
+  if (previousTheme !== theme && !options.system && options.persist !== false) {
+    window.playFeedbackSound?.('theme');
+  }
 }
 
 function initTheme() {

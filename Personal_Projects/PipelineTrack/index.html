@@ -8,40 +8,13 @@
     <meta name="theme-color" content="#101822" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icons/app-192.png" />
-    <link rel="stylesheet" href="css/features/search-toolkit.css" />
+    <link rel="stylesheet" href="css/styles.css" />
     <script src="javascript/core/demo.js"></script>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" media="print"
         onload="this.media='all'" rel="stylesheet" />
-    <link rel="stylesheet" href="css/core/base.css" />
-    <link rel="stylesheet" href="css/views/dashboard.css" />
-    <link rel="stylesheet" href="css/views/board.css" />
-    <link rel="stylesheet" href="css/ui/modals.css" />
-    <link rel="stylesheet" href="css/features/features.css" />
-    <link rel="stylesheet" href="css/ui/animations.css" />
-    <link rel="stylesheet" href="css/views/secondary-views.css" />
-    <link rel="stylesheet" href="css/ui/fun.css" />
-    <link rel="stylesheet" href="css/ui/onboarding.css" />
-    <link rel="stylesheet" href="css/ui/ux-enhancements.css" />
-    <link rel="stylesheet" href="css/views/map.css" />
-    <link rel="stylesheet" href="css/core/polish.css" />
-    <link rel="stylesheet" href="css/ui/sidebar.css" />
-    <link rel="stylesheet" href="css/features/career-flow.css" />
-    <link rel="stylesheet" href="css/views/calendar-details.css" />
-    <link rel="stylesheet" href="css/views/profile-skills.css" />
-    <link rel="stylesheet" href="css/ui/workspace.css" />
-    <link rel="stylesheet" href="css/cash-compass-export.css">
-    <link rel="stylesheet" href="css/ui/mobile.css" />
-    <link rel="stylesheet" href="css/ui/studio.css" />
-    <link rel="stylesheet" href="css/views/analytics.css" />
-    <link rel="stylesheet" href="css/ui/navigation-studio.css" />
-    <link rel="stylesheet" href="css/ui/streak.css" />
-    <link rel="stylesheet" href="css/ui/settings-studio.css" />
-    <link rel="stylesheet" href="css/features/cover-letter.css" />
-    <link rel="stylesheet" href="css/views/career-studio.css" />
-    <link rel="stylesheet" href="css/views/profile-links.css" />
 </head>
 
 <body class="pipeline-studio">
@@ -2517,6 +2490,10 @@
                                     Backup</strong>
                                 to export a JSON backup, then import it in the other browser.</li>
                         </ul>
+                        <p><strong>Optional sounds:</strong> In <strong>Settings → Sound feedback</strong>, choose
+                            <strong>On</strong> for quiet success, error, theme change, and application milestone cues. Sound starts
+                            off; enabling it plays a preview and saves your choice in this browser. Messages still
+                            appear on screen.</p>
                         <div class="ob-shortcuts ob-desktop-only">
                             <div class="ob-shortcut"><kbd>N</kbd> Add a job</div>
                             <div class="ob-shortcut"><kbd>E</kbd> Search &amp; edit a job</div>
@@ -2715,6 +2692,23 @@
                         <option value="reduce">Reduce</option>
                     </select></div>
             </section>
+            <section class="settings-section" aria-labelledby="settings-sounds-title">
+                <div class="settings-section-heading"><span class="settings-section-icon settings-section-icon--lilac"
+                        aria-hidden="true"><svg viewBox="0 0 24 24">
+                            <path d="M11 5 6 9H3v6h3l5 4ZM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14" /></svg></span>
+                    <div>
+                        <h3 id="settings-sounds-title">Sound feedback</h3>
+                        <p>A little reassurance as you make progress.</p>
+                    </div>
+                </div>
+                <div class="settings-row"><label for="workspace-sounds"><strong>Enable sounds</strong><span
+                            id="workspace-sounds-description">Quiet tones for successes, errors, theme changes, and application
+                            milestones. Off by default.</span></label><select id="workspace-sounds" class="select-input"
+                        aria-describedby="workspace-sounds-description">
+                        <option value="off">Off</option>
+                        <option value="on">On</option>
+                    </select></div>
+            </section>
             <section class="settings-section" aria-labelledby="settings-workspace-title">
                 <div class="settings-section-heading"><span class="settings-section-icon settings-section-icon--blue"
                         aria-hidden="true"><svg viewBox="0 0 24 24">
@@ -2754,6 +2748,7 @@
             </div>
         </footer>
     </dialog>
+    <script src="javascript/ui/sounds.js"></script>
     <script src="javascript/ui/workspace-settings.js"></script>
 
     <script src="javascript/ui/animations.js"></script>

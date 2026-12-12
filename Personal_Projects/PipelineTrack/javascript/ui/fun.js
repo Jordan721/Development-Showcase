@@ -40,7 +40,7 @@ const MILESTONE_MSGS = {
 
 function checkMilestoneToast(count) {
   const msg = MILESTONE_MSGS[count];
-  if (msg) setTimeout(() => toast(msg, 'success'), 350);
+  if (msg) setTimeout(() => toast(msg, 'success', { sound: 'milestone' }), 350);
 }
 
 /* ── STREAK COUNTER ───────────────────────────────────────── */
