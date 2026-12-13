@@ -2290,6 +2290,25 @@
         </div>
     </div>
 
+    <!-- Shared resume and cover letter reader. -->
+    <div class="modal-overlay" id="modal-document-preview" aria-hidden="true">
+        <div class="modal modal-xl" role="dialog" aria-modal="true" aria-labelledby="document-preview-title">
+            <div class="modal-header">
+                <div>
+                    <span class="document-preview-eyebrow">DOCUMENT READER</span>
+                    <h2 class="modal-title" id="document-preview-title">Document preview</h2>
+                    <p id="document-preview-status" role="status" aria-live="polite"></p>
+                </div>
+                <button type="button" class="modal-close" data-close="modal-document-preview" aria-label="Close document preview">✕</button>
+            </div>
+            <div class="modal-body" id="document-preview-body" tabindex="0" aria-label="Document pages"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn-ghost" data-close="modal-document-preview">Close</button>
+                <button type="button" class="btn-primary" id="document-preview-download">Download original</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ── RESUME REVIEW MODAL ───────────────────────────── -->
     <div class="modal-overlay" id="modal-resume-review" aria-hidden="true">
         <div class="modal" style="max-width:620px">

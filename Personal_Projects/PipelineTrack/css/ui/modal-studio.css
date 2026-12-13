@@ -1,0 +1,436 @@
+/* Final modal presentation layer. Colors follow the workspace theme; each
+   family has its own motif without changing modal behavior or scroll regions. */
+#modal-document-preview { z-index: 260; }
+
+#modal-document-preview .modal {
+  width: 100%;
+  max-width: 1040px;
+  height: min(92dvh, 1100px);
+  min-height: 0;
+}
+
+.document-preview-eyebrow {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+
+#document-preview-status {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#document-preview-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: clamp(12px, 3vw, 32px);
+  background: var(--bg);
+  overscroll-behavior: contain;
+}
+
+.document-preview-page,
+.document-preview-paper {
+  max-width: 800px;
+  margin: 0 auto 24px;
+  border-radius: 3px;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 18%);
+  background: #fff;
+  color: #202630;
+}
+
+.document-preview-page canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.document-preview-word {
+  width: 100%;
+  min-width: 0;
+  color: #000;
+  text-align: start;
+  font: 12pt/normal 'Times New Roman', serif;
+  color-scheme: light;
+}
+
+.document-preview-paper {
+  padding: clamp(20px, 5vw, 64px);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 16px/1.8 Georgia, serif;
+}
+
+.document-preview-transcript {
+  border-top: 1px solid #e4e7ec;
+  padding: 12px 18px;
+  font-size: 13px;
+}
+
+.document-preview-transcript summary { cursor: pointer; }
+.document-preview-transcript p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.document-preview-error { padding: 24px; color: var(--text-muted); text-align: center; }
+
+.modal-overlay {
+  --dialog-ink: var(--accent);
+  background: rgb(5 9 18 / 68%);
+  backdrop-filter: blur(12px) saturate(.7);
+  -webkit-backdrop-filter: blur(12px) saturate(.7);
+}
+
+.modal-overlay .modal {
+  border: 1px solid color-mix(in srgb, var(--dialog-ink) 26%, var(--border));
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: 0 36px 100px rgb(0 0 0 / 42%),
+    0 0 0 5px color-mix(in srgb, var(--surface) 30%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent);
+  isolation: isolate;
+}
+
+.modal-overlay .modal::before {
+  display: block;
+  height: 3px;
+  background: linear-gradient(90deg, var(--dialog-ink),
+      color-mix(in srgb, var(--dialog-ink) 25%, transparent) 72%, transparent);
+}
+
+.modal-overlay .modal-header {
+  position: relative;
+  isolation: isolate;
+  gap: 16px;
+  padding: 26px 28px 23px;
+  border-bottom: 1px solid var(--border);
+  background: radial-gradient(ellipse at 0 0,
+      color-mix(in srgb, var(--dialog-ink) 16%, transparent), transparent 75%),
+    var(--surface);
+}
+
+/* An offset orbital mark makes the header feel illustrated, with no extra DOM. */
+.modal-overlay .modal-header::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: 126px;
+  height: 126px;
+  right: 70px;
+  top: -65px;
+  border: 18px solid color-mix(in srgb, var(--dialog-ink) 7%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dialog-ink) 14%, transparent),
+    0 0 0 24px color-mix(in srgb, var(--dialog-ink) 4%, transparent);
+}
+
+.modal-overlay .modal-title {
+  color: var(--text);
+  font-size: clamp(19px, 2.5vw, 25px);
+  letter-spacing: -.035em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.modal-overlay .modal-close {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  color: var(--text-muted);
+  transition: background .18s, border-color .18s, color .18s, transform .18s;
+}
+
+.modal-overlay .modal-close:hover {
+  border-color: var(--dialog-ink);
+  background: color-mix(in srgb, var(--dialog-ink) 12%, var(--surface));
+  color: var(--text);
+  transform: rotate(6deg);
+}
+
+.modal-overlay .modal-close:focus-visible {
+  outline: 2px solid var(--dialog-ink);
+  outline-offset: 3px;
+}
+
+.modal-overlay .modal-footer {
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--card) 65%, var(--surface));
+  padding: 16px 28px;
+  gap: 10px;
+}
+
+.modal-overlay .modal-footer .btn {
+  min-height: 40px;
+  border-radius: 11px;
+}
+
+.modal-overlay .modal-body {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--dialog-ink) 30%, var(--border)) transparent;
+}
+
+/* Application studio: a subtle drafting grid and a connected step navigator. */
+#modal-job .modal-header {
+  padding: 28px;
+  background: linear-gradient(90deg, var(--surface), transparent),
+    repeating-linear-gradient(0deg, transparent 0 23px,
+      color-mix(in srgb, var(--accent) 8%, transparent) 23px 24px),
+    repeating-linear-gradient(90deg, transparent 0 23px,
+      color-mix(in srgb, var(--accent) 8%, transparent) 23px 24px),
+    color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+#modal-job .modal-header>div:first-child::before {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px 16px 16px 4px;
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: var(--accent-dim);
+  box-shadow: 5px 5px 0 color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+#modal-job .modal-title::before {
+  content: 'APPLICATION STUDIO';
+  display: block;
+  margin-bottom: 7px;
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .18em;
+  line-height: 1.4;
+}
+
+#modal-job .job-modal-subtitle {
+  margin-top: 7px;
+  color: var(--text-muted);
+}
+
+#modal-job .modal-tabs {
+  padding: 14px 28px;
+  gap: 10px;
+  background: var(--surface);
+}
+
+#modal-job .modal-tab-btn {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--card);
+  color: var(--text-muted);
+}
+
+#modal-job .modal-tab-btn.active {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: var(--accent-dim);
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+#modal-job .tab-step {
+  border-radius: 7px;
+}
+
+/* Job dossier: a vertical spine and a document stamp. */
+#modal-detail .modal-header {
+  border-left: 5px solid var(--accent);
+  background: linear-gradient(110deg, var(--accent-dim), transparent 65%), var(--surface);
+}
+
+#modal-detail .detail-header-left::before {
+  width: 46px;
+  height: 52px;
+  border-radius: 6px 14px 6px 6px;
+  border-color: var(--border);
+  background: var(--card);
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+#modal-detail .detail-header-left::after {
+  margin-left: 14px;
+}
+
+#modal-detail .detail-meta {
+  color: var(--text-muted);
+}
+
+/* Keep the primary location visible; additional offices expand into a bounded grid. */
+#modal-detail .detail-locations-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#modal-detail .detail-locations-list > .detail-location-item {
+  justify-content: space-between;
+  background: var(--accent-dim);
+  border-color: color-mix(in srgb, var(--accent) 25%, var(--border));
+}
+
+#modal-detail .detail-location-more { min-width: 0; }
+
+#modal-detail .detail-location-disclosure summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+  list-style: none;
+}
+
+#modal-detail .detail-location-disclosure summary::-webkit-details-marker { display: none; }
+#modal-detail .detail-location-disclosure summary:hover { color: var(--accent); border-color: var(--accent); }
+#modal-detail .detail-location-disclosure[open] .detail-location-chevron { transform: rotate(180deg); }
+
+#modal-detail .detail-location-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  margin: 10px 0 0;
+  padding: 2px 4px 4px 2px;
+  list-style: none;
+}
+
+#modal-detail .detail-location-disclosure summary:focus-visible,
+#modal-detail .detail-location-options:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Planning dialogs use a violet palette and a perforated notebook edge. */
+:is(#modal-event, #modal-day, #modal-hybrid-days, #modal-job-duration, #modal-contact) {
+  --dialog-ink: #a78bfa;
+}
+
+:is(#modal-event, #modal-day, #modal-hybrid-days, #modal-job-duration, #modal-contact) .modal-header {
+  border-bottom-style: dashed;
+  background: radial-gradient(circle at 12px 12px,
+      color-mix(in srgb, var(--dialog-ink) 20%, transparent) 2px, transparent 3px) right top / 24px 24px,
+    linear-gradient(120deg, var(--surface) 30%,
+      color-mix(in srgb, var(--dialog-ink) 10%, var(--surface)));
+}
+
+/* Insights and achievements have a warm spotlight and ticket-like outline. */
+:is(#modal-an-filter, #modal-weekly-recap, #modal-goal, #modal-milestone, #modal-resume-review) {
+  --dialog-ink: #eab86a;
+}
+
+:is(#modal-an-filter, #modal-weekly-recap, #modal-goal, #modal-milestone, #modal-resume-review) .modal {
+  border-radius: 8px 24px 24px 24px;
+}
+
+:is(#modal-an-filter, #modal-weekly-recap, #modal-goal, #modal-milestone, #modal-resume-review) .modal-header {
+  background: radial-gradient(ellipse at 80% -30%,
+      color-mix(in srgb, var(--dialog-ink) 23%, transparent), transparent 70%), var(--surface);
+}
+
+[data-theme="light"] .modal-overlay {
+  background: rgb(28 38 58 / 35%);
+}
+
+[data-theme="light"] #modal-job .modal-header {
+  background: linear-gradient(90deg, var(--surface), transparent),
+    repeating-linear-gradient(90deg, transparent 0 23px,
+      color-mix(in srgb, var(--accent) 10%, transparent) 23px 24px),
+    color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+[data-theme="light"] #modal-detail .modal-header {
+  background: linear-gradient(110deg, var(--accent-dim), transparent 65%), var(--surface);
+}
+
+[data-theme="light"] :is(#modal-event, #modal-day, #modal-hybrid-days, #modal-job-duration, #modal-contact) {
+  --dialog-ink: #7654c4;
+}
+
+[data-theme="light"] :is(#modal-an-filter, #modal-weekly-recap, #modal-goal, #modal-milestone, #modal-resume-review) {
+  --dialog-ink: #a56816;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .modal-overlay.open .modal {
+    animation: dialogStudioEnter .28s cubic-bezier(.2, .8, .2, 1) both;
+  }
+
+  @keyframes dialogStudioEnter {
+    from {
+      opacity: 0;
+      translate: 0 16px;
+      scale: .98;
+    }
+
+    to {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-overlay.open .modal {
+    animation: none;
+  }
+
+  .modal-overlay,
+  .modal-overlay .modal-close {
+    transition: none;
+  }
+
+  .modal-overlay .modal-close:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .modal-overlay {
+    padding: 10px;
+  }
+
+  .modal-overlay .modal {
+    max-width: 100%;
+    max-height: calc(100dvh - 20px);
+    border-radius: 18px;
+  }
+
+  .modal-overlay .modal-header,
+  #modal-job .modal-header {
+    padding: 20px 16px;
+  }
+
+  #modal-job .modal-header>div:first-child::before {
+    display: none;
+  }
+
+  #modal-job .modal-tabs {
+    padding: 10px 14px;
+    gap: 5px;
+  }
+
+  #modal-job .modal-tab-btn {
+    padding: 9px 5px;
+  }
+
+  .modal-overlay .modal-footer {
+    padding: 14px 16px;
+  }
+
+  .modal-overlay .modal-header::after {
+    right: 45px;
+    opacity: .5;
+  }
+}

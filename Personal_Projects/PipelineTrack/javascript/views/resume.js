@@ -38,16 +38,164 @@ function vaultFileMarkup(file, prefix, includeReview = false) {
   return `<div class="vault-item" draggable="true" data-id="${id}" data-file-type="${escHtml(file.fileType)}"><div class="vault-drag-handle" title="Drag to reorder">::</div><div class="vault-item-icon">${icon}</div><div class="vault-item-info"><div class="vault-item-name">${escHtml(file.name)}</div><div class="vault-item-meta"><span>${escHtml(file.fileType.toUpperCase())}</span><span>${(file.size / 1024).toFixed(1)} KB</span><span>Uploaded ${new Date(file.uploadedAt).toLocaleDateString()}</span></div></div><div class="vault-item-actions">${actions.map(([action, label]) => `<button type="button" class="btn-secondary vault-action-btn ${prefix}-${action}-btn" data-id="${id}">${label}</button>`).join('')}</div></div>`;
 }
 
+let vaultPreviewSession = null;
+
+function closeVaultPreview() {
+  if (!vaultPreviewSession) return;
+  const session = vaultPreviewSession;
+  vaultPreviewSession = null;
+  session.resizeObserver?.disconnect();
+  if (session.loadingTask) Promise.resolve(session.loadingTask.destroy()).catch(() => {});
+  document.getElementById('document-preview-body').replaceChildren();
+  document.getElementById('document-preview-download').onclick = null;
+  document.getElementById('modal-document-preview').onkeydown = null;
+  if (session.returnFocus?.isConnected) session.returnFocus.focus();
+}
+
+function vaultFileBlob(file) {
+  const [meta, data] = file.dataUrl.split(',');
+  const bytes = Uint8Array.from(atob(data), character => character.charCodeAt(0));
+  return new Blob([bytes], { type: meta.match(/:(.*?);/)[1] });
+}
+
+/* Render Word pages inside an isolated style tree so app typography and list
+   resets cannot change document formatting, and document styles stay local. */
+async function renderVaultDOCX(blob, body, session) {
+  await loadOptionalAsset('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+  await loadOptionalAsset('https://cdn.jsdelivr.net/npm/docx-preview@0.3.6/dist/docx-preview.min.js');
+  if (vaultPreviewSession !== session) return;
+  const host = document.createElement('div');
+  host.className = 'document-preview-word';
+  const root = host.attachShadow({ mode: 'open' });
+  const styles = document.createElement('div');
+  const pages = document.createElement('div');
+  root.append(styles, pages);
+  body.append(host);
+  await docx.renderAsync(blob, pages, styles, {
+    className: 'pt-docx', inWrapper: true,
+    ignoreWidth: false, ignoreHeight: false, ignoreFonts: false,
+    breakPages: true, ignoreLastRenderedPageBreak: false,
+    renderHeaders: true, renderFooters: true,
+    renderFootnotes: true, renderEndnotes: true,
+    renderAltChunks: false, useBase64URL: true
+  });
+  if (vaultPreviewSession !== session) return;
+  const presentation = document.createElement('style');
+  presentation.textContent = '.pt-docx-wrapper { background: transparent; padding: 0; } section.pt-docx { margin-bottom: 24px; flex-shrink: 0; }';
+  root.append(presentation);
+  const fitPages = () => {
+    const sheets = [...pages.querySelectorAll('section.pt-docx')];
+    const width = Math.max(0, ...sheets.map(sheet => sheet.offsetWidth));
+    if (width && host.clientWidth) pages.style.zoom = Math.min(1, host.clientWidth / width);
+  };
+  fitPages();
+  session.resizeObserver = new ResizeObserver(fitPages);
+  session.resizeObserver.observe(host);
+}
+
+async function openVaultPreview(file) {
+  closeVaultPreview();
+  const session = { returnFocus: document.activeElement };
+  vaultPreviewSession = session;
+  const body = document.getElementById('document-preview-body');
+  const status = document.getElementById('document-preview-status');
+  document.getElementById('document-preview-title').textContent = file.name;
+  status.textContent = 'Loading document…';
+  document.getElementById('document-preview-download').onclick = () => {
+    const link = document.createElement('a');
+    link.href = file.dataUrl;
+    link.download = file.name;
+    link.click();
+  };
+  openModal('modal-document-preview');
+  const overlay = document.getElementById('modal-document-preview');
+  overlay.querySelector('.modal-close').focus();
+  overlay.onkeydown = event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      closeModal('modal-document-preview');
+    } else if (event.key === 'Tab') {
+      const controls = [...overlay.querySelectorAll('button, summary, [tabindex="0"]')];
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault(); first.focus();
+      }
+    }
+  };
+  try {
+    const blob = vaultFileBlob(file);
+    if (file.fileType === 'pdf') {
+      await loadOptionalAsset('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+      if (vaultPreviewSession !== session) return;
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const data = await blob.arrayBuffer();
+      if (vaultPreviewSession !== session) return;
+      session.loadingTask = pdfjsLib.getDocument({ data });
+      const pdf = await session.loadingTask.promise;
+      if (vaultPreviewSession !== session) return;
+      for (let number = 1; number <= pdf.numPages; number++) {
+        const page = await pdf.getPage(number);
+        if (vaultPreviewSession !== session) return;
+        const sheet = document.createElement('section');
+        sheet.className = 'document-preview-page';
+        const canvas = document.createElement('canvas');
+        canvas.setAttribute('aria-hidden', 'true');
+        const viewport = page.getViewport({ scale: 1.5 });
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        sheet.append(canvas);
+        body.append(sheet);
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+        if (vaultPreviewSession !== session) return;
+        const content = await page.getTextContent();
+        if (vaultPreviewSession !== session) return;
+        const text = document.createElement('details');
+        text.className = 'document-preview-transcript';
+        const summary = document.createElement('summary');
+        summary.textContent = `Page ${number} text`;
+        const transcript = document.createElement('p');
+        transcript.textContent = content.items.map(item => item.str + (item.hasEOL ? '\n' : ' ')).join('');
+        text.append(summary, transcript);
+        sheet.append(text);
+        status.textContent = number < pdf.numPages
+          ? `Loading page ${number + 1} of ${pdf.numPages}…`
+          : `${pdf.numPages} ${pdf.numPages === 1 ? 'page' : 'pages'} · PDF preview`;
+        page.cleanup();
+      }
+    } else if (file.fileType === 'docx') {
+      await renderVaultDOCX(blob, body, session);
+      if (vaultPreviewSession !== session) return;
+      status.textContent = 'Word document preview · Page layout and formatting';
+    } else {
+      const text = await blob.text();
+      if (vaultPreviewSession !== session) return;
+      const paper = document.createElement('article');
+      paper.className = 'document-preview-paper';
+      paper.textContent = text || 'This document contains no readable text.';
+      body.append(paper);
+      status.textContent = 'Text document preview';
+    }
+  } catch {
+    if (vaultPreviewSession !== session) return;
+    status.textContent = 'Preview unavailable';
+    body.replaceChildren();
+    const error = document.createElement('p');
+    error.className = 'document-preview-error';
+    error.textContent = 'This document could not be previewed. Try again, or use Download to open the original file.';
+    body.append(error);
+  }
+}
+
 function wireVaultFileActions(list, prefix, getFiles) {
   list.querySelectorAll('.' + prefix + '-view-btn').forEach(button => {
     button.onclick = () => {
       const file = getFiles().find(item => item.id === button.dataset.id);
       if (!file) return;
-      const [meta, data] = file.dataUrl.split(',');
-      const bytes = atob(data);
-      const buffer = Uint8Array.from(bytes, character => character.charCodeAt(0));
-      const blob = new Blob([buffer], { type: meta.match(/:(.*?);/)[1] });
-      window.open(URL.createObjectURL(blob), '_blank');
+      openVaultPreview(file);
     };
   });
   list.querySelectorAll('.' + prefix + '-dl-btn').forEach(button => {

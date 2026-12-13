@@ -882,6 +882,7 @@ function openModal(id) {
 }
 
 function closeModal(id) {
+  if (id === 'modal-document-preview' && typeof closeVaultPreview === 'function') closeVaultPreview();
   document.getElementById(id).classList.remove('open');
   document.getElementById(id).setAttribute('aria-hidden', 'true');
 }

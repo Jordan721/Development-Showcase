@@ -1508,6 +1508,14 @@ function renderStageHistory(job) {
 }
 
 /* Populate the shared detail modal afresh for the selected job, including navigation and analysis panels. */
+function renderDetailLocations(locations) {
+  if (!locations.length) return '<li class="detail-location-empty">Location not specified</li>';
+  const primary = `<li class="detail-location-item"><span class="detail-location-name">${escHtml(locations[0])}</span><span class="detail-location-primary">Primary</span></li>`;
+  if (locations.length === 1) return primary;
+  const count = locations.length - 1;
+  return `${primary}<li class="detail-location-more"><details class="detail-location-disclosure"><summary><span>+${count} more ${count === 1 ? 'location' : 'locations'}</span><span class="detail-location-chevron" aria-hidden="true">⌄</span></summary><ul class="detail-location-options" tabindex="0" aria-label="Additional locations">${locations.slice(1).map(location => `<li class="detail-location-item"><span class="detail-location-name">${escHtml(location)}</span></li>`).join('')}</ul></details></li>`;
+}
+
 function openJobDetail(id, navigationIds = []) {
   const job = state.jobs.find(j => j.id === id);
   if (!job) return;
@@ -1580,9 +1588,7 @@ function openJobDetail(id, navigationIds = []) {
   document.getElementById('detail-department-badge').innerHTML = jobDepartmentBadge(job);
   document.getElementById('detail-meta').textContent = formatDate(job.dateAdded);
   const locations = getJobLocations(job);
-  document.getElementById('detail-locations').innerHTML = locations.length
-    ? locations.map((location, index) => `<li class="detail-location-item"><span class="detail-location-name">${escHtml(location)}</span>${index === 0 ? '<span class="detail-location-primary">Primary</span>' : ''}</li>`).join('')
-    : '<li class="detail-location-empty">Location not specified</li>';
+  document.getElementById('detail-locations').innerHTML = renderDetailLocations(locations);
   renderStageHistory(job);
 
   // Salary
