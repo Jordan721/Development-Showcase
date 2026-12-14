@@ -1,0 +1,70 @@
+.discovery-flash {
+    animation: discovery 1.4s ease-out
+}
+
+.motion-button {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 10px
+}
+
+.motion-offscreen,
+.motion-offscreen *,
+.motion-inactive .hero-art *,
+.motion-inactive .ticker-track,
+.motion-paused *,
+.motion-paused *:before,
+.motion-paused *:after {
+    animation-play-state: paused !important
+}
+
+.motion-paused {
+    scroll-behavior: auto
+}
+
+.motion-paused .floating-tile {
+    transform: rotate(var(--angle))
+}
+
+.motion-paused .project-card {
+    transition: none
+}
+
+@keyframes bob {
+
+    0%,
+    100% {
+        transform: translateY(0) rotate(var(--angle))
+    }
+
+    50% {
+        transform: translateY(-15px) rotate(calc(var(--angle) + 4deg))
+    }
+}
+
+@keyframes orbit-spin {
+    to {
+        transform: rotate(360deg)
+    }
+}
+
+@keyframes ticker {
+    to {
+        transform: translateX(-50%)
+    }
+}
+
+@keyframes discovery {
+
+    0%,
+    40% {
+        box-shadow: 0 0 0 4px var(--accent), 0 0 60px var(--accent)
+    }
+
+    100% {
+        box-shadow: none
+    }
+}

@@ -1,0 +1,216 @@
+.personal {
+    border: 1px solid #c5ff6225;
+    border-radius: 60px 20px 60px 20px;
+    background: radial-gradient(ellipse at top left, #c5ff6210, transparent 55%)
+}
+
+.personal .project-card:nth-child(3n+1) {
+    --tilt: -2deg;
+    background: #242c20;
+    border-radius: 35px 12px 35px 12px
+}
+
+.personal .project-card:nth-child(3n+2) {
+    --tilt: 2deg;
+    background: #21272b;
+    border-radius: 12px 35px 12px 35px
+}
+
+.personal .project-card:before {
+    content: '✳';
+    position: absolute;
+    bottom: 45px;
+    right: -13px;
+    font-size: 130px;
+    color: #c5ff6207
+}
+
+.professional {
+    --accent: #58d6ff;
+    background: #141d2a;
+    border-radius: 32px
+}
+
+.professional:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 32px;
+    background-image: linear-gradient(#58d6ff06 1px, transparent 1px), linear-gradient(90deg, #58d6ff06 1px, transparent 1px);
+    background-size: 35px 35px;
+    z-index: -1
+}
+
+.professional .card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+}
+
+.professional .project-card {
+    background: #0e1723;
+    border-radius: 15px;
+    border-color: #58d6ff30;
+    padding-top: 45px
+}
+
+.professional .project-card:before {
+    content: '● ● ●';
+    position: absolute;
+    top: 13px;
+    left: 20px;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: #58d6ff70
+}
+
+.professional .project-card:after {
+    content: '';
+    position: absolute;
+    top: 32px;
+    left: 0;
+    right: 0;
+    border-top: 1px solid #58d6ff20
+}
+
+.professional .project-card h3 {
+    color: #a1e8ff
+}
+
+.academic {
+    --accent: #a58aff
+}
+
+.academic .card-grid {
+    gap: 24px
+}
+
+.academic .project-card {
+    background: linear-gradient(135deg, #35275b, #1b172c);
+    border: 1px solid #a58aff40;
+    border-radius: 45px 45px 18px 18px;
+    min-height: 290px
+}
+
+.academic .project-card:nth-child(2n) {
+    border-radius: 18px 18px 45px 45px;
+    background: linear-gradient(135deg, #262047, #171729)
+}
+
+.academic .card-number {
+    font-size: 28px;
+    font-weight: 700
+}
+
+.academic .project-card:after {
+    content: '';
+    position: absolute;
+    right: -30px;
+    top: 40px;
+    width: 120px;
+    height: 120px;
+    border: 1px solid #a58aff25;
+    border-radius: 50%;
+    pointer-events: none
+}
+
+.games {
+    --accent: #ff924f;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+    align-items: center;
+    background: radial-gradient(ellipse at 85% 50%, #ff924f18, transparent 60%), #20171e;
+    border: 1px solid #ff924f35;
+    border-radius: 45px;
+    padding: 55px
+}
+
+.games .chapter-intro {
+    padding: 0;
+    margin: 0
+}
+
+.games .chapter-intro h2 {
+    font-size: 60px;
+    text-transform: uppercase;
+    color: #fff0de;
+    text-shadow: 4px 4px 0 #904120
+}
+
+.games .chapter-intro h2 br {
+    display: block
+}
+
+.games .chapter-symbol {
+    position: static;
+    font-size: 70px;
+    margin: 20px 0;
+    display: inline-block
+}
+
+.games .card-grid {
+    grid-template-columns: 1fr
+}
+
+.games .project-card {
+    min-height: 360px;
+    border: 5px solid #ff924f;
+    border-radius: 30px 30px 70px 70px;
+    background: repeating-linear-gradient(0deg, #ffffff03, #ffffff03 2px, transparent 2px, transparent 5px), #151321;
+    box-shadow: 0 0 30px #ff924f15, inset 0 0 40px #ff924f0a;
+    padding: 32px
+}
+
+.games .project-card h3 {
+    font-size: 43px;
+    text-transform: uppercase;
+    color: #ffb17e
+}
+
+.games .card-arrow {
+    font-size: 45px
+}
+
+.art {
+    --accent: #ff77bc;
+    background: radial-gradient(ellipse at 20% 30%, #ff77bc10, transparent 60%)
+}
+
+.art .chapter-intro h2 {
+    color: #ffb3d8
+}
+
+.art .card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px
+}
+
+.art .project-card {
+    min-height: 280px;
+    background: #30202f;
+    border: 1px solid #ff77bc35;
+    border-radius: 60px 15px 60px 15px;
+    --tilt: -2deg;
+    padding: 30px
+}
+
+.art .project-card:nth-child(2n) {
+    --tilt: 2deg;
+    border-radius: 15px 60px 15px 60px;
+    background: #242035
+}
+
+.art .project-card:before {
+    content: '';
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff77bc18, #9c73ff10);
+    right: -45px;
+    bottom: -40px;
+    pointer-events: none
+}
+
+.art .project-card h3 {
+    font-size: 27px
+}

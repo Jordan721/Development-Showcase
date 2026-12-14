@@ -12,33 +12,31 @@
 
 ---
 
-## About
+## Three ways to explore
 
-This is my **Development Showcase** — a dedicated landing page that links to every website and interactive project I've created over the years. Each project is organized into its own section with tech stack badges and platform indicators (Desktop/Mobile) so you can see at a glance what was used and where it runs.
+[Open the showcase](https://jordan721.github.io/Development-Showcase/) and use **Switch experience** below the navigation bar to browse 25 projects and collections across five categories.
 
-The homepage is a **creative playground** with floating category portals, neon colors, animated orbit rings, a scrolling banner, and a different visual identity for each project section. Explore **25 projects and collections** across five worlds, built with HTML, CSS, and JavaScript.
+| View | How to explore |
+| --- | --- |
+| **Explore** | Follow a floating portal, try a featured demo, or search the full directory. The portals respond to mouse movement, project cards appear as you scroll, and each category has its own animated symbol. |
+| **Desktop** | Open a JordanOS folder to see its projects. The folder bounces open and screenshot tiles appear in sequence. Select a tile to launch the project. |
+| **Universe** | Choose one of five planets in a rotating spiral galaxy. A spacecraft flies to your selection and the project panel shows the destinations for that planet. |
 
----
+Explore opens by default. Desktop and Universe share the selected category and always show its full collection. Return to Explore to pick up where you left off with your search and filters.
 
-## Features
+## Finding a project
 
-- **Start Here** — Three featured projects: PipelineTrack, Algorithm Arena, and AnimateLab, with build details and direct links to their demos and GitHub source. Real application screenshots, quick demo challenges, and linked case studies help visitors explore each build.
-- **Project Previews** — All 25 directory cards include lazy-loaded screenshots of their destinations, including the two external collections.
-- **Recently Updated** — Three recent project changes from local Git history, with dates and direct commit links. Shared commits appear once; these extra links do not change directory counts or filtering.
-- **Floating Portals** — Animated shapes in the hero jump to personal projects, professional work, coursework, games, and art.
-- **Five Creative Worlds** — An experiment lab with tilted cards, a control room with window-style panels, a launchpad with curved cards, an arcade, and an abstract art space.
-- **Project Search** — Search project names, descriptions, platform labels, and technologies without reloading the page.
-- **Behind the Build** — Shareable case studies for PipelineTrack, Algorithm Arena, and AnimateLab explain the problem, implementation, tradeoffs, source evidence, and a hands-on walkthrough.
-- **Skill Filters** — Browse by demonstrated skills, including data visualization, API integration, animation, and game development. Skill and technology filters combine with search; clear all filters to reset.
-- **Technology Filters** — Choose one technology at a time. Search and the selected technology work together to narrow the collection.
-- **Live Result Counts** — The hero total is calculated from the project directory on page load. Result and section counts update with filtering, and sections without matches are hidden. Featured projects also appear in the directory and are not counted twice.
-- **No Results State** — Reset search and filters with “Show everything.”
-- **Surprise Me** — Highlights and focuses a random project from the current results. If there are no results, it resets the filters before choosing a project.
-- **Motion Controls** — Pause or resume the floating portals, orbit rings, and scrolling banner. The homepage respects the browser's reduced-motion preference; the manual toggle applies to the current page session.
-- **Platform and Tech Badges** — Project cards show Desktop/Mobile compatibility and their technologies.
-- **Accessible Navigation** — Skip-to-projects link, visible keyboard focus, labeled controls, and announced result counts.
-- **Responsive Layouts** — Project grids and section layouts adapt to smaller screens.
-- **Repository and Social Links** — Direct links to GitHub commit history, the portfolio, LinkedIn, and Linktree.
+- **Start Here** features [PipelineTrack](case-studies/pipelinetrack.html), [Algorithm Arena](case-studies/algorithm-arena.html), and [AnimateLab](case-studies/animatelab.html). Each includes a demo challenge, a case study, and links to the live project and source.
+- **Recently Updated** shows three changes from Git history with links to the commits.
+- **Search and filters** work together. Search by name, description, platform, technology, or skill, then narrow the results by skill and technology. Counts update as you filter. Choose **Clear all filters** or **Show everything** to reset.
+- **Surprise Me** spins a cancelable roulette of matching project names, then scrolls to the winning card and gives it keyboard focus. A single match opens in the directory immediately. With no matches, the filters reset before the draw.
+- **Project cards** include screenshots, platform labels, and technology badges. Animated totals above the directory show projects and collections, technologies, worlds, and games in the Vault.
+
+## Motion and accessibility
+
+Use **Pause motion** in the footer to stop decorative animation and skip the roulette spin. The homepage starts with motion paused if your device requests reduced motion. The galaxy stops rendering when it leaves the viewport or the browser tab is hidden.
+
+Keyboard users can skip to the directory, switch views, select folders or planets, and press Esc to cancel roulette. The directory announces result counts as filters change.
 
 ---
 
@@ -111,7 +109,8 @@ The homepage is a **creative playground** with floating category portals, neon c
 ```
 HTML5        — Structure & semantics
 CSS3         — Responsive layouts, shapes, animations, CSS variables
-JavaScript   — Search, technology filters, random discovery, motion controls
+JavaScript   — View switching, filters, Web Animations API, IntersectionObserver
+Canvas 2D    — Spiral galaxy, twinkling stars, and spacecraft
 Google Fonts — DM Sans & Space Grotesk
 ```
 
@@ -138,10 +137,13 @@ python -m http.server 8000
 ```
 Development-Showcase/
 ├── index.html                 # Creative playground homepage
-├── showcase.css               # Active homepage styles and animations
-├── showcase.js                # Search, filters, discovery, motion controls
-├── styles.css                 # Previous homepage stylesheet (not loaded by index.html)
-├── script.js                  # Previous homepage script (not loaded by index.html)
+├── assets/
+│   ├── css/                   # Shared styles and view-specific animations
+│   ├── js/                    # Homepage behavior by feature
+│   ├── legacy/                # Previous homepage CSS and JS (unused)
+│   └── showcase/              # Project screenshots
+├── case-studies/              # Featured project walkthroughs
+├── scripts/                   # Preview generation and browser checks
 ├── favicon.svg                # Site icon (JA initials)
 ├── Academic_Projects/
 │   ├── RunLikeAG.U.R.L/
@@ -185,6 +187,21 @@ Development-Showcase/
 ```
 
 The Prospect Park project and Year Up United Bootcamp collection link to external sites; they are not local project folders.
+
+### Maintaining the homepage
+
+All three views read the same project cards in [index.html](index.html). To add a project, copy a `.project-card` link into the appropriate chapter's `.card-grid`. Update the destination, screenshot and alt text, heading, description, platform labels, and technology tags. Separate multiple skills in `data-skills` with `|`.
+
+The project, technology, and world totals come from the directory. Game Vault counts as one collection. Its six games are counted separately in the hero, so edit the **Vault games** number in `index.html` when that collection changes. When adding a directory card, update the static counts in the HTML, this README, and the expected counts in `scripts/check-showcase.cjs`.
+
+| Feature | Files |
+| --- | --- |
+| Shared homepage and case study styles | [showcase.css](assets/css/showcase.css) imports the section styles, motion rules, and responsive layouts |
+| Explore portals, counters, and scroll effects | [explore.css](assets/css/explore.css) and [explore.js](assets/js/explore.js) |
+| Search, filters, and roulette | [filters.js](assets/js/filters.js) and [discovery.js](assets/js/discovery.js) |
+| View switching and Desktop folders | [experiences.js](assets/js/experiences.js) and [experiences.css](assets/css/experiences.css) |
+| Universe planets and canvas rendering | [universe.css](assets/css/universe.css) and [galaxy.js](assets/js/galaxy.js) |
+| Motion preferences | [motion.js](assets/js/motion.js) and [motion.css](assets/css/motion.css) |
 
 ### Refreshing previews and recent updates
 

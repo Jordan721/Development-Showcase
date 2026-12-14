@@ -1,0 +1,72 @@
+.activity {
+    max-width: 1170px;
+    margin: 60px auto 90px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 70px;
+    padding: 40px
+}
+
+.activity h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 48px;
+    letter-spacing: -2px;
+    line-height: 1.1
+}
+
+.activity p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--muted)
+}
+
+.activity-links {
+    align-self: center
+}
+
+.activity-links a {
+    display: flex;
+    justify-content: space-between;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px
+}
+
+.activity-links a:hover {
+    color: #c5ff62
+}
+
+footer {
+    border-top: 1px solid var(--line);
+    padding: 35px 5%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px
+}
+
+footer>div {
+    display: flex;
+    gap: 25px;
+    font-size: 12px
+}
+
+footer p {
+    width: 100%;
+    font-size: 10px;
+    color: var(--muted)
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px
+}
+
+.empty-state button {
+    background: #c5ff62;
+    color: #10101a;
+    border: 0;
+    border-radius: 30px;
+    padding: 15px 24px
+}

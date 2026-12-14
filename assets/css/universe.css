@@ -1,0 +1,116 @@
+﻿#galaxy { display: none; }
+
+#experience.view-universe {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 29%);
+    align-items: center;
+    background: radial-gradient(ellipse at 34% 52%, #271a46, #080b20 48%, #040612 76%);
+    padding: 2rem 4%;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+#experience.view-universe #viewTitle {
+    grid-column: 1 / -1;
+    text-align: left;
+    font-size: clamp(2rem, 4vw, 4rem);
+    margin: 0;
+}
+
+#experience.view-universe #viewTitle::before {
+    content: 'JA  /  STELLAR ATLAS     ✦     01 — 05';
+    display: block;
+    color: #9df5ee;
+    font: 11px monospace;
+    letter-spacing: .16em;
+    margin-bottom: 10px;
+}
+
+.view-universe .atlas { position: relative; height: clamp(500px, 44vw, 760px); }
+.view-universe #galaxy {
+    display: block;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse, black 60%, transparent 76%);
+}
+
+.view-universe .worlds button {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    transform: translate(-50%, -50%);
+    color: white;
+    font: 600 clamp(12px, 1vw, 16px) 'DM Sans', sans-serif;
+    text-shadow: 0 1px 5px #000;
+    border: none;
+    background: none;
+    padding: 4px;
+}
+
+.view-universe .worlds button:nth-child(1) { --x: 17%; --y: 37%; --size: 10; }
+.view-universe .worlds button:nth-child(2) { --x: 46%; --y: 17%; --size: 7; }
+.view-universe .worlds button:nth-child(3) { --x: 81%; --y: 34%; --size: 9; }
+.view-universe .worlds button:nth-child(4) { --x: 73%; --y: 76%; --size: 8; }
+.view-universe .worlds button:nth-child(5) { --x: 30%; --y: 79%; --size: 6; }
+.view-universe .worlds span {
+    position: relative;
+    width: clamp(42px, calc(var(--size) * .82vw), 112px);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 30% 23%, #fffee9, transparent 24%, #0a092c99 59%, #060422 76%),
+        repeating-linear-gradient(155deg, #fff3 0 4%, transparent 6% 13%, #41134644 15% 19%),
+        var(--tone);
+    background-size: 100% 100%, 180% 180%, auto;
+    animation: atmosphere 16s linear infinite alternate;
+    box-shadow: inset 1px 1px 4px white, 0 0 22px -6px var(--tone);
+    transition: transform .3s;
+}
+.view-universe .worlds button:nth-child(even) span::before {
+    content: '';
+    position: absolute;
+    inset: 32% -35%;
+    border: 4px double var(--tone);
+    border-top-color: transparent;
+    border-radius: 50%;
+    transform: rotate(-25deg);
+}
+.view-universe .worlds button:is(:hover,:focus-visible) span { transform: scale(1.16); }
+.view-universe .worlds [aria-pressed=true] { color: var(--tone); }
+.view-universe .worlds [aria-pressed=true] span::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border: 1px dashed var(--tone);
+    border-radius: 50%;
+    animation: scan 16s linear infinite;
+}
+.view-universe .viewer {
+    width: 100%;
+    margin: 0;
+    text-align: left;
+    background: #141934ad;
+    border-color: #b2eaff38;
+}
+.view-universe .viewer h2 { color: #a6fff1; }
+.view-universe .destinations { display: block; padding: 8px; }
+.view-universe .destinations a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: .9rem;
+    animation: file-in .32s backwards var(--delay);
+}
+.view-universe .destinations a::after { content: '↗'; margin-left: auto; }
+.view-universe .destinations img { width: 48px; margin: 0; }
+@keyframes scan { to { transform: rotate(1turn); } }
+@keyframes atmosphere { to { background-position: center, 100% 100%, center; } }
+@media (max-width: 850px) {
+    #experience.view-universe { display: block; }
+    .view-universe .atlas { height: clamp(350px, 85vw, 500px); }
+    #experience.view-universe #viewTitle { text-align: center; }
+}
+

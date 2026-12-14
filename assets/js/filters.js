@@ -1,7 +1,8 @@
 (() => {
     'use strict';
     const cards = [...document.querySelectorAll('.project-card')];
-    document.querySelector('.hero-caption span').textContent = `${cards.length} projects & collections`;
+    document.getElementById('projectTotal').textContent = cards.length;
+    document.getElementById('worldTotal').textContent = document.querySelectorAll('.chapter').length;
     const search = document.getElementById('projectSearch');
     const filters = document.getElementById('techFilters');
     const skillFilters = document.getElementById('skillFilters');
@@ -14,6 +15,7 @@
         technologies: [...card.querySelectorAll('.card-tech span')].map(tag => tag.textContent.trim())
     }));
     const technologies = [...new Set(projects.flatMap(project => project.technologies))].sort();
+    document.getElementById('techTotal').textContent = technologies.length;
     technologies.forEach(tech => {
         const button = document.createElement('button');
         button.className = 'filter-chip';
@@ -84,62 +86,4 @@
     }
     document.getElementById('resetFilters').addEventListener('click', resetFilters);
     document.getElementById('clearFilters').addEventListener('click', resetFilters);
-    const motionToggle = document.getElementById('motionToggle');
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let motionPaused = reducedMotion.matches;
-
-    function updateMotion() {
-        document.documentElement.classList.toggle('motion-paused', motionPaused);
-        motionToggle.textContent = motionPaused ? 'Resume motion' : 'Pause motion';
-        motionToggle.setAttribute('aria-pressed', String(motionPaused));
-    }
-    motionToggle.addEventListener('click', () => {
-        motionPaused = !motionPaused;
-        updateMotion();
-    });
-    reducedMotion.addEventListener('change', event => {
-        motionPaused = event.matches;
-        updateMotion();
-    });
-    updateMotion();
-    // Decorative motion only needs to run while it can be seen.
-    if ('IntersectionObserver' in window) {
-        const motionObserver = new IntersectionObserver(entries => {
-            entries.forEach(entry => {
-                entry.target.classList.toggle('motion-offscreen', !entry.isIntersecting);
-            });
-        });
-        document.querySelectorAll('.hero-art, .ticker').forEach(element => {
-            motionObserver.observe(element);
-        });
-    }
-    function updatePageVisibility() {
-        document.documentElement.classList.toggle('motion-inactive', document.hidden);
-    }
-    document.addEventListener('visibilitychange', updatePageVisibility);
-    updatePageVisibility();
-    let discoveryTimer;
-    document.getElementById('surpriseProject').addEventListener('click', () => {
-        let available = cards.filter(card => !card.hidden);
-        if (!available.length) {
-            search.value = '';
-            selectedTech = 'all';
-            selectedSkill = 'all';
-            updateResults();
-            available = cards;
-        }
-        if (!available.length) return;
-        cards.forEach(card => card.classList.remove('discovery-flash'));
-        clearTimeout(discoveryTimer);
-        const pick = available[Math.floor(Math.random() * available.length)];
-        pick.scrollIntoView({
-            behavior: motionPaused || reducedMotion.matches ? 'instant' : 'smooth',
-            block: 'center'
-        });
-        pick.focus({
-            preventScroll: true
-        });
-        pick.classList.add('discovery-flash');
-        discoveryTimer = setTimeout(() => pick.classList.remove('discovery-flash'), 1600);
-    });
 })();
