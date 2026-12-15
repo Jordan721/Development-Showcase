@@ -53,6 +53,29 @@ function workspace() {
   };
 }
 
+test('application resume copy survives vault deletion, edits, and backup normalization', () => {
+  const app = workspace();
+  vm.runInContext(`state.resumes = [{id:'r1', name:'Submitted.txt', fileType:'txt', size:5, dataUrl:'data:text/plain;base64,SGVsbG8='}]`, app.context);
+  app.elements['job-resume-vault-select'].value = 'r1';
+  app.save();
+  const original = app.jobs()[0];
+  assert.equal(original.resumeSnapshot.name, 'Submitted.txt');
+  vm.runInContext(`state.resumes[0].name = 'Renamed.txt'; state.resumes[0].dataUrl = 'data:text/plain;base64,Qnll'; state.resumes = []`, app.context);
+  app.elements['job-edit-id'].value = original.id;
+  app.elements['job-resume-vault-select'].value = '';
+  app.save();
+  assert.deepEqual(app.jobs()[0].resumeSnapshot, original.resumeSnapshot);
+  const restored = JSON.parse(vm.runInContext('JSON.stringify(_normalizeJob(state.jobs[0]))', app.context));
+  assert.deepEqual(restored.resumeSnapshot, original.resumeSnapshot);
+});
+
+test('older applications require explicit capture and invalid document URLs are rejected', () => {
+  const app = workspace();
+  assert.equal(vm.runInContext(`applicationResumeForSave({id:'old'}, {fileType:'txt', dataUrl:'data:text/plain;base64,SGVsbG8='})`, app.context), null);
+  assert.equal(vm.runInContext(`createApplicationResumeSnapshot({fileType:'pdf', dataUrl:'javascript:alert(1)'})`, app.context), null);
+  assert.equal(vm.runInContext(`_normalizeJob({resumeSnapshot:{fileType:'pdf',dataUrl:'https://example.com/file.pdf'}}).resumeSnapshot`, app.context), null);
+});
+
 test('linked resume and version survive saving and backup normalization', () => {
   const app = workspace();
   vm.runInContext('state.resumes = [{ id: "resume-1", name: "Engineering v2.pdf" }]', app.context);

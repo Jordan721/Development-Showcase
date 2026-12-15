@@ -54,6 +54,12 @@ Receipts, screening calls, interviews, offers received, offers accepted, employe
 - Changing a closed, accepted, or conflicting outcome needs explicit acknowledgement. Offer acceptance is a decision attached to Offer, rather than another pipeline stage.
 - Email text is stored locally with that job, included in JSON backups, and visible under **Reviewed email history** in its details. Recorded timestamps describe when you saved the update, not an inferred email or application date. CSV is a summary, not a correspondence backup.
 
+## Application resume copies
+
+New jobs with a supported vault resume selected save an independent application copy. Open job Details → Resume used to view or download it, even after the vault file is renamed or deleted. Editing a job or selecting another vault resume preserves the saved copy; use **Replace copy from linked resume** to deliberately replace it after confirmation.
+
+Older applications do not automatically capture today's vault file. Verify the linked document, then choose **Capture application copy**. This records the file you confirm now, rather than verifying a historical submission. Copies are included in full JSON backups and use additional browser storage; CSV does not contain documents.
+
 ## Cover-letter workbench
 
 In the job form’s **Application & dates → Cover letter**, choose a technical/evidence-led starter, a concise starter, or a saved profile template. Selecting a template changes its preview only. The technical starter prompts for project evidence, tools, design trade-offs, testing, and verifiable outcomes; replace square-bracket prompts with your own experience.

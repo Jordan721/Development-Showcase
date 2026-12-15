@@ -6,6 +6,26 @@
 
 'use strict';
 
+function createApplicationResumeSnapshot(file) {
+  if (!file || !['pdf', 'docx', 'txt'].includes(file.fileType) ||
+      typeof file.dataUrl !== 'string' || !/^data:[^,]*;base64,[a-z0-9+/=\r\n]+$/i.test(file.dataUrl)) return null;
+  return {
+    id: typeof file.id === 'string' ? file.id : 'application-resume',
+    name: typeof file.name === 'string' ? file.name : 'Resume.' + file.fileType,
+    fileType: file.fileType,
+    size: Number.isFinite(file.size) ? file.size : 0,
+    dataUrl: file.dataUrl,
+    capturedAt: new Date().toISOString()
+  };
+}
+
+function applicationResumeForSave(previous, selected) {
+  // Editing notes or renaming a vault file must not replace the submitted copy.
+  if (previous?.resumeSnapshot) return previous.resumeSnapshot;
+  // Older applications need explicit confirmation before capturing today's file.
+  return previous ? null : createApplicationResumeSnapshot(selected);
+}
+
 /* ══════════════════════════════════════════════════════════
    STATE
    ══════════════════════════════════════════════════════════ */
@@ -816,6 +836,10 @@ function _normalizeJob(job) {
     resumeVaultId: _stringValue(source.resumeVaultId),
     resumeFileName: _stringValue(source.resumeFileName),
     resumeVersion: _stringValue(source.resumeVersion),
+    resumeSnapshot: createApplicationResumeSnapshot(source.resumeSnapshot) ? {
+      ...createApplicationResumeSnapshot(source.resumeSnapshot),
+      capturedAt: _stringValue(source.resumeSnapshot.capturedAt)
+    } : null,
     matched: _normalizeStringArray(source.matched),
     missing: _normalizeStringArray(source.missing),
     fitScore: _normalizeFitScore(source.fitScore),

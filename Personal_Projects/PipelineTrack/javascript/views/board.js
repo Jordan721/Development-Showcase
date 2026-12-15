@@ -2804,6 +2804,7 @@ function submitJob() {
 
   const priorJob = state.jobs.find(job => job.id === editId);
   const selectedResume = (state.resumes || []).find(resume => resume.id === jobData.resumeVaultId);
+  jobData.resumeSnapshot = applicationResumeForSave(priorJob, selectedResume);
   jobData.resumeFileName = selectedResume ? selectedResume.name :
     (!jobData.resumeVaultId && !priorJob?.resumeVaultId ? priorJob?.resumeFileName || '' : '');
   jobData.excludedSkills = priorJob ?.excludedSkills || [];

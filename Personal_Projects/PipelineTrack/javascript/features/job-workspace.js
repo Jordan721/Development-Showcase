@@ -88,10 +88,10 @@ function updateJobPrepOverview(root) {
 }
 
 function jobResumeTool(job) {
-  const file = (state.resumes || []).find(resume => resume.id === job.resumeVaultId);
+  const file = job.resumeSnapshot || (state.resumes || []).find(resume => resume.id === job.resumeVaultId);
   const name = file ? file.name : job.resumeFileName;
   if (!name && !job.resumeVersion) return '';
-  return `<details class="job-tool" open>${jobToolHeading('Resume used', 'Your document for this application.', 'letter')}<div class="job-tool-body"><p>${escHtml(name || 'Resume version')} ${job.resumeVersion ? `— ${escHtml(job.resumeVersion)}` : ''}</p>${file ? `<div class="job-tool-actions"><button type="button" class="btn-secondary job-resume-view-btn" data-id="${escHtml(file.id)}">View resume</button><button type="button" class="btn-secondary job-resume-dl-btn" data-id="${escHtml(file.id)}">Download resume</button></div>` : '<p class="job-tool-hint">No vault file is linked. Edit this application to choose a saved resume.</p>'}</div></details>`;
+  return `<details class="job-tool" open>${jobToolHeading('Resume used', 'Your document for this application.', 'letter')}<div class="job-tool-body"><p>${escHtml(name || 'Resume version')} ${job.resumeVersion ? `— ${escHtml(job.resumeVersion)}` : ''}</p><p class="job-tool-hint">${job.resumeSnapshot ? 'Saved application copy. Vault changes and deletion do not change this file.' : 'This is a live vault link. Capture a copy after confirming this is the file used for this application.'}</p>${file ? `<div class="job-tool-actions"><button type="button" class="btn-secondary job-resume-view-btn" data-id="${escHtml(file.id)}">View resume</button><button type="button" class="btn-secondary job-resume-dl-btn" data-id="${escHtml(file.id)}">Download resume</button>${!job.resumeSnapshot ? '<button type="button" class="btn-secondary" id="resume-capture">Capture application copy</button>' : ''}</div><p id="resume-copy-status" role="status"></p>` : '<p class="job-tool-hint">No vault file is linked. Edit this application to choose a saved resume.</p>'}</div></details>`;
 }
 
 function jobCoverLetterTool(job) {
@@ -128,7 +128,40 @@ function renderJobWorkspace(job) {
     ${workspaceField('workspace-followup', 'Next follow-up date', job.nextFollowUp || job.followUpDate, 'date')}
     <div class="job-tool-actions"><button type="button" class="btn-primary" id="workspace-save-followup">Save follow-up date</button><button type="button" class="btn-secondary" id="workspace-export-calendar">Download calendar (.ics)</button></div><p id="followup-save-status" role="status"></p></div></details>`;
   // Attach handlers after rendering because rebuilding the toolkit replaces its controls.
-  wireVaultFileActions(root, 'job-resume', () => state.resumes || []);
+  wireVaultFileActions(root, 'job-resume', () => job.resumeSnapshot ? [job.resumeSnapshot] : state.resumes || []);
+  const captureResume = root.querySelector('#resume-capture');
+  if (captureResume) captureResume.onclick = () => {
+    const file = (state.resumes || []).find(resume => resume.id === job.resumeVaultId);
+    if (!file) return;
+    job.resumeSnapshot = createApplicationResumeSnapshot(file);
+    try {
+      save();
+      renderJobWorkspace(job);
+    } catch (error) {
+      delete job.resumeSnapshot;
+      root.querySelector('#resume-copy-status').textContent = 'Could not save the copy. Export a backup and free browser storage before trying again.';
+    }
+  };
+  if (job.resumeSnapshot) {
+    const linked = (state.resumes || []).find(resume => resume.id === job.resumeVaultId);
+    if (linked) {
+      const replace = document.createElement('button');
+      replace.type = 'button';
+      replace.className = 'btn-ghost';
+      replace.textContent = 'Replace copy from linked resume';
+      replace.onclick = () => {
+        if (!confirm('Replace the saved application copy with "' + linked.name + '"? The previous copy will be removed.')) return;
+        const previous = job.resumeSnapshot;
+        job.resumeSnapshot = createApplicationResumeSnapshot(linked);
+        try { save(); renderJobWorkspace(job); }
+        catch (error) {
+          job.resumeSnapshot = previous;
+          root.querySelector('#resume-copy-status').textContent = 'Could not save the replacement. Your previous copy is preserved.';
+        }
+      };
+      root.querySelector('#resume-copy-status').before(replace);
+    }
+  }
   const rounds = root.querySelector('#prep-rounds');
   data.rounds.forEach(round => rounds.append(renderPrepRound(round)));
   updateJobPrepOverview(root);
