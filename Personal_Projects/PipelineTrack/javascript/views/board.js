@@ -1840,6 +1840,8 @@ function openJobDetail(id, navigationIds = []) {
   };
   renderParsingReview();
 
+  renderApplicationHelper(job);
+
   function renderSkillBadges(listId, arr, field, colorClass) {
     const el = document.getElementById(listId);
     const skillTotal = (job.matched || []).length + (job.missing || []).length;

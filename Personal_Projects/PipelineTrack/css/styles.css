@@ -28,3 +28,14 @@
 @import url("views/career-studio.css");
 @import url("views/profile-links.css");
 @import url("ui/modal-studio.css");
+@import url("ui/checkboxes.css");
+/* Job application requirements and reusable profile links. */
+.application-helper { margin: 20px 0; padding: 16px; border: 1px solid var(--border); border-radius: 12px; }
+.application-helper > p { font-size: 13px; margin: 8px 0 14px; }
+.application-materials, .application-copy-links { display: grid; gap: 10px; }
+.application-material-row { display: grid; grid-template-columns: minmax(90px, 1fr) minmax(120px, 1fr) minmax(110px, 1fr); gap: 10px; align-items: center; font-size: 13px; }
+.application-material-row .text-input { width: 100%; }
+.application-copy-links label { display: grid; gap: 5px; font-size: 13px; }
+.application-copy-links label > span { display: flex; gap: 8px; }
+.application-copy-links input { flex: 1; min-width: 0; }
+@media (max-width: 540px) { .application-material-row { grid-template-columns: 1fr 1fr; } .application-material-row > :last-child { grid-column: 1 / -1; } }

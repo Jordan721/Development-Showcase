@@ -1,0 +1,91 @@
+/* Shared checkbox treatment; existing toggle switches and comparison cards keep their controls. */
+input[type="checkbox"]:not(.toggle-label input):not(.compare-picker-item input):not([role="switch"]) {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  display: inline-grid;
+  place-content: center;
+  width: 19px;
+  height: 19px;
+  min-width: 19px;
+  padding: 0;
+  margin: 0;
+  flex: 0 0 19px;
+  vertical-align: middle;
+  border: 1.5px solid var(--text-muted);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--bg);
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+
+input[type="checkbox"]:not(.toggle-label input):not(.compare-picker-item input):not([role="switch"])::after {
+  content: '';
+  width: 10px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg) scale(0);
+}
+
+input[type="checkbox"]:not(.toggle-label input):not(.compare-picker-item input):not([role="switch"]):checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+input[type="checkbox"]:not(.toggle-label input):not(.compare-picker-item input):not([role="switch"]):checked::after {
+  transform: translateY(-1px) rotate(-45deg) scale(1);
+}
+
+input[type="checkbox"]:not(.toggle-label input):not(.compare-picker-item input):not([role="switch"]):indeterminate {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+input[type="checkbox"]:not(.toggle-label input):not(.compare-picker-item input):not([role="switch"]):indeterminate::after {
+  width: 9px;
+  height: 0;
+  border-width: 0 0 2px;
+  transform: none;
+}
+
+input[type="checkbox"]:not(:disabled):hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+input[type="checkbox"]:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.application-material-row>label:has(input[type="checkbox"]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input[type="checkbox"] {
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  input[type="checkbox"]:not(.toggle-label input):not(.compare-picker-item input):not([role="switch"]) {
+    appearance: auto;
+    -webkit-appearance: auto;
+  }
+
+  input[type="checkbox"]:not(.toggle-label input):not(.compare-picker-item input):not([role="switch"])::after {
+    content: none;
+  }
+}
