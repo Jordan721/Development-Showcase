@@ -427,6 +427,10 @@ Run the persistence checks from the repository root with `node --test Personal_P
 
 ## 🗺️ Roadmap Ideas
 
+### Resume performance
+
+Analytics → Resume performance compares submitted applications by saved resume contents, falling back to a recorded vault link or label when no copy exists. It follows the selected date-added period and shows application counts plus response, interview, and offer counts/rates. Select a count to review its jobs. Recorded stage history preserves outcomes after later stage changes; observed legacy history is excluded and older records may undercount. Responses include screenings, interviews, offers, and employer rejections. Unrecorded resumes appear in their own group. Samples below ten applications are labeled small; comparisons describe outcomes and do not establish that a resume caused them. No saved records are changed by this report.
+
 - Support for additional industries beyond current coverage
 
 ## Focused workflow checks

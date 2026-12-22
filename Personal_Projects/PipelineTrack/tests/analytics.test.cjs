@@ -4,6 +4,44 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
+test('resume outcomes retain history, exclude unsubmitted records, and distinguish saved file contents', () => {
+  const { context } = setup();
+  const copy = { name: 'Resume.pdf', dataUrl: 'data:application/pdf;base64,AAA=' };
+  const jobs = [
+    { id: 'saved', stage: 'saved', resumeSnapshot: copy },
+    { id: 'archived', stage: 'archived', resumeSnapshot: copy },
+    { id: 'offer', stage: 'withdrew', resumeSnapshot: copy, resumeVersion: 'v1', stageHistory: [{ stage: 'offer' }] },
+    { id: 'rejected', stage: 'declined', resumeSnapshot: { ...copy, name: 'Renamed.pdf' } },
+    { id: 'other-file', stage: 'applied', resumeSnapshot: { ...copy, dataUrl: 'data:application/pdf;base64,BBB=' } },
+    { id: 'legacy', stage: 'archived', dateApplied: '2026-12-01', stageHistory: [{ stage: 'offer', observed: true }] },
+    { id: 'unspecified', stage: 'applied' }
+  ];
+  const rows = context.resumePerformance(jobs);
+  const saved = rows.find(row => row.jobs.some(job => job.id === 'offer'));
+  assert.equal(saved.jobs.length, 2);
+  assert.equal(saved.responses.length, 2);
+  assert.equal(saved.interviews.length, 1);
+  assert.equal(saved.offers.length, 1);
+  assert.equal(saved.verified, true);
+  assert.equal(rows.length, 3);
+  const unknown = rows.find(row => row.name === 'Resume not recorded');
+  assert.equal(unknown.jobs.length, 2);
+  assert.equal(unknown.offers.length, 0);
+  assert.equal(jobs[0].stage, 'saved');
+});
+
+test('resume rendering escapes document labels and handles an empty period', () => {
+  const { context, elements } = setup();
+  context.renderResumePerformance([]);
+  assert.match(elements.get('an-resume-performance').innerHTML, /No submitted applications/);
+  context.renderResumePerformance([{ stage: 'applied', resumeFileName: '<img src=x>', resumeVersion: '<script>' }]);
+  const html = elements.get('an-resume-performance').innerHTML;
+  assert.match(html, /&lt;img/);
+  assert.doesNotMatch(html, /<script>|<img/);
+  assert.match(html, /0\/1 \(0%\)/);
+  assert.match(html, /Small sample/);
+});
+
 function setup(jobs = []) {
   const elements = new Map();
   function element() {
@@ -14,7 +52,7 @@ function setup(jobs = []) {
         if (!attribute) return [];
         const pattern = new RegExp('data-' + attribute + '="([^"]*)"', 'g');
         this.controls = [...this.innerHTML.matchAll(pattern)].map(match => ({
-          dataset: { [attribute]: match[1] },
+          dataset: { [attribute.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())]: match[1] },
           addEventListener(event, handler) { this[event] = handler; }
         }));
         return this.controls;
@@ -36,6 +74,25 @@ function setup(jobs = []) {
   context.openFilterModal = (title, subtitle, matched) => { context.lastSelection = { title, matched }; };
   return { context, elements };
 }
+
+test('resume result buttons open the exact applications and recorded outcomes', () => {
+  const jobs = [
+    { id: 'waiting', stage: 'applied', resumeVaultId: 'r1', resumeFileName: 'Resume.pdf' },
+    { id: 'interview', stage: 'interview', resumeVaultId: 'r1', resumeFileName: 'Resume.pdf' },
+    { id: 'other', stage: 'offer', resumeVaultId: 'r2', resumeFileName: 'Other.pdf' }
+  ];
+  const { context, elements } = setup(jobs);
+  context.renderResumePerformance(jobs);
+  const buttons = elements.get('an-resume-performance').controls;
+  buttons[0].onclick();
+  assert.deepEqual(Array.from(context.lastSelection.matched, job => job.id), ['waiting', 'interview']);
+  buttons[1].onclick();
+  assert.deepEqual(Array.from(context.lastSelection.matched, job => job.id), ['interview']);
+  buttons[3].onclick();
+  assert.equal(context.lastSelection.matched.length, 0);
+  buttons[7].onclick();
+  assert.deepEqual(Array.from(context.lastSelection.matched, job => job.id), ['other']);
+});
 
 test('metrics include unsuccessful submissions in progress denominator and open their matching jobs', () => {
   const jobs = [

@@ -484,6 +484,57 @@ function wireAnalyticsControls() {
   });
 }
 
+// Saved copies take precedence over editable vault links when identifying a resume.
+function resumePerformance(jobs) {
+  const groups = new Map();
+  jobs.forEach(job => {
+    const stages = new Set([job.stage, ...(job.stageHistory || []).filter(h => h && !h.observed).map(h => h.stage)]);
+    const submitted = Boolean(job.dateApplied) || ['applied', 'screening', 'interview', 'offer', 'declined', 'ghosted'].some(stage => stages.has(stage));
+    if (!submitted) return;
+    const copy = job.resumeSnapshot;
+    const version = String(job.resumeVersion || '').trim();
+    const name = copy?.name || job.resumeFileName || 'Unnamed resume';
+    const identity = copy?.dataUrl ? ['copy', copy.dataUrl] : job.resumeVaultId ? ['link', job.resumeVaultId] : job.resumeFileName || version ? ['label', job.resumeFileName || '', version] : ['unknown'];
+    const key = JSON.stringify(identity);
+    if (!groups.has(key)) groups.set(key, {
+      name: identity[0] === 'unknown' ? 'Resume not recorded' : name,
+      versions: new Set(), verified: identity[0] === 'copy', jobs: [], responses: [], interviews: [], offers: []
+    });
+    const row = groups.get(key);
+    if (version) row.versions.add(version);
+    row.jobs.push(job);
+    if (['screening', 'interview', 'offer', 'declined'].some(stage => stages.has(stage))) row.responses.push(job);
+    if (stages.has('interview') || stages.has('offer')) row.interviews.push(job);
+    if (stages.has('offer')) row.offers.push(job);
+  });
+  return [...groups.values()].sort((a, b) => b.jobs.length - a.jobs.length || a.name.localeCompare(b.name));
+}
+
+function renderResumePerformance(jobs) {
+  const root = document.getElementById('an-resume-performance');
+  if (!root) return;
+  const rows = resumePerformance(jobs);
+  const applications = rows.reduce((sum, row) => sum + row.jobs.length, 0);
+  const labels = { jobs: 'Applications', responses: 'Responses', interviews: 'Interviews', offers: 'Offers' };
+  root.innerHTML = `<header class="resume-performance-heading"><div><span class="an-eyebrow">YOUR DOCUMENTS IN ACTION</span><h2>Resume performance</h2><p>See where each resume takes you.</p></div><div class="resume-performance-total"><strong>${applications}</strong><span>applications across ${rows.length} resume group${rows.length === 1 ? '' : 's'}</span></div></header>
+    ${rows.length ? `<div class="resume-performance-grid">${rows.map((row, index) => `<article class="resume-performance-card" aria-label="${escHtml(row.name)}">
+      <div class="resume-performance-document"><span class="resume-document-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span><div><h3>${escHtml(row.name)}</h3><span class="resume-performance-version">${row.versions.size ? escHtml([...row.versions].join(' · ')) : 'No version label'}</span></div></div>
+      <div class="resume-performance-tags"><span class="resume-copy-tag${row.verified ? ' is-saved' : ''}">${row.verified ? 'Saved application copy' : 'No saved copy'}</span>${row.jobs.length < 10 ? '<span class="resume-sample-tag">Small sample</span>' : ''}</div>
+      <div class="resume-performance-metrics">${Object.keys(labels).map(metric => {
+        const count = row[metric].length;
+        const percent = Math.round(count / row.jobs.length * 100);
+        return `<button type="button" class="resume-performance-metric resume-metric-${metric}" data-resume-result="${index}:${metric}" aria-label="${escHtml(row.name)}: ${labels[metric]}, ${count} of ${row.jobs.length}. View jobs"><span class="resume-metric-label">${labels[metric]} <span aria-hidden="true">↗</span></span><strong>${metric === 'jobs' ? count : percent + '%'}</strong><span class="resume-metric-detail">${metric === 'jobs' ? 'View applications' : `${count}/${row.jobs.length} (${percent}%)`}</span>${metric !== 'jobs' ? `<span class="resume-metric-track" aria-hidden="true"><i style="width:${percent}%"></i></span>` : ''}</button>`;
+      }).join('')}</div></article>`).join('')}</div>` : '<div class="resume-performance-empty"><span class="an-eyebrow">MAKE EVERY VERSION COUNT</span><h3>Your resume story starts with an application.</h3><p>No submitted applications in this period. Choose a resume when saving an application to start tracking its outcomes.</p></div>'}
+    <details class="resume-performance-method"><summary>How these results are counted</summary><p>Applications added in the selected period. Responses include recorded screenings, interviews, offers, and employer rejections. Saved copies are grouped by file contents; otherwise grouping uses the recorded vault link or label. Historical outcomes survive later stage changes; older records may undercount.</p><p>These are observed outcomes, not proof a resume caused them. Samples below ten applications are labeled small. Different roles affect comparisons. Linked files and labels do not verify which document was submitted.</p></details>`;
+  root.querySelectorAll('[data-resume-result]').forEach(button => {
+    button.onclick = () => {
+      const [index, metric] = button.dataset.resumeResult.split(':');
+      const row = rows[Number(index)];
+      openFilterModal(`${row.name}: ${metric === 'jobs' ? 'applications' : metric}`, 'Recorded outcomes for the selected period', row[metric]);
+    };
+  });
+}
+
 function renderAnalytics() {
   const jobs = getJobsForPeriod(anPeriod);
   const summary = document.getElementById('an-summary');
@@ -500,6 +551,7 @@ function renderAnalytics() {
     if (explore) explore.onclick = () => openFilterModal('Active applications', active.length + ' opportunities', active);
   }
   renderAnalyticsKPIs(jobs);
+  renderResumePerformance(jobs);
   renderAnalyticsFunnel(jobs);
   renderAnalyticsResponseRate(jobs);
   renderAnalyticsOverTime(jobs, anTimeGranularity);
