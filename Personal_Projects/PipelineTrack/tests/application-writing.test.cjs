@@ -33,3 +33,52 @@ test('backup normalization keeps answers and instructions separate from the cove
   assert.equal(value.applicationQuestions.length, 1); assert.equal(value.applicationQuestions[0].answer, 'My answer');
   assert.equal(c._normalizeJob({}).applicationWritingType, 'unknown');
 });
+
+function moveSetup({ text = 'Why this role?\n\nMy answer with original spacing.\n', destination = 'answer', accepted = true, type = 'letter' } = {}) {
+  const c = setup();
+  const nodes = {
+    'job-cover-letter': { value: text, dispatchEvent() { this.refreshed = true; } },
+    'letter-status': { textContent: '' },
+    'letter-move-destination': { value: destination },
+    'job-writing-type': { value: type },
+    'job-writing-section': { open: false }
+  };
+  const entries = [{ prompt: 'Existing question', answer: 'Existing answer' }];
+  c.document = { getElementById: id => nodes[id] };
+  c.confirm = () => accepted;
+  c.Event = class {};
+  c.addApplicationQuestion = question => {
+    entries.push(question);
+    return { querySelector: () => ({ focus() {} }) };
+  };
+  return { c, nodes, entries, text };
+}
+
+test('moving a saved cover-letter draft appends the whole answer without overwriting existing questions', () => {
+  const { c, nodes, entries, text } = moveSetup();
+  assert.equal(c.moveCoverLetterToQuestions(), true);
+  assert.equal(entries.length, 2);
+  assert.deepEqual(entries[0], { prompt: 'Existing question', answer: 'Existing answer' });
+  assert.equal(entries[1].answer, text);
+  assert.equal(entries[1].prompt, '');
+  assert.equal(nodes['job-cover-letter'].value, '');
+  assert.equal(nodes['job-cover-letter'].refreshed, true);
+  assert.equal(nodes['job-writing-type'].value, 'questions');
+  assert.equal(nodes['job-writing-section'].open, true);
+  assert.match(nodes['letter-status'].textContent, /Save Job/);
+  assert.equal(c.moveCoverLetterToQuestions(), false);
+  assert.equal(entries.length, 2);
+});
+
+test('moving question text preserves both requirements and declining confirmation keeps the source intact', () => {
+  const moved = moveSetup({ destination: 'prompt', type: 'both' });
+  assert.equal(moved.c.moveCoverLetterToQuestions(), true);
+  assert.equal(moved.entries[1].prompt, moved.text);
+  assert.equal(moved.entries[1].answer, '');
+  assert.equal(moved.nodes['job-writing-type'].value, 'both');
+  const cancelled = moveSetup({ accepted: false });
+  assert.equal(cancelled.c.moveCoverLetterToQuestions(), false);
+  assert.equal(cancelled.nodes['job-cover-letter'].value, cancelled.text);
+  assert.equal(cancelled.entries.length, 1);
+  assert.equal(cancelled.nodes['job-writing-type'].value, 'letter');
+});

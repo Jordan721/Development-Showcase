@@ -47,6 +47,29 @@ function addApplicationQuestion(question = {}) {
   const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'btn-ghost'; remove.textContent = 'Remove question';
   remove.onclick = () => { if (!card.querySelector('[data-question-field="answer"]').value.trim() || confirm('Remove this question and its draft answer?')) card.remove(); };
   card.append(remove); root.append(card);
+  return card;
+}
+
+function moveCoverLetterToQuestions() {
+  const editor = document.getElementById('job-cover-letter');
+  const status = document.getElementById('letter-status');
+  const text = editor.value;
+  if (!text.trim()) {
+    status.textContent = 'There is no cover-letter text to move.';
+    return false;
+  }
+  const destination = document.getElementById('letter-move-destination').value === 'prompt' ? 'prompt' : 'answer';
+  if (!confirm('Move the entire cover-letter field into a new application ' + (destination === 'prompt' ? 'question' : 'answer draft') + '? The cover-letter field will be cleared. Existing questions and answers will stay in place. Choose Save Job to keep the move.')) return false;
+  // Append successfully before clearing the source, retaining all wording and spacing.
+  const card = addApplicationQuestion({ prompt: destination === 'prompt' ? text : '', answer: destination === 'answer' ? text : '' });
+  editor.value = '';
+  editor.dispatchEvent(new Event('input', { bubbles: true }));
+  const type = document.getElementById('job-writing-type');
+  if (type.value !== 'both') type.value = 'questions';
+  document.getElementById('job-writing-section').open = true;
+  status.textContent = 'Text moved to application questions. Review the new entry and choose Save Job to keep the move.';
+  card.querySelector(`[data-question-field="${destination}"]`).focus();
+  return true;
 }
 
 function readApplicationWriting() {
@@ -97,4 +120,6 @@ function resetApplicationWriting(job) {
   document.getElementById('job-writing-section').open = Boolean(job?.applicationInstructions || job?.applicationQuestions?.length || job?.applicationWritingType && job.applicationWritingType !== 'unknown');
   document.getElementById('writing-detect').onclick = () => reviewApplicationWriting();
   document.getElementById('writing-add-question').onclick = () => addApplicationQuestion();
+  document.getElementById('letter-move-destination').value = 'answer';
+  document.getElementById('letter-move-to-questions').onclick = moveCoverLetterToQuestions;
 }

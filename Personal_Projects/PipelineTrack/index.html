@@ -1668,6 +1668,13 @@
                                                 hidden>Undo template</button></footer>
                                         <p class="letter-help" id="letter-draft-help">Saved with this job when you
                                             choose Save Job.</p>
+                                        <label class="form-label" for="letter-move-destination">Move this text as</label>
+                                        <select class="select-input" id="letter-move-destination">
+                                            <option value="answer">An answer draft</option>
+                                            <option value="prompt">A question / prompt</option>
+                                        </select>
+                                        <button type="button" class="btn-secondary" id="letter-move-to-questions">Move to application questions</button>
+                                        <p class="letter-help">Moves the entire text into a new question entry and clears this field. Existing questions stay in place. Choose Save Job to keep the move.</p>
                                         <p class="letter-status" id="letter-status" role="status" aria-live="polite">
                                         </p>
                                     </div>
