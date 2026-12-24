@@ -1,7 +1,7 @@
 'use strict';
 
 const APPLICATION_ITEMS = [
-  ['resume', 'Résumé'], ['coverLetter', 'Cover letter'], ['linkedin', 'LinkedIn'],
+  ['resume', 'Résumé'], ['coverLetter', 'Cover letter'], ['applicationQuestions', 'Application answers'], ['linkedin', 'LinkedIn'],
   ['github', 'GitHub'], ['portfolio', 'Portfolio'], ['references', 'References'], ['samples', 'Work samples']
 ];
 

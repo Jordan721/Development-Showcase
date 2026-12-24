@@ -833,6 +833,11 @@ function _normalizeJob(job) {
     companyNotes: _stringValue(source.companyNotes),
     notes: _stringValue(source.notes),
     coverLetter: _stringValue(source.coverLetter),
+    applicationWritingType: ['letter', 'questions', 'both', 'none'].includes(source.applicationWritingType) ? source.applicationWritingType : 'unknown',
+    applicationInstructions: _stringValue(source.applicationInstructions),
+    applicationQuestions: (Array.isArray(source.applicationQuestions) ? source.applicationQuestions : []).filter(_isPlainObject).map(question => ({
+      prompt: _stringValue(question.prompt), answer: _stringValue(question.answer)
+    })),
     resumeVaultId: _stringValue(source.resumeVaultId),
     resumeFileName: _stringValue(source.resumeFileName),
     resumeVersion: _stringValue(source.resumeVersion),

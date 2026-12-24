@@ -171,6 +171,7 @@ function applySmartPasteValues(values, original) {
   const description = document.getElementById('job-description');
   if (!description.value.trim()) description.value = original;
   document.getElementById('job-smart-paste-original').value = original;
+  if (typeof reviewApplicationWriting === 'function') reviewApplicationWriting(original);
   if (values.url) updateJobSourceFromUrl();
   updateHybridDaysVisibility(false);
   updateJobDurationVisibility(false);

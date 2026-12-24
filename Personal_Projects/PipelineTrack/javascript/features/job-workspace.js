@@ -102,6 +102,13 @@ function jobCoverLetterTool(job) {
   return `<details class="job-tool job-tool--cover-letter">${jobToolHeading('Cover letter', 'Your saved letter for this application.', 'letter')}<div class="job-tool-body"><button type="button" class="application-copy-btn" data-copy-text-target="detail-cover-letter-text" data-copy-label="Cover letter" aria-label="Copy cover letter" title="Copy cover letter"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button><div class="job-cover-letter-preview" id="detail-cover-letter-text">${escHtml(letter)}</div></div></details>`;
 }
 
+function jobApplicationQuestionsTool(job) {
+  const questions = (Array.isArray(job.applicationQuestions) ? job.applicationQuestions : []).filter(question => question && (question.prompt || question.answer));
+  const labels = { letter: 'Cover letter', questions: 'Application questions', both: 'Cover letter and questions', none: 'No written response requested' };
+  if (!questions.length && !job.applicationInstructions && !labels[job.applicationWritingType]) return '';
+  return `<details class="job-tool">${jobToolHeading('Application writing requirements', labels[job.applicationWritingType] || 'Requirements not checked', 'letter')}<div class="job-tool-body">${job.applicationInstructions ? `<h4>Employer instructions</h4><div class="job-cover-letter-preview">${escHtml(job.applicationInstructions)}</div>` : ''}${questions.map(question => `<h4>${escHtml(question.prompt || 'Untitled question')}</h4><div class="job-cover-letter-preview">${escHtml(question.answer || 'No answer drafted yet.')}</div>`).join('')}<p class="job-tool-hint">Edit this job to update requirements, prompts, or answers.</p></div></details>`;
+}
+
 function renderJobWorkspace(job) {
   const root = document.getElementById('job-workspace-tools');
   if (!root) return;
@@ -110,6 +117,7 @@ function renderJobWorkspace(job) {
   root.innerHTML = `<div class="job-tools-intro"><span class="workspace-eyebrow">MAKE YOUR NEXT MOVE</span><h3>Your application toolkit</h3><p>Prepare for the conversation. Keep the details that matter.</p></div>
     ${jobResumeTool(job)}
     ${jobCoverLetterTool(job)}
+    ${jobApplicationQuestionsTool(job)}
     <details class="job-tool job-tool--interview" ${['screening', 'interview'].includes(job.stage) ? 'open' : ''}>
     ${jobToolHeading('Interview preparation', 'A little preparation. A more confident conversation.', 'interview')}<div class="job-tool-body">
     <div class="prep-section-heading"><h4>Your prep checklist</h4><span id="prep-progress-label"></span></div><progress id="prep-progress" max="${PREP_CHECKS.length}" value="0" aria-label="Interview preparation checklist completion"></progress>

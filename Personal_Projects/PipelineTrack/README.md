@@ -62,6 +62,12 @@ Older applications do not automatically capture today's vault file. Verify the l
 
 ## Cover-letter workbench
 
+### Application questions and writing detection
+
+In the job form, open **Application writing** to choose Cover letter, Application questions, Both, No written response requested, or Not checked / unclear. Paste the employer's instructions and choose **Check wording**; when instructions are empty, this checks the job description. Smart Paste also shows a suggestion after applying listing details. Review the matched wording, then choose **Use suggestion & add detected questions**. Detection uses wording rules, handles explicit cover-letter negatives, and leaves conflicting or unclear instructions for manual review. Optional letters remain labeled in the matched wording.
+
+Prompts and answers are saved separately from the cover-letter draft, with a word and character count per answer. Existing drafts are checked for letter wording or question prompts without being moved or replaced. Add missing questions manually and verify any limits in the original application. Save Job keeps the requirements and answers; they appear in job Details and full JSON backups. The Application helper has a separate Application answers readiness item. CSV remains a summary and does not include these question/answer records.
+
 In the job form’s **Application & dates → Cover letter**, choose a technical/evidence-led starter, a concise starter, or a saved profile template. Selecting a template changes its preview only. The technical starter prompts for project evidence, tools, design trade-offs, testing, and verifiable outcomes; replace square-bracket prompts with your own experience.
 
 Use **Insert at cursor** to preserve the draft, or deliberately choose **Replace entire draft**. **Undo template** restores the prior draft until you manually edit or open another job. Switch between **Edit** and **Preview**, check the word count, and choose **Save Job** to persist the letter. Template fields use the company/role entered in this form and your saved profile name and links; values unavailable in the profile remain visible placeholders.

@@ -1583,6 +1583,29 @@
                         <span class="label-hint">Choose the exact file you submitted from Resume Hub. Upload each
                             revision as a separate file; save this job to link it.</span>
                     </div>
+                    <details class="job-optional-section" id="job-writing-section">
+                        <summary>Application writing <span>Letters &amp; questions</span></summary>
+                        <div class="form-group">
+                            <label class="form-label" for="job-writing-type">What does this application ask for?</label>
+                            <select class="select-input" id="job-writing-type">
+                                <option value="unknown">Not checked / unclear</option>
+                                <option value="letter">Cover letter</option>
+                                <option value="questions">Application questions</option>
+                                <option value="both">Cover letter and questions</option>
+                                <option value="none">No written response requested</option>
+                            </select>
+                            <label class="form-label" for="job-writing-instructions">Application instructions or question wording</label>
+                            <textarea class="text-area" id="job-writing-instructions" rows="4" placeholder="Paste what the application asks you to write, including any word or character limits."></textarea>
+                            <button type="button" class="btn-secondary" id="writing-detect">Check wording</button>
+                            <p class="label-hint">Checks these instructions, or the job description when empty. Suggestions need review. A question in an interview or FAQ may not be an application question.</p>
+                            <p id="writing-detection" role="status" aria-live="polite"></p>
+                            <button type="button" class="btn-secondary" id="writing-apply" hidden>Use suggestion &amp; add detected questions</button>
+                            <h4>Application questions &amp; answers</h4>
+                            <p class="label-hint">Save each prompt separately from your cover letter. Review limits in the original application. Changes save with Save Job.</p>
+                            <div id="job-application-questions"></div>
+                            <button type="button" class="btn-secondary" id="writing-add-question">Add question</button>
+                        </div>
+                    </details>
                     <details class="job-optional-section" id="job-cover-letter-section">
                         <summary>Cover letter <span>Optional</span></summary>
                         <div class="form-group">
@@ -2795,6 +2818,7 @@
     <!-- Entry point & extensions -->
     <script src="javascript/features/smart-paste.js"></script>
     <script src="javascript/features/cover-letter.js"></script>
+    <script src="javascript/features/application-writing.js"></script>
     <script src="javascript/features/profile-links.js"></script>
     <script src="javascript/features/application-helper.js"></script>
     <script src="javascript/features/career-studio.js"></script>
