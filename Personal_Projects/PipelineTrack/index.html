@@ -1424,6 +1424,7 @@
                                 analysis)</span></label>
                         <p class="job-field-intro">Save the full posting to compare requirements with your experience.
                         </p>
+                        <button type="button" class="application-copy-btn" data-copy-text-target="job-description" data-copy-label="Job description" aria-label="Copy job description" title="Copy job description"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button>
                         <textarea class="text-area" id="job-description" rows="8"
                             placeholder="Paste the full job description here…"></textarea>
                     </div>
@@ -1638,6 +1639,7 @@
                                             aria-describedby="letter-draft-help"></textarea>
                                         <div class="letter-paper-preview" id="letter-paper-preview" hidden
                                             aria-label="Cover letter document preview"></div>
+                                        <button type="button" class="application-copy-btn" data-copy-text-target="job-cover-letter" data-copy-label="Cover letter" aria-label="Copy cover letter" title="Copy cover letter"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button>
                                         <footer class="letter-editor-footer"><span id="letter-word-count">0
                                                 words</span><button type="button" class="btn-ghost" id="letter-undo"
                                                 hidden>Undo template</button></footer>
@@ -1778,7 +1780,7 @@
                             <ul id="detail-locations" class="detail-locations-list"></ul>
                         </section>
                         <div id="detail-milestone-strip" style="display:none"></div>
-                        <div class="detail-desc-label">Job Description</div>
+                        <div class="application-copy-heading"><div class="detail-desc-label">Job Description</div><button type="button" class="application-copy-btn" id="detail-copy-description" aria-label="Copy job description" title="Copy job description"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button></div>
                         <div class="detail-desc-legend" id="detail-desc-legend" style="display:none">
                             <span class="detail-desc-legend-dot"><span style="background:rgba(63,185,80,.35)"></span>
                                 Matched</span>
@@ -1791,12 +1793,12 @@
                         <div id="job-workspace-tools"></div>
                         <div class="detail-notes-section">
                             <div class="form-group" id="detail-company-notes-row">
-                                <label class="form-label">Company Notes</label>
+                                <div class="application-copy-heading"><label class="form-label">Company Notes</label><button type="button" class="application-copy-btn" data-copy-text-target="detail-company-notes" data-copy-label="Company notes" aria-label="Copy company notes" title="Copy company notes"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button></div>
                                 <textarea class="text-area" id="detail-company-notes" rows="3"
                                     placeholder="About this company…"></textarea>
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Notes</label>
+                                <div class="application-copy-heading"><label class="form-label">Notes</label><button type="button" class="application-copy-btn" data-copy-text-target="detail-notes" data-copy-label="Notes" aria-label="Copy notes" title="Copy notes"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button></div>
                                 <textarea class="text-area" id="detail-notes" rows="4"
                                     placeholder="Your notes…"></textarea>
                             </div>

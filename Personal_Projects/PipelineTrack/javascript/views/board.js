@@ -1966,6 +1966,7 @@ function openJobDetail(id, navigationIds = []) {
   stageBadge.className = `stage-badge stage-${job.stage}`;
 
   // Description with keyword highlighting
+  document.getElementById('detail-copy-description').onclick = () => copyApplicationText(job.description || '', 'Job description');
   const descEl = document.getElementById('detail-desc');
   const legendEl = document.getElementById('detail-desc-legend');
   if (job.description && (job.matched || []).length + (job.missing || []).length > 0) {

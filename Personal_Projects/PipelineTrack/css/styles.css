@@ -30,6 +30,15 @@
 @import url("ui/modal-studio.css");
 @import url("ui/checkboxes.css");
 /* Job application requirements and reusable profile links. */
+.application-copy-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.application-copy-heading .form-label,
+.application-copy-heading .detail-desc-label { margin: 0; }
+.application-copy-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; margin-bottom: 6px; border: 1px solid color-mix(in srgb, var(--text) 40%, var(--surface)); border-radius: 10px; background: color-mix(in srgb, var(--text) 10%, var(--surface)); color: var(--text); cursor: pointer; vertical-align: middle; transition: color .15s ease, background .15s ease, border-color .15s ease; }
+.application-copy-heading .application-copy-btn { flex-shrink: 0; margin: 0; }
+.application-copy-btn:hover { color: var(--text); border-color: var(--accent); background: color-mix(in srgb, var(--text) 18%, var(--surface)); }
+.application-copy-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.application-copy-btn:active { background: color-mix(in srgb, var(--text) 24%, var(--surface)); }
+.application-copy-btn svg { pointer-events: none; stroke-width: 2; }
 .application-helper { margin: 20px 0; padding: 16px; border: 1px solid var(--border); border-radius: 12px; }
 .application-helper > p { font-size: 13px; margin: 8px 0 14px; }
 .application-materials, .application-copy-links { display: grid; gap: 10px; }

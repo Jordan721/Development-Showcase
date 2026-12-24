@@ -1602,3 +1602,22 @@ function normalizeJobLocations(locations) {
 function jobLocationText(job) {
   return Array.isArray(job.additionalLocations) ? getJobLocations(job).join('; ') : job.location || '';
 }
+/* Copy plain application text and leave it selected if clipboard access is blocked. */
+async function copyApplicationText(text, label) {
+  if (!text || !text.trim()) return toast(`No ${label.toLowerCase()} to copy.`, 'error');
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(`${label} copied.`);
+  } catch {
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.setAttribute('aria-label', `${label} — select and copy manually`);
+    field.readOnly = true;
+    const host = document.activeElement?.closest('.modal') || document.body;
+    host.appendChild(field);
+    field.focus();
+    field.select();
+    field.addEventListener('blur', () => field.remove(), { once: true });
+    toast('Clipboard unavailable. Copy the selected text manually.', 'error');
+  }
+}

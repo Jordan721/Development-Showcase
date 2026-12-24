@@ -11,6 +11,12 @@
    ══════════════════════════════════════════════════════════ */
 /* Bind the shared page and modal controls once during application startup. */
 function wireEvents() {
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-copy-text-target]');
+    if (!button) return;
+    const source = document.getElementById(button.dataset.copyTextTarget);
+    if (source) copyApplicationText('value' in source ? source.value : source.textContent, button.dataset.copyLabel);
+  });
   wireProfessionalLinks();
   wireCareerStudio();
   wireApplicationEmailReview();

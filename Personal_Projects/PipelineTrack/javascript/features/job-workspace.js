@@ -99,7 +99,7 @@ function jobCoverLetterTool(job) {
   const letter = typeof job.coverLetter === 'string' ? job.coverLetter.trim() : '';
   if (!letter) return '';
   // Saved letters are plain text. Escape markup here; CSS preserves paragraph breaks.
-  return `<details class="job-tool job-tool--cover-letter">${jobToolHeading('Cover letter', 'Your saved letter for this application.', 'letter')}<div class="job-tool-body"><div class="job-cover-letter-preview">${escHtml(letter)}</div></div></details>`;
+  return `<details class="job-tool job-tool--cover-letter">${jobToolHeading('Cover letter', 'Your saved letter for this application.', 'letter')}<div class="job-tool-body"><button type="button" class="application-copy-btn" data-copy-text-target="detail-cover-letter-text" data-copy-label="Cover letter" aria-label="Copy cover letter" title="Copy cover letter"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button><div class="job-cover-letter-preview" id="detail-cover-letter-text">${escHtml(letter)}</div></div></details>`;
 }
 
 function renderJobWorkspace(job) {
