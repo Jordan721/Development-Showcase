@@ -744,3 +744,28 @@ html[data-spacing] :is(td, th) {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Contract terms and conversion terms remain readable beside one another. */
+.job-conversion-section {
+  border-inline-start: 3px solid var(--accent);
+}
+
+.conversion-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.conversion-facts > div {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.conversion-facts dt { color: var(--text-muted); font-size: 12px; margin-bottom: 6px; }
+.conversion-facts dd { margin: 0; color: var(--text); font-weight: 600; }
+.compare-col-body .conversion-facts { grid-template-columns: 1fr; }
+@media (max-width: 540px) { .conversion-facts { grid-template-columns: 1fr; } }

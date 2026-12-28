@@ -1540,6 +1540,7 @@ function parseRoleMetadata(role) {
     } [level[1].toUpperCase()];
   }
   const types = [
+    ['Contract-to-hire', /\b(?:contract|temp)[\s-]+to[\s-]+(?:hire|perm(?:anent)?)\b|\bC2H\b/i],
     ['Contract', /\bcontract(?:or|ual)?\b/i],
     ['Temporary', /\btemp(?:orary)?\b/i],
     ['Internship', /\bintern(?:ship)?\b/i],

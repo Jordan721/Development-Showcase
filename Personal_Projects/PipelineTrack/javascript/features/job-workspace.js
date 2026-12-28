@@ -109,6 +109,24 @@ function jobApplicationQuestionsTool(job) {
   return `<details class="job-tool">${jobToolHeading('Application writing requirements', labels[job.applicationWritingType] || 'Requirements not checked', 'letter')}<div class="job-tool-body">${job.applicationInstructions ? `<h4>Employer instructions</h4><div class="job-cover-letter-preview">${escHtml(job.applicationInstructions)}</div>` : ''}${questions.map(question => `<h4>${escHtml(question.prompt || 'Untitled question')}</h4><div class="job-cover-letter-preview">${escHtml(question.answer || 'No answer drafted yet.')}</div>`).join('')}<p class="job-tool-hint">Edit this job to update requirements, prompts, or answers.</p></div></details>`;
 }
 
+function contractConversionSummary(job) {
+  const conversion = normalizeContractConversion(job.contractConversion);
+  if (!conversion) return '';
+  const statuses = { potential: 'Potential / expected', offered: 'Conversion offered', converted: 'Converted', 'not-converting': 'Not converting' };
+  const terms = [
+    ['Conversion status', statuses[conversion.status] || 'Not recorded'],
+    ['Job type after conversion', conversion.jobType || 'Not specified'],
+    [conversion.status === 'converted' ? 'Pay after conversion' : 'Expected / agreed conversion pay', conversion.salary || 'Not recorded'],
+    [conversion.status === 'converted' ? 'Actual conversion date' : 'Expected conversion date', conversion.date || 'Not recorded']
+  ];
+  return `<div class="conversion-summary"><p class="job-tool-hint">Original terms: ${escHtml(job.jobType || 'Job type not specified')} · ${escHtml(job.salary || 'Pay not recorded')}</p><dl class="conversion-facts">${terms.map(([label, value]) => `<div><dt>${label}</dt><dd>${escHtml(value)}</dd></div>`).join('')}</dl>${conversion.notes ? `<h4>Conditions &amp; notes</h4><div class="job-cover-letter-preview">${escHtml(conversion.notes)}</div>` : ''}<p class="job-tool-hint">Conversion terms are tracked separately from the original contract. Edit this job to update them.</p></div>`;
+}
+
+function jobContractConversionTool(job) {
+  const summary = contractConversionSummary(job);
+  return summary ? `<details class="job-tool" open>${jobToolHeading('Contract-to-hire conversion', 'The initial contract and the next role, together.', 'offer')}<div class="job-tool-body">${summary}</div></details>` : '';
+}
+
 function renderJobWorkspace(job) {
   const root = document.getElementById('job-workspace-tools');
   if (!root) return;
@@ -118,6 +136,7 @@ function renderJobWorkspace(job) {
     ${jobResumeTool(job)}
     ${jobCoverLetterTool(job)}
     ${jobApplicationQuestionsTool(job)}
+    ${jobContractConversionTool(job)}
     <details class="job-tool job-tool--interview" ${['screening', 'interview'].includes(job.stage) ? 'open' : ''}>
     ${jobToolHeading('Interview preparation', 'A little preparation. A more confident conversation.', 'interview')}<div class="job-tool-body">
     <div class="prep-section-heading"><h4>Your prep checklist</h4><span id="prep-progress-label"></span></div><progress id="prep-progress" max="${PREP_CHECKS.length}" value="0" aria-label="Interview preparation checklist completion"></progress>
@@ -396,6 +415,13 @@ window.renderComparisonGrid = function (jobs) {
     }).join('');
     if (!section.querySelector('p')) section.innerHTML += '<p>No offer worksheet recorded.</p>';
     column.append(section);
+    const conversion = contractConversionSummary(jobs[i]);
+    if (conversion) {
+      const conversionSection = document.createElement('div');
+      conversionSection.className = 'compare-row';
+      conversionSection.innerHTML = '<div class="compare-row-label">Contract-to-hire conversion</div>' + conversion;
+      column.append(conversionSection);
+    }
   });
 };
 

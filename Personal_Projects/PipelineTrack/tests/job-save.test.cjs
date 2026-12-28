@@ -93,6 +93,91 @@ test('linked resume and version survive saving and backup normalization', () => 
   assert.equal(normalized.resumeVersion, job.resumeVersion);
 });
 
+test('contract-to-hire conversion saves separately, reloads, and survives backup normalization', () => {
+  const app = workspace();
+  app.elements['job-type'].value = 'Contract-to-hire';
+  app.elements['job-salary'].value = '40/hr';
+  app.elements['job-pay-period'].value = 'hour';
+  app.elements['job-conversion-status'].value = 'potential';
+  app.elements['job-conversion-type'].value = 'Full-time';
+  app.elements['job-conversion-salary'].value = '90-110k';
+  app.elements['job-conversion-period'].value = 'year';
+  app.elements['job-conversion-date'].value = '2027-06-01';
+  app.elements['job-conversion-notes'].value = 'Subject to team headcount';
+  app.save();
+  vm.runInContext('load()', app.context);
+  const job = app.jobs()[0];
+  assert.equal(job.jobType, 'Contract-to-hire');
+  assert.equal(job.salary, '$40 / hour');
+  assert.equal(job.stage, 'saved');
+  assert.deepEqual(job.contractConversion, {status:'potential', jobType:'Full-time', salary:'$90,000 – $110,000 / year', date:'2027-06-01', notes:'Subject to team headcount'});
+  const normalized = vm.runInContext('_normalizeJob(state.jobs[0])', app.context);
+  assert.equal(normalized.contractConversion.salary, job.contractConversion.salary);
+  app.elements['job-edit-id'].value = job.id;
+  app.elements['job-conversion-status'].value = 'converted';
+  app.save();
+  assert.equal(app.jobs()[0].contractConversion.status, 'converted');
+  assert.equal(app.jobs()[0].salary, job.salary);
+  assert.equal(app.jobs()[0].jobType, job.jobType);
+  vm.runInContext('resetContractConversion(state.jobs[0])', app.context);
+  assert.equal(app.elements['job-conversion-period'].value, 'year');
+  vm.runInContext('resetContractConversion(null)', app.context);
+  assert.equal(app.elements['job-conversion-status'].value, '');
+  assert.equal(app.elements['job-conversion-salary'].value, '');
+  assert.equal(app.elements['job-conversion-section'].open, false);
+});
+
+test('invalid conversion dates block saving and failed saves keep conversion edits for retry', () => {
+  const app = workspace();
+  app.elements['job-conversion-date'].value = '2027-02-30';
+  app.save();
+  assert.equal(app.jobs().length, 0);
+  app.elements['job-conversion-date'].value = '2027-02-28';
+  app.elements['job-conversion-salary'].value = '100k';
+  app.elements['job-conversion-period'].value = 'year';
+  app.failAt('pt_jobs');
+  app.save();
+  assert.equal(app.jobs().length, 0);
+  assert.equal(app.elements['job-conversion-salary'].value, '100k');
+  app.failAt(null);
+  app.save();
+  assert.equal(app.jobs()[0].contractConversion.salary, '$100,000 / year');
+});
+
+test('conversion pay detects explicit units and respects the reviewed pay-period selection', () => {
+  const app = workspace();
+  app.elements['job-conversion-salary'].value = '$45/hr';
+  app.elements['job-conversion-period'].value = 'year';
+  vm.runInContext('updateConversionSalaryPreview(true)', app.context);
+  assert.equal(app.elements['job-conversion-period'].value, 'hour');
+  app.elements['job-conversion-period'].value = 'day';
+  vm.runInContext('updateConversionSalaryPreview()', app.context);
+  assert.match(app.elements['job-conversion-salary-preview'].textContent, /\$45 \/ day/);
+  app.save();
+  assert.equal(app.jobs()[0].contractConversion.salary, '$45 / day');
+});
+
+test('CSV conversion columns import and old CSV updates retain existing conversion terms', () => {
+  const app = workspace();
+  app.context.csv = 'Role,Company,Job Type,Salary,Conversion Status,Conversion Job Type,Conversion Salary,Conversion Date,Conversion Notes\nEngineer,Example,Contract-to-hire,$40/hr,potential,Full-time,100k/year,2027-06-01,Review required';
+  vm.runInContext('_importFromCSV(csv)', app.context);
+  assert.equal(app.jobs()[0].contractConversion.jobType, 'Full-time');
+  app.context.csv = 'Role,Company,Job Type,Salary\nEngineer,Example,Contract-to-hire,$45/hr';
+  vm.runInContext('_importFromCSV(csv)', app.context);
+  assert.equal(app.jobs().length, 1);
+  assert.equal(app.jobs()[0].contractConversion.salary, '100k/year');
+  assert.equal(app.jobs()[0].salary, '$45/hr');
+  let exported;
+  app.context.Blob = class { constructor(parts) { exported = parts.join(''); } };
+  app.context.URL = { createObjectURL: () => 'blob:export', revokeObjectURL() {} };
+  app.context.document.createElement = () => ({click() {}});
+  vm.runInContext('exportCSV()', app.context);
+  const restored = workspace();
+  restored.context.csv = exported;
+  vm.runInContext('_importFromCSV(csv)', restored.context);
+  assert.deepEqual(restored.jobs()[0].contractConversion, app.jobs()[0].contractConversion);
+});
+
 test('a complete job is analyzed and persisted', () => {
   const app = workspace();
   app.save();

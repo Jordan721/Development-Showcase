@@ -981,6 +981,30 @@ function updateJobDurationVisibility(clearWhenHidden = false) {
   const show = isDurationJobType(jobTypeEl.value);
   group.style.display = show ? '' : 'none';
   if (!show && clearWhenHidden) setJobDurationValue('');
+  if (jobTypeEl.value === 'Contract-to-hire') document.getElementById('job-conversion-section').open = true;
+}
+
+function updateConversionSalaryPreview(detectPeriod = false) {
+  const input = document.getElementById('job-conversion-salary');
+  const period = document.getElementById('job-conversion-period');
+  const split = splitSalaryAndPayPeriod(input.value.trim());
+  if (detectPeriod && !split.payPeriodInferred) period.value = split.payPeriod;
+  document.getElementById('job-conversion-salary-preview').textContent = input.value.trim() ?
+    'Preview: ' + formatSalaryWithPayPeriod(split.salary, period.value) : 'Enter expected or agreed pay, then confirm its pay period.';
+}
+
+function resetContractConversion(job) {
+  const conversion = normalizeContractConversion(job?.contractConversion);
+  for (const [field, key] of [['status', 'status'], ['type', 'jobType'], ['date', 'date'], ['notes', 'notes']]) {
+    document.getElementById('job-conversion-' + field).value = conversion?.[key] || '';
+  }
+  const pay = splitSalaryAndPayPeriod(conversion?.salary || '');
+  document.getElementById('job-conversion-salary').value = pay.salary;
+  document.getElementById('job-conversion-period').value = conversion?.salary ? pay.payPeriod : 'year';
+  document.getElementById('job-conversion-section').open = Boolean(conversion || job?.jobType === 'Contract-to-hire');
+  document.getElementById('job-conversion-salary').oninput = () => updateConversionSalaryPreview(true);
+  document.getElementById('job-conversion-period').onchange = () => updateConversionSalaryPreview();
+  updateConversionSalaryPreview();
 }
 
 function openJobDurationModal() {
@@ -2108,7 +2132,8 @@ function parseJobListing(text) {
   }
 
   // Job Type
-  if (/\bfull[\s-]?time\b/i.test(text)) result.jobType = 'Full-time';
+  if (/\b(?:contract|temp)[\s-]+to[\s-]+(?:hire|perm(?:anent)?)\b|\bC2H\b/i.test(text)) result.jobType = 'Contract-to-hire';
+  else if (/\bfull[\s-]?time\b/i.test(text)) result.jobType = 'Full-time';
   else if (/\bpart[\s-]?time\b/i.test(text)) result.jobType = 'Part-time';
   else if (/\bcontract\b/i.test(text)) result.jobType = 'Contract';
   else if (/\bfreelance\b/i.test(text)) result.jobType = 'Freelance';
@@ -2641,6 +2666,7 @@ function openAddJobModal(editId = null, defaults = {}) {
     field.title = '';
   });
   document.getElementById('job-type').value = job ? job.jobType || '' : '';
+  resetContractConversion(job);
   document.getElementById('job-work-type').value = job ? job.workType || '' : '';
   setJobDurationValue(job ? job.duration || '' : '');
   setHybridDaysValue(job ? job.hybridDays || '' : '');
@@ -2747,6 +2773,14 @@ function submitJob() {
   }
 
   const description = document.getElementById('job-description').value;
+  const conversionDate = document.getElementById('job-conversion-date').value;
+  if (conversionDate && !isContractConversionDate(conversionDate)) {
+    document.querySelector('#job-modal-tabs [data-tab="details"]').click();
+    document.getElementById('job-conversion-section').open = true;
+    document.getElementById('job-conversion-date').focus();
+    toast('Review the conversion date before saving.', 'error');
+    return;
+  }
   const dates = {};
   for (const id of ['job-date-posted', 'job-date-applied', 'job-deadline']) {
     dates[id] = previewJobDate(id);
@@ -2786,6 +2820,13 @@ function submitJob() {
     deadline: dates['job-deadline'].date,
     seniority: document.getElementById('job-seniority').value || titleMetadata.seniority,
     jobType: document.getElementById('job-type').value || titleMetadata.jobType,
+    contractConversion: normalizeContractConversion({
+      status: document.getElementById('job-conversion-status').value,
+      jobType: document.getElementById('job-conversion-type').value,
+      salary: formatSalaryWithPayPeriod(splitSalaryAndPayPeriod(document.getElementById('job-conversion-salary').value.trim()).salary, document.getElementById('job-conversion-period').value),
+      date: conversionDate,
+      notes: document.getElementById('job-conversion-notes').value
+    }),
     duration: isDurationJobType(document.getElementById('job-type').value || titleMetadata.jobType) ? document.getElementById('job-duration').value.trim() : '',
     ...(() => {
       const typed = document.getElementById('job-work-type').value;

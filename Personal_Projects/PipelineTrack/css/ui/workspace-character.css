@@ -1,0 +1,107 @@
+/* Theme-aware visual details for the workspace; keep dense data screens quiet. */
+@media screen {
+  .pipeline-studio .view-hero--dashboard .workspace-journey {
+    width: clamp(210px, 25vw, 320px);
+    height: auto;
+    flex: 0 0 auto;
+    border: 0;
+    background: transparent;
+    border-radius: 0;
+    transform: none;
+    color: var(--accent);
+  }
+
+  .pipeline-studio .workspace-journey svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .journey-orbit { opacity: .25; }
+  .journey-route { opacity: .65; }
+  .journey-card {
+    fill: var(--surface);
+    stroke: color-mix(in srgb, var(--accent) 45%, var(--border));
+    stroke-width: 1.5;
+  }
+  .journey-card--middle { fill: color-mix(in srgb, var(--studio-lilac) 12%, var(--surface)); }
+  .journey-card--last { fill: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+  .journey-symbol { color: var(--accent); }
+  .journey-label { color: var(--text); }
+  .journey-spark-bg { fill: color-mix(in srgb, var(--accent) 10%, var(--bg)); }
+
+  .pipeline-studio .dash-section-heading::before {
+    content: '';
+    width: 9px;
+    height: 9px;
+    flex: 0 0 9px;
+    align-self: center;
+    border: 2px solid var(--accent);
+    border-radius: 3px;
+    transform: rotate(-12deg);
+  }
+
+  .pipeline-studio .dash-section-heading h2 { margin-right: auto; }
+
+  .pipeline-studio #view-dashboard .stat-card {
+    --stat-tint: var(--accent);
+    background: linear-gradient(140deg, color-mix(in srgb, var(--stat-tint) 7%, var(--surface)), var(--surface) 75%);
+    border-top: 2px solid color-mix(in srgb, var(--stat-tint) 55%, var(--border));
+    box-shadow: 0 4px 16px rgb(0 0 0 / 3%);
+  }
+
+  .pipeline-studio #view-dashboard .stat-card:nth-child(3) { --stat-tint: var(--yellow); }
+  .pipeline-studio #view-dashboard .stat-card:nth-child(4) { --stat-tint: var(--green); }
+  .pipeline-studio #view-dashboard .stat-card:nth-child(5) { --stat-tint: var(--red); }
+  .pipeline-studio #view-dashboard .stat-card:nth-child(6) { --stat-tint: var(--studio-lilac); }
+
+  .pipeline-studio .dash-priority-grid > [data-card="next-actions"] {
+    border-color: color-mix(in srgb, var(--yellow) 30%, var(--border));
+  }
+
+  .pipeline-studio .dash-priority-grid > [data-card="best-fits"] {
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  }
+
+  .pipeline-studio .dash-priority-grid .dash-card-header {
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+
+  .pipeline-studio .dash-priority-grid .dash-card-header::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-inline-end: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    vertical-align: .08em;
+  }
+
+  .pipeline-studio [data-card="next-actions"] .dash-card-header::before { background: var(--yellow); }
+  .pipeline-studio .dash-opportunity-row { border-radius: 12px; }
+  .pipeline-studio .dash-opportunity-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Respect explicit contrast settings instead of relying on tinted surfaces. */
+  html[data-contrast="on"] .pipeline-studio #view-dashboard .stat-card {
+    background: var(--surface);
+    border-color: var(--border);
+    box-shadow: none;
+  }
+
+  html[data-contrast="on"] .journey-card { fill: var(--surface); stroke: var(--text); }
+  html[data-contrast="on"] .pipeline-studio .dash-priority-grid > .dash-card { border-color: var(--border); }
+}
+
+@media screen and (max-width: 1000px) {
+  .pipeline-studio .view-hero--dashboard .workspace-journey { width: 195px; }
+}
+
+@media screen and (max-width: 700px) {
+  .pipeline-studio .view-hero--dashboard .workspace-journey { display: none; }
+  .pipeline-studio .dash-section-heading > span { flex-basis: 100%; }
+}
+
+@media print { .workspace-journey { display: none; } }

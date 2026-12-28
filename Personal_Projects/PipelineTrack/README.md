@@ -74,6 +74,12 @@ In the job form’s **Application & dates → Cover letter**, choose a technical
 
 Use **Insert at cursor** to preserve the draft, or deliberately choose **Replace entire draft**. **Undo template** restores the prior draft until you manually edit or open another job. Switch between **Edit** and **Preview**, check the word count, and choose **Save Job** to persist the letter. Template fields use the company/role entered in this form and your saved profile name and links; values unavailable in the profile remain visible placeholders.
 
+## Contract-to-hire conversion
+
+Choose **Role details → Job Type → Contract-to-hire**, then open **Contract-to-hire conversion** in the job form. Keep the initial contract pay, pay period, and duration in the regular fields. Separately record the conversion status (potential, offered, converted, or not converting), job type after conversion, pay and pay period, expected or actual conversion date, and conditions or notes. All conversion fields are optional; unspecified terms remain unrecorded.
+
+Choose **Save Job** to keep changes. Conversion details appear alongside the original terms in job Details and Compare Jobs, and are included in full JSON backups and the main CSV export/import. Marking a conversion as converted does not overwrite the original contract terms or change the application stage. The selected-job Cash Compass export continues to use the original advertised/offer pay; conversion terms remain in PipelineTrack.
+
 ## Cash Compass pay planning
 
 Open **My Profile → Data Backup → Export to Cash Compass**, select up to 500 jobs, and download the pay-planning JSON. In [Cash Compass](../Cash-Compass/index.html#career), open **Career & Pay**, choose **Import jobs**, review the preview, and import. Review USD base pay and pay periods before comparing monthly estimates with living costs and deductions.
@@ -96,6 +102,8 @@ Open the same PipelineTrack page on your phone. At screen widths of 700 px or le
 Choose **Explore sample workspace** to try eight fictional applications and a sample skills profile. You can also open `index.html?demo=1`. Demo changes stay in memory and never replace your saved workspace. Reload to reset the sample data; choose **Exit demo** to return to your records. Use the regular workspace for anything you want to keep.
 
 Appearance controls and five named theme previews open in a separate **Settings** dialog (button or **S** shortcut; close with Escape, the close button, or an outside click), and **Your next moves** appears before dashboard statistics.
+
+The dashboard includes an original pipeline illustration, tinted statistics cards, and accents for action and opportunity panels. These details follow the selected theme and contrast settings; the decorative illustration is hidden on phones and in print.
 
 Settings are saved in this browser and include:
 

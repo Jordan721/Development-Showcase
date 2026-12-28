@@ -147,13 +147,21 @@
         <!-- ── VIEW: DASHBOARD ──────────────────────────────── -->
         <section class="view active" id="view-dashboard">
             <div class="view-hero view-hero--dashboard">
-                <div class="view-hero-icon">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="3" width="7" height="7" />
-                        <rect x="14" y="3" width="7" height="7" />
-                        <rect x="14" y="14" width="7" height="7" />
-                        <rect x="3" y="14" width="7" height="7" />
+                <div class="view-hero-icon workspace-journey" aria-hidden="true">
+                    <svg width="320" height="200" viewBox="0 0 320 200" fill="none">
+                        <circle class="journey-orbit" cx="158" cy="104" r="83" stroke="currentColor" stroke-dasharray="3 9" />
+                        <path class="journey-route" d="M40 151h61a24 24 0 0 0 24-24v-20a24 24 0 0 1 24-24h37a24 24 0 0 0 24-24V43h66" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                        <rect class="journey-card" x="12" y="103" width="91" height="69" rx="14" />
+                        <rect class="journey-card journey-card--middle" x="113" y="53" width="91" height="69" rx="14" />
+                        <rect class="journey-card journey-card--last" x="215" y="13" width="91" height="69" rx="14" />
+                        <g class="journey-symbol" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="36" cy="127" r="7" /><path d="m41 132 6 6M137 70v15m-7-7h14M237 35l5 5 10-11" />
+                        </g>
+                        <g class="journey-label" fill="currentColor" font-size="11" font-family="inherit" font-weight="600">
+                            <text x="27" y="155">Explore</text><text x="128" y="105">Apply</text><text x="230" y="65">Connect</text>
+                        </g>
+                        <circle cx="281" cy="137" r="17" class="journey-spark-bg" />
+                        <path d="M281 127v20m-10-10h20m-17-7 14 14m0-14-14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
                     </svg>
                 </div>
                 <div class="view-hero-content">
@@ -1406,6 +1414,7 @@
                                     <option value="Full-time">Full-time</option>
                                     <option value="Part-time">Part-time</option>
                                     <option value="Contract">Contract / Temporary</option>
+                                    <option value="Contract-to-hire">Contract-to-hire</option>
                                     <option value="Freelance">Freelance</option>
                                     <option value="Internship">Internship</option>
                                     <option value="Temporary">Temporary</option>
@@ -1413,6 +1422,57 @@
                                 </select>
                             </div>
                         </div>
+                    </details>
+                    <details class="job-optional-section job-conversion-section" id="job-conversion-section">
+                        <summary>Contract-to-hire conversion <span>Pay &amp; job type after conversion · Optional</span></summary>
+                        <p class="job-field-intro">Keep the initial contract pay and job type above. Record the possible or agreed conversion terms here.</p>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="job-conversion-status">Conversion status</label>
+                                <select class="select-input" id="job-conversion-status">
+                                    <option value="">Not recorded</option>
+                                    <option value="potential">Potential / expected</option>
+                                    <option value="offered">Conversion offered</option>
+                                    <option value="converted">Converted</option>
+                                    <option value="not-converting">Not converting</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="job-conversion-type">Job type after conversion</label>
+                                <select class="select-input" id="job-conversion-type">
+                                    <option value="">Not specified</option>
+                                    <option value="Full-time">Full-time</option>
+                                    <option value="Part-time">Part-time</option>
+                                    <option value="Contract">Contract</option>
+                                    <option value="Temporary">Temporary</option>
+                                    <option value="Freelance">Freelance</option>
+                                    <option value="Other">Other — describe in notes</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="job-conversion-salary">Pay after conversion</label>
+                                <div class="salary-input-row">
+                                    <input type="text" class="text-input" id="job-conversion-salary" placeholder="e.g. 90–110k or $45/hr" autocomplete="off" aria-describedby="job-conversion-salary-preview" />
+                                    <select class="select-input" id="job-conversion-period" aria-label="Conversion pay period">
+                                        <option value="hour">Hourly</option><option value="day">Daily</option>
+                                        <option value="week">Weekly</option><option value="month">Monthly</option>
+                                        <option value="year" selected>Yearly</option>
+                                    </select>
+                                </div>
+                                <span class="label-hint" id="job-conversion-salary-preview" role="status" aria-live="polite">Enter expected or agreed pay, then confirm its pay period.</span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="job-conversion-date">Expected / actual conversion date</label>
+                                <input type="date" class="text-input" id="job-conversion-date" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="job-conversion-notes">Conversion conditions &amp; notes</label>
+                            <textarea class="text-area" id="job-conversion-notes" rows="3" placeholder="Conversion conditions, benefits, who confirmed the terms, or timing."></textarea>
+                        </div>
+                        <p class="label-hint">A potential conversion is not guaranteed. These terms stay separate from the original contract and do not change its application stage.</p>
                     </details>
                 </div>
 

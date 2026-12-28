@@ -16,6 +16,12 @@ test('combined titles supply all three metadata fields', () => {
   });
 });
 
+test('contract-to-hire is distinct from the eventual full-time job', () => {
+  for (const title of ['Developer Contract-to-hire', 'Analyst C2H', 'Engineer temp to permanent']) {
+    assert.equal(parse(title).jobType, 'Contract-to-hire');
+  }
+});
+
 test('numeric and Roman role levels agree, with explicit seniority taking priority', () => {
   for (const [level, expected] of [['1', 'Entry Level'], ['I', 'Entry Level'], ['2', 'Mid-Level'], ['II', 'Mid-Level'], ['3', 'Senior'], ['III', 'Senior'], ['IV', 'Lead']]) {
     assert.equal(parse(`Software Engineer ${level}`).seniority, expected);

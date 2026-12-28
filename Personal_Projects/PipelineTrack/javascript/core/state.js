@@ -6,6 +6,25 @@
 
 'use strict';
 
+function normalizeContractConversion(value) {
+  const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  const string = key => typeof source[key] === 'string' ? source[key].trim() : '';
+  const result = {
+    status: ['potential', 'offered', 'converted', 'not-converting'].includes(source.status) ? source.status : '',
+    jobType: ['Full-time', 'Part-time', 'Contract', 'Temporary', 'Freelance', 'Other'].includes(source.jobType) ? source.jobType : '',
+    salary: string('salary'),
+    date: isContractConversionDate(string('date')) ? string('date') : '',
+    notes: string('notes')
+  };
+  return Object.values(result).some(Boolean) ? result : null;
+}
+
+function isContractConversionDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T12:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 function createApplicationResumeSnapshot(file) {
   if (!file || !['pdf', 'docx', 'txt'].includes(file.fileType) ||
       typeof file.dataUrl !== 'string' || !/^data:[^,]*;base64,[a-z0-9+/=\r\n]+$/i.test(file.dataUrl)) return null;
@@ -460,7 +479,8 @@ function exportCSV() {
   const headers = [
     'Role', 'Company', 'Job Source', 'Location', 'Stage', 'Seniority', 'Job Type', 'Duration', 'Work Type', 'In-office Days',
     'Department', 'Salary', 'Date Posted', 'Date Posted Approximate', 'Date Applied', 'Date Added', 'Deadline', 'Fit Score (%)',
-    'Role Profile', 'Job Fit Score (%)', 'Posting Quality Score (%)', 'Red Flags', 'Matched Skills', 'Skill Gaps', 'URL', 'Notes', 'Company Notes', 'Benefits', 'Cover Letter', 'Job Description', 'Additional Locations'
+    'Role Profile', 'Job Fit Score (%)', 'Posting Quality Score (%)', 'Red Flags', 'Matched Skills', 'Skill Gaps', 'URL', 'Notes', 'Company Notes', 'Benefits', 'Cover Letter', 'Job Description', 'Additional Locations',
+    'Conversion Status', 'Conversion Job Type', 'Conversion Salary', 'Conversion Date', 'Conversion Notes'
   ];
 
   const rows = state.jobs.map(j => [
@@ -495,6 +515,11 @@ function exportCSV() {
     j.coverLetter,
     j.description,
     getJobLocations(j).slice(1).join('\n'),
+    j.contractConversion?.status || '',
+    j.contractConversion?.jobType || '',
+    j.contractConversion?.salary || '',
+    j.contractConversion?.date || '',
+    j.contractConversion?.notes || '',
   ].map(csvCell).join(','));
 
   const csv = [headers.join(','), ...rows].join('\r\n');
@@ -626,6 +651,12 @@ function _importFromCSV(text) {
       stage: stageLabelToKey[stageRaw] || 'saved',
       seniority: get(f, 'seniority'),
       jobType: get(f, 'job type'),
+      ...(['conversion status', 'conversion job type', 'conversion salary', 'conversion date', 'conversion notes'].some(header => idx(header) !== -1) ? {
+        contractConversion: normalizeContractConversion({
+          status: get(f, 'conversion status'), jobType: get(f, 'conversion job type'),
+          salary: get(f, 'conversion salary'), date: get(f, 'conversion date'), notes: get(f, 'conversion notes')
+        })
+      } : {}),
       duration: get(f, 'duration'),
       workType: csvWorkType || inferredWorkType || '',
       workTypeInferred: !csvWorkType && !!inferredWorkType,
@@ -824,6 +855,7 @@ function _normalizeJob(job) {
     deadline: _stringValue(source.deadline),
     seniority: _stringValue(source.seniority),
     jobType: _stringValue(source.jobType),
+    contractConversion: normalizeContractConversion(source.contractConversion),
     duration: _stringValue(source.duration),
     workType: _stringValue(source.workType),
     hybridDays: _stringValue(source.hybridDays),

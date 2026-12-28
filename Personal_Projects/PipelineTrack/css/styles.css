@@ -29,6 +29,7 @@
 @import url("views/profile-links.css");
 @import url("ui/modal-studio.css");
 @import url("ui/checkboxes.css");
+@import url("ui/workspace-character.css");
 /* Job application requirements and reusable profile links. */
 .application-copy-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .application-copy-heading .form-label,
