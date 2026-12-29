@@ -60,6 +60,14 @@ New jobs with a supported vault resume selected save an independent application 
 
 Older applications do not automatically capture today's vault file. Verify the linked document, then choose **Capture application copy**. This records the file you confirm now, rather than verifying a historical submission. Browser storage shares identical resume file contents across applications and the vault while preserving each application's saved name and version. Removing a vault file keeps bytes still needed by application copies. Existing inline copies are compacted when the workspace loads or saves, without deleting documents. Full JSON backups remain self-contained and include complete application copies; CSV does not contain documents. Unique files and other workspace records still count toward the browser's storage limit.
 
+### Recover and reconnect resumes
+
+Open **Resume Hub → Resume Vault → Recover resumes & reconnect applications**. **Recover & restore missing links** restores a file that still exists in saved application copies and reconnects jobs with missing vault links. Identical vault files are reused; existing saved copies and valid links to other versions are preserved. If a file is gone from both the vault and every application copy, upload it again.
+
+To review associations for uploaded resumes, choose a vault file and **Read resume & review jobs**. The app reads PDF, DOCX, or TXT content in the browser using its existing document readers. It ranks submitted applications using exact saved copies, existing links, filenames, role words, and stored job skills. Exact file evidence is labeled separately from content suggestions; similarity cannot verify a historical submission. Unreadable or image-only files can still be compared using saved records and filenames.
+
+All job selections start unchecked. Search by role/company, select the applications you can confirm, then choose **Attach to selected applications** and confirm. This saves immediately. Other recorded resume versions are protected. New copies record the current confirmation/capture time rather than inventing a submission date, and travel with full JSON backups. Reopening or changing the selected file clears the previous review.
+
 ## Cover-letter workbench
 
 ### Application questions and writing detection

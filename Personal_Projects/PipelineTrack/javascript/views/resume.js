@@ -259,6 +259,7 @@ function renderResumeVault() {
 
   function renderList() {
     const count = state.resumes ? state.resumes.length : 0;
+    if (typeof renderResumeRecovery === 'function') renderResumeRecovery();
     if (countEl) countEl.textContent = vaultCountLabel(count, 'file');
     if (clearBtn) clearBtn.disabled = count === 0;
     if (count === 0) {

@@ -651,6 +651,64 @@
 }
 
 /* Print rules simplify the career workspace independently of its interactive screen layout. */
+.resume-recovery {
+  margin-top: 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.resume-recovery > summary {
+  padding: 16px 18px;
+  cursor: pointer;
+  color: var(--text);
+  font-weight: 600;
+}
+
+#resume-recovery-panel { padding: 0 18px 18px; }
+#resume-recovery-panel h3 { font-size: 1rem; margin: 22px 0 12px; }
+#resume-recovery-panel p { font-size: .875rem; line-height: 1.7; margin-bottom: 12px; }
+.resume-recovery-list { display: grid; gap: 12px; }
+.resume-recovery-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.resume-recovery-card > div { min-width: 0; overflow-wrap: anywhere; }
+.resume-recovery-card > button { flex-shrink: 0; }
+.resume-recovery-card small { color: var(--text-muted); }
+.resume-association-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  margin: 16px 0;
+}
+.resume-association-controls > label { grid-column: 1 / -1; margin: 0; }
+.resume-association-list { max-height: 480px; overflow-y: auto; margin-top: 12px; padding: 4px; }
+.resume-association-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 8px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.resume-association-row[hidden] { display: none; }
+.resume-association-row > input { margin-top: 4px; }
+.resume-association-row strong { font-size: .875rem; overflow-wrap: anywhere; }
+.resume-association-row small { display: block; margin-top: 5px; color: var(--text-muted); font-size: .8125rem; line-height: 1.6; }
+.resume-association-row:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 8px; }
+.resume-recovery > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 14px; }
+@media (max-width: 600px) {
+  .resume-recovery-card { flex-direction: column; align-items: stretch; }
+  .resume-association-controls { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media print {
   .email-review-dialog[open] {
     display: none;
