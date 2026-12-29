@@ -125,7 +125,7 @@ Settings are saved in this browser and include:
 - **Date format:** Keep short month labels or use MM/DD/YYYY or DD/MM/YYYY for formatted job dates. This preference also determines ambiguous typed dates such as `03/04/2026` (Default uses month/day/year). Calendar headings, activity timestamps, and native date inputs retain their own formats.
 - **Reset appearance:** Restore the dark theme, default text size, comfortable spacing, standard contrast, device motion preference, and default theme animation and color-blind settings. Records, starting page, and date format are preserved.
 
-Job detail descriptions show section headings and spaced paragraphs and lists while retaining skill highlights. Company notes and the activity log use full-width reading panels.
+Job detail descriptions show section headings and spaced paragraphs and lists while retaining skill highlights. HTTP, HTTPS, and www addresses are clickable and open in a new tab; original saved description text stays unchanged. Company notes and the activity log use full-width reading panels.
 
 1. Clone or download this folder and open `index.html` in any modern browser
 2. Follow the **six-step getting started guide** that opens automatically — navigate steps with `←` / `→` arrow keys or the `‹ ›` buttons beside the dots, or reopen it anytime with the **?** button

@@ -1012,14 +1012,45 @@ function escHtml(str) {
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-/* Build paragraphs and lists from plain posting text; highlighting is delegated to the escaping helper. */
+/* Link plain web addresses before skill highlighting, so URL paths and href
+   attributes cannot be split by keyword markup. Stored posting text is unchanged. */
+function linkJobDescriptionText(text, matched = [], missing = []) {
+  const value = String(text || '');
+  let html = '', position = 0;
+  const links = /(?:https?:\/\/|www\.)[^\s<>"\u0000-\u001f]+/gi;
+  for (const match of value.matchAll(links)) {
+    if (match.index && /[a-z0-9_@/.-]/i.test(value[match.index - 1])) continue;
+    if (/(?:javascript|data|vbscript):\s*$/i.test(value.slice(0, match.index))) continue;
+    let label = match[0];
+    // Sentence punctuation and surrounding brackets are not part of the URL.
+    // Keep balanced parentheses used in real paths, such as /wiki/Role_(job).
+    let previous;
+    do {
+      previous = label;
+      label = label.replace(/[.,;:!?'\u2019\u201d\u00bb]+$/, '');
+      for (const [open, close] of [['(', ')'], ['[', ']'], ['{', '}']]) {
+        while (label.endsWith(close) && label.split(close).length > label.split(open).length) label = label.slice(0, -1);
+      }
+    } while (previous !== label);
+    let url;
+    try { url = new URL(/^www\./i.test(label) ? 'https://' + label : label); }
+    catch { continue; }
+    if (!['http:', 'https:'].includes(url.protocol) || !url.hostname) continue;
+    html += highlightJobDescription(value.slice(position, match.index), matched, missing);
+    html += `<a class="job-description-link" href="${escHtml(url.href)}" target="_blank" rel="noopener noreferrer" title="Open link in a new tab">${escHtml(label)}</a>`;
+    position = match.index + label.length;
+  }
+  return html + highlightJobDescription(value.slice(position), matched, missing);
+}
+
+/* Build paragraphs and lists from plain posting text with safe links and highlights. */
 function formatJobDescription(text, matched = [], missing = []) {
   const lines = String(text || 'No description provided.').replace(/\r\n?/g, '\n').split('\n');
   const blocks = [];
   let paragraph = [];
   let items = [];
   let listType = '';
-  const highlight = value => highlightJobDescription(value, matched, missing);
+  const highlight = value => linkJobDescriptionText(value, matched, missing);
   const flushParagraph = () => {
     if (paragraph.length) blocks.push(`<p>${paragraph.map(highlight).join('<br>')}</p>`);
     paragraph = [];
