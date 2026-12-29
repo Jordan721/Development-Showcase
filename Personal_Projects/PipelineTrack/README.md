@@ -58,7 +58,7 @@ Receipts, screening calls, interviews, offers received, offers accepted, employe
 
 New jobs with a supported vault resume selected save an independent application copy. Open job Details → Resume used to view or download it, even after the vault file is renamed or deleted. Editing a job or selecting another vault resume preserves the saved copy; use **Replace copy from linked resume** to deliberately replace it after confirmation.
 
-Older applications do not automatically capture today's vault file. Verify the linked document, then choose **Capture application copy**. This records the file you confirm now, rather than verifying a historical submission. Copies are included in full JSON backups and use additional browser storage; CSV does not contain documents.
+Older applications do not automatically capture today's vault file. Verify the linked document, then choose **Capture application copy**. This records the file you confirm now, rather than verifying a historical submission. Browser storage shares identical resume file contents across applications and the vault while preserving each application's saved name and version. Removing a vault file keeps bytes still needed by application copies. Existing inline copies are compacted when the workspace loads or saves, without deleting documents. Full JSON backups remain self-contained and include complete application copies; CSV does not contain documents. Unique files and other workspace records still count toward the browser's storage limit.
 
 ## Cover-letter workbench
 

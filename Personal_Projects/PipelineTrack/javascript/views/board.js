@@ -2750,7 +2750,7 @@ function saveJob() {
   } catch (error) {
     console.error('PipelineTrack could not save the job:', error);
     errorMessage.textContent = _isStorageQuotaError(error) ?
-      'Browser storage is full. Your form is still here. Export a backup, free space in the Resume Vault, then try again.' :
+      'Browser storage is full. Your form is still here. Export a JSON backup before removing old files or applications, then try again.' :
       error.name === 'SecurityError' ?
       'Your browser is blocking storage for this site. Allow site storage, then try again. Your form has been kept.' :
       'Could not save this job. Your form has been kept. Please check the browser console for the error details.';
@@ -2900,11 +2900,11 @@ function submitJob() {
   try {
     save();
   } catch (error) {
-    // Jobs are written first. A later workspace write must not make a saved
+    // A later workspace write must not make a saved
     // job look unsuccessful or allow another click to add it a second time.
     let jobPersisted = false;
     try {
-      jobPersisted = unpackStorageValue(localStorage.getItem('pt_jobs')) === JSON.stringify(state.jobs);
+      jobPersisted = JSON.stringify(readStoredJobs()) === JSON.stringify(state.jobs);
     } catch {
       /* Storage may be blocked entirely. */ }
     if (!jobPersisted) {

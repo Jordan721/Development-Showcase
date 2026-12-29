@@ -58,3 +58,15 @@ test('unsupported uploads stay out of either vault', () => {
   assert.equal(files.length, 0);
   assert.match(messages[0], /unsupported type/);
 });
+
+test('a failed upload removes only the unsaved file and keeps existing vault entries', () => {
+  const { context, messages } = setup();
+  const existing = {id:'existing',name:'Existing.txt'};
+  const files = [existing];
+  const input = {files:[{name:'new.pdf',size:30}],value:'selected'};
+  context.save = () => {throw new Error('Storage full');};
+  context.wireVaultUploads(input, null, () => files, () => {}, 'Resume Vault');
+  assert.doesNotThrow(() => input.onchange());
+  assert.deepEqual(files, [existing]);
+  assert.match(messages[0], /Could not save/);
+});

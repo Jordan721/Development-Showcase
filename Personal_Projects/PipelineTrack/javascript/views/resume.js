@@ -215,8 +215,27 @@ function wireVaultUploads(fileInput, dropZone, getFiles, renderList, label) {
     if (!['pdf', 'docx', 'txt'].includes(extension)) { toast('"' + file.name + '" — unsupported type. Use PDF, DOCX, or TXT.', 'error'); return; }
     const reader = new FileReader();
     reader.onload = event => {
-      getFiles().unshift({ id: uid(), name: file.name, fileType: extension, size: file.size, uploadedAt: new Date().toISOString(), dataUrl: event.target.result });
-      save(); renderList(); toast('"' + file.name + '" saved to ' + label + '.', 'success');
+      const added = { id: uid(), name: file.name, fileType: extension, size: file.size, uploadedAt: new Date().toISOString(), dataUrl: event.target.result };
+      getFiles().unshift(added);
+      try { save(); }
+      catch (error) {
+        // A resume may already have committed before another workspace section
+        // failed. Keep that saved file visible; otherwise remove the unsaved item.
+        let persisted = false;
+        try {
+          const stored = label === 'Resume Vault' ? readStoredResumes() : JSON.parse(unpackStorageValue(localStorage.getItem('pt_cover_letters')));
+          persisted = Array.isArray(stored) && stored.some(item => item.id === added.id && item.dataUrl === added.dataUrl);
+        } catch { /* Leave existing vault entries intact when storage is blocked. */ }
+        if (!persisted) {
+          const index = getFiles().indexOf(added);
+          if (index !== -1) getFiles().splice(index, 1);
+        }
+        renderList();
+        toast(persisted ? 'File saved, but other workspace data could not be saved. Export a JSON backup.' :
+          'Could not save "' + file.name + '". Existing files are unchanged. Check browser storage and try again.', 'error');
+        return;
+      }
+      renderList(); toast('"' + file.name + '" saved to ' + label + '.', 'success');
     };
     reader.onerror = () => toast('Could not read "' + file.name + '". Try the file again.', 'error');
     reader.readAsDataURL(file);

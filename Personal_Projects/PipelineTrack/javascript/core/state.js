@@ -192,6 +192,114 @@ function unpackStorageValue(text) {
   return output.join('');
 }
 
+/* Store resume bytes once. Application metadata stays independent from vault
+   names and deletion; backups and the running app still use complete files. */
+function readResumeStorageRecords() {
+  const records = JSON.parse(unpackStorageValue(localStorage.getItem('pt_resumes')));
+  return Array.isArray(records) ? records : [];
+}
+
+function storedResumeDocuments(records) {
+  return new Map(records.filter(file => file && typeof file._ptDocumentId === 'string' && typeof file.dataUrl === 'string')
+    .map(file => [file._ptDocumentId, file.dataUrl]));
+}
+
+function readStoredJobs(records) {
+  const jobs = JSON.parse(unpackStorageValue(localStorage.getItem('pt_jobs'))) || [];
+  if (!Array.isArray(jobs)) return [];
+  const needsDocuments = jobs.some(job => typeof job?.resumeSnapshot?._ptResumeDocument === 'string');
+  const documents = needsDocuments ? storedResumeDocuments(records || readResumeStorageRecords()) : new Map();
+  return jobs.map(job => {
+    const snapshot = job?.resumeSnapshot;
+    if (!snapshot || (!Object.hasOwn(snapshot, '_ptResumeDocument') && !Object.hasOwn(snapshot, '_ptResumeSnapshot'))) return job;
+    const { _ptResumeDocument, _ptResumeSnapshot, ...file } = snapshot;
+    const anchor = Number.isInteger(_ptResumeSnapshot) && _ptResumeSnapshot >= 0 ? jobs[_ptResumeSnapshot]?.resumeSnapshot : null;
+    const dataUrl = typeof _ptResumeDocument === 'string' ? documents.get(_ptResumeDocument) : anchor?.dataUrl;
+    if (typeof dataUrl !== 'string' || !dataUrl) throw new Error('Saved application resume is unavailable');
+    return { ...job, resumeSnapshot: { ...file, dataUrl } };
+  });
+}
+
+function readStoredResumes(records = readResumeStorageRecords()) {
+  const documents = storedResumeDocuments(records);
+  return records.filter(file => file && file._ptResumeArchive !== true).map(record => {
+    const { _ptDocumentId, _ptDocumentRef, _ptResumeArchive, ...file } = record;
+    if (typeof _ptDocumentRef === 'string') {
+      const dataUrl = documents.get(_ptDocumentRef);
+      if (!dataUrl) throw new Error('Saved vault resume is unavailable');
+      file.dataUrl = dataUrl;
+    }
+    return file;
+  });
+}
+
+function serializeResumeJobs(jobs, documentIds = new Map()) {
+  const inlineCopies = new Map();
+  return jobs.map((job, index) => {
+    const snapshot = job?.resumeSnapshot;
+    if (!snapshot || typeof snapshot.dataUrl !== 'string' || !snapshot.dataUrl) return job;
+    const documentId = documentIds.get(snapshot.dataUrl);
+    if (documentId) return { ...job, resumeSnapshot: { ...snapshot, dataUrl: '', _ptResumeDocument: documentId } };
+    if (inlineCopies.has(snapshot.dataUrl)) {
+      return { ...job, resumeSnapshot: { ...snapshot, dataUrl: '', _ptResumeSnapshot: inlineCopies.get(snapshot.dataUrl) } };
+    }
+    inlineCopies.set(snapshot.dataUrl, index);
+    return job;
+  });
+}
+
+function prepareResumeStorage() {
+  const records = readResumeStorageRecords();
+  const documents = storedResumeDocuments(records);
+  const documentIds = new Map([...documents].map(([id, bytes]) => [bytes, id]));
+  const vaultBytes = new Set(state.resumes.map(file => file.dataUrl).filter(Boolean));
+  let sequence = 0;
+  state.jobs.forEach(job => {
+    const bytes = job.resumeSnapshot?.dataUrl;
+    if (!bytes || !vaultBytes.has(bytes) || documentIds.has(bytes)) return;
+    let id;
+    do { id = 'resume-document-' + ++sequence; } while (documents.has(id));
+    documentIds.set(bytes, id);
+    documents.set(id, bytes);
+  });
+  const jobs = serializeResumeJobs(state.jobs, documentIds);
+  const currentRefs = new Set(jobs.map(job => job.resumeSnapshot?._ptResumeDocument).filter(Boolean));
+  const required = new Set(currentRefs);
+  // Keep documents used by the previous job record until its replacement has
+  // committed. A failed save must leave the previous application copy readable.
+  const previousJobs = JSON.parse(unpackStorageValue(localStorage.getItem('pt_jobs'))) || [];
+  if (Array.isArray(previousJobs)) previousJobs.forEach(job => {
+    const id = job?.resumeSnapshot?._ptResumeDocument;
+    if (id) required.add(id);
+  });
+  const written = new Set();
+  const resumes = state.resumes.map(file => {
+    const id = documentIds.get(file.dataUrl);
+    if (!id || !required.has(id)) return file;
+    if (written.has(id)) return { ...file, dataUrl: '', _ptDocumentRef: id };
+    written.add(id);
+    return { ...file, _ptDocumentId: id };
+  });
+  required.forEach(id => {
+    if (written.has(id)) return;
+    const dataUrl = documents.get(id);
+    if (!dataUrl) throw new Error('Cannot discard an application resume that is still referenced');
+    resumes.push({ _ptResumeArchive: true, _ptDocumentId: id, dataUrl });
+  });
+  return { jobs, resumes, currentRefs };
+}
+
+function compactStoredResumeCopies() {
+  // Compact the already-saved jobs first if migration itself needs headroom.
+  // This never commits the open form or deletes a document.
+  const existing = unpackStorageValue(localStorage.getItem('pt_jobs'));
+  if (!existing) return false;
+  const compact = JSON.stringify(serializeResumeJobs(readStoredJobs()));
+  if (compact.length >= existing.length) return false;
+  writeWorkspaceStorage('pt_jobs', compact);
+  return true;
+}
+
 /* Check both the cached value and current browser storage before skipping a write, including changes from other tabs. */
 function writeWorkspaceStorage(key, value) {
   // Skip unchanged sections, including large vault files, before compression.
@@ -228,15 +336,38 @@ function save() {
   const beforeSave = WORKSPACE_STORAGE_KEYS.map(key => localStorage.getItem(key));
   recordStageChanges();
   if (typeof recordGoalProgress === 'function') recordGoalProgress(false);
-  writeWorkspaceStorage('pt_jobs', JSON.stringify(state.jobs));
+  const resumeStorage = prepareResumeStorage();
+  try {
+    // Referenced bytes must commit before jobs are allowed to reference them.
+    writeWorkspaceStorage('pt_resumes', JSON.stringify(resumeStorage.resumes));
+  } catch (error) {
+    if (!_isStorageQuotaError(error) || !compactStoredResumeCopies()) throw error;
+    writeWorkspaceStorage('pt_resumes', JSON.stringify(resumeStorage.resumes));
+  }
+  try {
+    writeWorkspaceStorage('pt_jobs', JSON.stringify(resumeStorage.jobs));
+  } catch (error) {
+    // The previous job record is still authoritative. Restore its vault view
+    // too when possible, including files replaced during a failed import.
+    const previousResumes = beforeSave[WORKSPACE_STORAGE_KEYS.indexOf('pt_resumes')];
+    try {
+      if (previousResumes === null) localStorage.removeItem('pt_resumes');
+      else localStorage.setItem('pt_resumes', previousResumes);
+    } catch { /* The new pool also retains every previously referenced file. */ }
+    throw error;
+  }
   writeWorkspaceStorage('pt_profile', JSON.stringify(state.profile));
   writeWorkspaceStorage('pt_saved_courses', JSON.stringify(state.savedCourses));
   writeWorkspaceStorage('pt_contacts', JSON.stringify(state.contacts));
   writeWorkspaceStorage('pt_goals', JSON.stringify(state.goals));
   writeWorkspaceStorage('pt_events', JSON.stringify(state.events));
   writeWorkspaceStorage('pt_templates', JSON.stringify(state.templates));
-  writeWorkspaceStorage('pt_resumes', JSON.stringify(state.resumes));
   writeWorkspaceStorage('pt_cover_letters', JSON.stringify(state.coverLetters));
+  const retainedResumes = resumeStorage.resumes.filter(file => !file._ptResumeArchive || resumeStorage.currentRefs.has(file._ptDocumentId));
+  if (retainedResumes.length !== resumeStorage.resumes.length) {
+    try { writeWorkspaceStorage('pt_resumes', JSON.stringify(retainedResumes)); }
+    catch { /* Orphan cleanup is optional; the committed workspace is intact. */ }
+  }
   if (WORKSPACE_STORAGE_KEYS.some((key, index) => localStorage.getItem(key) !== beforeSave[index])) {
     // Reminder metadata must never make a successful workspace save appear to fail.
     try {
@@ -337,7 +468,7 @@ function migrateJobSalaryPayPeriods() {
 /* Restore sections independently so one unreadable storage value does not prevent the rest of the workspace from loading. */
 function load() {
   try {
-    state.jobs = JSON.parse(unpackStorageValue(localStorage.getItem('pt_jobs'))) || [];
+    state.jobs = readStoredJobs();
   } catch {
     state.jobs = [];
   }
@@ -393,7 +524,7 @@ function load() {
     state.templates = [];
   }
   try {
-    state.resumes = JSON.parse(unpackStorageValue(localStorage.getItem('pt_resumes'))) || [];
+    state.resumes = readStoredResumes();
   } catch {
     state.resumes = [];
   }
@@ -416,7 +547,8 @@ function load() {
   state.resumes = _normalizeEntityArray(state.resumes);
   state.coverLetters = _normalizeEntityArray(state.coverLetters);
   state.savedCourses = Array.isArray(state.savedCourses) ? state.savedCourses : [];
-  if (migratedSalaryPayPeriods || migratedJobSources || stageHistoryChanged) {
+  const hasApplicationResumes = state.jobs.some(job => job.resumeSnapshot?.dataUrl);
+  if (migratedSalaryPayPeriods || migratedJobSources || stageHistoryChanged || hasApplicationResumes) {
     try {
       save();
     } catch (error) {

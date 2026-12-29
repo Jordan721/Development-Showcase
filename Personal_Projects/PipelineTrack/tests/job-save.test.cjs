@@ -417,3 +417,125 @@ test('cached writes detect storage changes made by another tab', () => {
   vm.runInContext('save()', app.context);
   assert.equal(JSON.parse(vm.runInContext('unpackStorageValue(localStorage.getItem("pt_jobs"))', app.context)).length, 1);
 });
+
+function largeResume() {
+  // Nonrepeating file-like bytes: a repeated placeholder would hide the bug
+  // behind the existing text compressor rather than exercise file sharing.
+  const bytes = Buffer.alloc(90000);
+  let seed = 0x12345678;
+  for (let i = 0; i < bytes.length; i++) {
+    seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
+    bytes[i] = seed & 255;
+  }
+  return {id:'shared-resume',name:'Submitted.pdf',fileType:'pdf',size:bytes.length,
+    dataUrl:'data:application/pdf;base64,' + bytes.toString('base64')};
+}
+
+function seedResume(app, file = largeResume()) {
+  app.context.file = { ...file };
+  vm.runInContext('state.resumes = [file]; localStorage.setItem("pt_resumes", JSON.stringify(state.resumes))', app.context);
+  app.elements['job-resume-vault-select'].value = file.id;
+  return file;
+}
+
+test('many applications share one incompressible resume under a quota that cannot hold two file copies', () => {
+  const app = workspace();
+  const file = seedResume(app);
+  app.limitStorage(file.dataUrl.length + 70000);
+  for (let i = 0; i < 12; i++) {
+    app.elements['job-role'].value = 'Engineer ' + i;
+    app.save();
+    assert.equal(app.jobs().length, i + 1);
+    assert.equal(app.elements['job-save-error'].hidden, true);
+  }
+  const storedJobs = JSON.parse(vm.runInContext('unpackStorageValue(localStorage.getItem("pt_jobs"))', app.context));
+  assert.equal(storedJobs[0].resumeSnapshot.dataUrl, '');
+  assert.equal(new Set(storedJobs.map(job => job.resumeSnapshot._ptResumeDocument)).size, 1);
+  assert.ok(app.storage.get('pt_jobs').length < file.dataUrl.length / 2);
+  const storedVault = vm.runInContext('unpackStorageValue(localStorage.getItem("pt_resumes"))', app.context);
+  assert.equal(storedVault.split(file.dataUrl).length - 1, 1);
+  vm.runInContext('load()', app.context);
+  assert.equal(app.jobs().length, 12);
+  assert.ok(app.jobs().every(job => job.resumeSnapshot.dataUrl === file.dataUrl));
+  assert.equal(vm.runInContext('state.resumes.length', app.context), 1);
+});
+
+test('legacy inline application copies are shared on load without dropping their original labels', () => {
+  const app = workspace();
+  const file = seedResume(app);
+  const jobs = Array.from({length:4}, (_, index) => ({id:'old-' + index,role:'Developer',company:'Example',stage:'applied',
+    resumeSnapshot:{...file,name:'Submitted version ' + index,capturedAt:'2026-12-01T00:00:00.000Z'}}));
+  const legacy = JSON.stringify(jobs);
+  app.storage.set('pt_jobs', legacy);
+  app.limitStorage(legacy.length + JSON.stringify([file]).length);
+  vm.runInContext('load()', app.context);
+  assert.equal(app.jobs().length, 4);
+  assert.equal(app.jobs()[3].resumeSnapshot.name, 'Submitted version 3');
+  assert.equal(app.jobs()[3].resumeSnapshot.dataUrl, file.dataUrl);
+  assert.ok(app.storage.get('pt_jobs').length < legacy.length / 4);
+  vm.runInContext('load()', app.context);
+  assert.equal(app.jobs()[0].resumeSnapshot.capturedAt, '2026-12-01T00:00:00.000Z');
+});
+
+test('vault replacement and deletion preserve original copies and orphan bytes are reclaimed after job deletion', () => {
+  const app = workspace();
+  const original = seedResume(app);
+  app.save();
+  vm.runInContext('state.resumes[0].name="Renamed.pdf"; state.resumes[0].dataUrl="data:application/pdf;base64,TmV3"; save()', app.context);
+  app.save();
+  vm.runInContext('state.resumes=[]; save(); load()', app.context);
+  assert.equal(vm.runInContext('state.resumes.length', app.context), 0);
+  assert.equal(app.jobs()[0].resumeSnapshot.dataUrl, original.dataUrl);
+  assert.equal(app.jobs()[0].resumeSnapshot.name, original.name);
+  assert.equal(app.jobs()[1].resumeSnapshot.dataUrl, 'data:application/pdf;base64,TmV3');
+  vm.runInContext('state.jobs.splice(0,1); save(); load()', app.context);
+  assert.equal(app.jobs().length, 1);
+  assert.ok(!vm.runInContext('unpackStorageValue(localStorage.getItem("pt_resumes"))', app.context).includes(original.dataUrl));
+  assert.equal(app.jobs()[0].resumeSnapshot.dataUrl, 'data:application/pdf;base64,TmV3');
+});
+
+test('a failed snapshot replacement leaves persisted applications readable and a later failure does not duplicate a saved job', () => {
+  const app = workspace();
+  const original = seedResume(app);
+  app.save();
+  const job = app.jobs()[0];
+  app.context.file = { ...original, dataUrl:'data:application/pdf;base64,TmV3' };
+  vm.runInContext('state.resumes=[file]; state.jobs[0].resumeSnapshot=createApplicationResumeSnapshot(file)', app.context);
+  app.failAt('pt_jobs');
+  assert.throws(() => vm.runInContext('save()', app.context));
+  assert.equal(vm.runInContext('readStoredJobs()[0].resumeSnapshot.dataUrl', app.context), original.dataUrl);
+  app.failAt(undefined);
+  vm.runInContext('load()', app.context);
+  assert.equal(app.jobs()[0].id, job.id);
+  assert.equal(app.jobs()[0].resumeSnapshot.dataUrl, original.dataUrl);
+  app.failAt('pt_profile');
+  // Force a changed profile so the intentionally failed write is attempted.
+  vm.runInContext('state.profile.summary="Unsaved profile edit"', app.context);
+  app.save();
+  assert.equal(app.jobs().length, 2);
+  assert.equal(app.closed, true);
+  assert.equal(vm.runInContext('readStoredJobs().length', app.context), 2);
+});
+
+test('application copies without a vault file deduplicate within jobs and remain self-contained in JSON backups', () => {
+  const app = workspace();
+  const file = largeResume();
+  app.context.file = file;
+  vm.runInContext(`state.jobs=[{id:'one',role:'Engineer',company:'A',stage:'applied',resumeSnapshot:createApplicationResumeSnapshot(file)},
+    {id:'two',role:'Engineer',company:'B',stage:'applied',resumeSnapshot:createApplicationResumeSnapshot(file)}]; save(); load()`, app.context);
+  assert.ok(app.jobs().every(job => job.resumeSnapshot.dataUrl === file.dataUrl));
+  const stored = JSON.parse(vm.runInContext('unpackStorageValue(localStorage.getItem("pt_jobs"))', app.context));
+  assert.equal(stored[1].resumeSnapshot._ptResumeSnapshot, 0);
+  let exported;
+  app.context.Blob = class { constructor(parts) { exported = parts.join(''); } };
+  app.context.URL = {createObjectURL:()=> 'blob:backup',revokeObjectURL() {}};
+  app.context.document.createElement = () => ({click() {}});
+  vm.runInContext('exportData()', app.context);
+  const backup = JSON.parse(exported);
+  assert.ok(backup.jobs.every(job => job.resumeSnapshot.dataUrl === file.dataUrl));
+  assert.ok(!exported.includes('_ptResumeSnapshot'));
+  const restored = workspace();
+  restored.context.importFile = {name:'backup.json',text:exported};
+  vm.runInContext('importData(importFile); load()', restored.context);
+  assert.equal(restored.jobs()[1].resumeSnapshot.dataUrl, file.dataUrl);
+});
